@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="钙钛矿科学发现平台 · 对话驱动的钙钛矿器件设计工作台">
+  <title>钙钛矿科学发现平台</title>
+  <link rel="stylesheet" href="./assets/style.css?v=3.257">
+  <link rel="stylesheet" href="./assets/workbench-layout.css">
+  <link rel="stylesheet" href="./assets/pvk-theme.css?v=20261125-28865a">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assets/home.css">
+  <link rel="stylesheet" href="./assets/composer.css">
+  <link rel="stylesheet" href="./assets/knowledge.css">
+  <link rel="stylesheet" href="./assets/subagents.css">
+  <link rel="stylesheet" href="./assets/research-workbench.css">
+  <link rel="stylesheet" href="./assets/interface-workbench.css">
+  <link rel="stylesheet" href="./assets/complete-case.css">
+  <link rel="stylesheet" href="./assets/file-cards.css">
+  <link rel="stylesheet" href="./assets/conversation-layout.css">
+  <link rel="stylesheet" href="./assets/responsive.css">
+  <link rel="stylesheet" href="./assets/sidebar.css">
+  <link rel="stylesheet" href="./assets/codex-typography.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-controls">
+      <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="收起侧边栏" title="收起侧边栏" aria-controls="sidebar" aria-expanded="true"><svg class="ui-icon icon-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path class="sidebar-toggle-arrow" d="m16 9-3 3 3 3"/></svg></button>
+    </div>
+    <aside class="sidebar" id="sidebar" aria-label="产品导航">
+      <header class="sb-zone sb-brand-zone">
+        <a class="sb-label sb-brand brand-mark brand-copy" href="#home" aria-label="钙钛矿科学发现平台首页" title="钙钛矿科学发现平台"><span class="sidebar-brand-title">钙钛矿科学发现平台</span><span class="sidebar-brand-icon icon icon-home" aria-hidden="true"></span></a>
+        <button type="button" class="icon-btn sidebar-expand" id="sidebarExpand" aria-label="展开侧边栏" title="展开侧边栏" aria-controls="sidebar" aria-expanded="false" hidden><span class="sidebar-expand-home icon icon-home" aria-hidden="true"></span><svg class="ui-icon sidebar-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m4-12 3 3-3 3"/></svg></button>
+      </header>
+      <div class="sb-zone sb-quick">
+        <nav class="sb-nav" aria-label="快捷操作">
+          <button type="button" class="sb-new sb-function" id="newTaskBtn" aria-label="新建对话" title="新建对话"><span data-sidebar-icon="plus"></span><span class="sb-label">新建对话</span></button>
+          <button type="button" class="sb-function" id="sessionSearchBtn" aria-label="搜索对话" title="搜索对话" aria-haspopup="dialog" aria-expanded="false" aria-controls="sessionSearchDialog"><span data-sidebar-icon="search"></span><span class="sb-label">搜索对话</span></button>
+        </nav>
+      </div>
+      <div class="sb-scroll" id="sideNav">
+        <section class="sb-zone sb-tools" aria-label="工具">
+          <nav class="sb-nav" aria-label="业务导航">
+            <a class="sb-function" href="#resources" data-view="knowledge" aria-label="资料库" title="资料库"><span data-sidebar-icon="book"></span><span class="sb-label">资料库</span></a>
+          </nav>
+        </section>
+        <section class="sb-zone sb-history" aria-labelledby="sidebarHistoryTitle">
+          <div class="sb-history-head"><h2 class="sb-label sb-history-title" id="sidebarHistoryTitle">最近</h2></div>
+          <nav class="task-list sess-list" aria-labelledby="sidebarHistoryTitle"></nav>
+        </section>
+      </div>
+      <footer class="sb-zone sb-foot" aria-label="账户">
+        <div class="sb-account"><button type="button" class="sb-avatar" id="accountAvatar" aria-label="账户操作" title="账户操作" aria-haspopup="menu" aria-expanded="false" aria-controls="accountMenu"><span class="icon icon-user" aria-hidden="true"></span></button><span class="sb-acc-name">研究员</span><button type="button" class="account-more sb-history-search" id="accountBtn" aria-label="更多账户操作" title="更多账户操作" aria-haspopup="menu" aria-expanded="false" aria-controls="accountMenu"><span data-sidebar-icon="more-horizontal"></span></button></div>
+      </footer>
+    </aside>
+
+    <main id="page-root" class="main-area">
+      <div class="view-container">
+        <section class="view view-knowledge" data-view-panel="knowledge" aria-label="资料库"></section>
+        <section class="view view-home active" data-view-panel="home" aria-labelledby="homeTitle">
+          <div class="chat-page is-empty">
+            <div class="hero">
+              <header class="hero-brand">
+                <div class="hero-partners" aria-label="机构品牌标识">
+                  <img class="hero-logo home-gift-logo" src="./assets/brand/SJTU-GIFT.png" alt="上海交通大学 · 溥渊未来技术学院">
+                  <span class="hero-partner-divider" aria-hidden="true"></span>
+                  <img class="hero-logo home-ai-logo" src="./assets/brand/shanghai-ai-lab-original.png" width="10875" height="1275" alt="上海人工智能实验室">
+                </div>
+                <h1 class="hero-title" id="homeTitle" tabindex="-1">钙钛矿科学发现平台</h1>
+              </header>
+              <form id="homeForm"></form>
+              <div class="case-grid" aria-label="三种研究意图的演示案例">
+                <button class="case-card" id="startCompleteCase" type="button" data-home-example="stability" aria-label="器件设计与优化">器件设计与优化<span class="case-go icon icon-arrow-up-right" aria-hidden="true"></span></button>
+                <button class="case-card" type="button" data-home-example="interface" aria-label="界面材料筛选">界面材料筛选<span class="case-go icon icon-arrow-up-right" aria-hidden="true"></span></button>
+                <button class="case-card" type="button" data-home-example="knowledge" aria-label="专业知识问答">专业知识问答<span class="case-go icon icon-arrow-up-right" aria-hidden="true"></span></button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="view view-conversation" data-view-panel="conversation">
+          <div class="conversation-layout">
+            <div class="chat-column">
+              <div class="chat-stream" id="chatStream" aria-live="polite"></div>
+
+              <div class="composer-wrap"></div>
+            </div>
+
+            <aside class="context-column workbench-column" aria-label="当前任务工作台" hidden>
+              <div class="workbench-shell" id="workbenchShell">
+                <div class="workbench-header">
+                  <button type="button" class="icon-btn workbench-toggle" id="workbenchOpen" aria-label="打开工作台" aria-controls="workbenchShell" aria-expanded="false" title="打开工作台"></button>
+                <div class="workbench-tabs wp-tabs tabbar tabbar-continuous" role="tablist" aria-label="任务工作台">
+                  <div class="tabbar-track">
+                    <button type="button" class="workbench-tab tab wp-tab" role="tab" aria-selected="false" tabindex="-1" id="tab-retrieval" aria-controls="panel-retrieval" data-workbench-tab="retrieval" hidden>检索</button>
+                    <button type="button" class="workbench-tab tab wp-tab" role="tab" aria-selected="false" tabindex="-1" id="tab-interface" aria-controls="panel-interface" data-workbench-tab="interface" hidden>器件结构</button>
+                    <button type="button" class="workbench-tab tab wp-tab" role="tab" aria-selected="false" tabindex="-1" id="tab-composition" aria-controls="panel-composition" data-workbench-tab="composition" hidden>组分分析</button>
+                    <span class="tabbar-slider is-instant" aria-hidden="true"></span>
+                  </div>
+                </div>
+                  <button type="button" class="icon-btn workbench-toggle" id="workbenchCollapse" aria-label="收起工作台" aria-controls="workbenchShell" aria-expanded="true" title="收起工作台"></button>
+                </div>
+                <div class="workbench-pane" id="workbenchPane"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="workbench-panel" id="panel-retrieval" role="tabpanel" aria-labelledby="tab-retrieval" data-workbench-panel="retrieval"><div id="researchRetrieval"></div></section>
+        <section class="workbench-panel" id="panel-composition" role="tabpanel" aria-labelledby="tab-composition" data-workbench-panel="composition"><div id="researchComposition"></div></section>
+        <section class="workbench-panel" id="panel-interface" role="tabpanel" aria-labelledby="tab-interface" data-workbench-panel="interface"><div id="researchInterface"></div></section>
+      </div>
+    </main>
+
+  </div>
+  <div class="pl-menu account-menu" id="accountMenu" role="menu" aria-label="账户操作" hidden>
+    <button class="pl-mi" type="button" role="menuitem" tabindex="-1" data-account-action="account">账户</button>
+    <button class="pl-mi" type="button" role="menuitem" tabindex="-1" data-account-action="settings">设置</button>
+    <button class="pl-mi" type="button" role="menuitem" tabindex="-1" data-account-action="logout">退出</button>
+  </div>
+  <dialog class="ui-dialog ui-dialog-size-search session-search-dialog" id="sessionSearchDialog" aria-labelledby="sessionSearchTitle">
+    <header class="ui-dialog-header session-search-controls">
+      <div class="session-search-heading">
+        <h2 class="ui-dialog-title" id="sessionSearchTitle">搜索对话</h2>
+        <button type="button" class="ui-dialog-close" aria-label="关闭搜索"><span data-sidebar-icon="close"></span></button>
+      </div>
+      <label for="sessionSearchInput" class="sr-only">搜索对话标题和内容</label>
+      <input type="search" class="kb-search" id="sessionSearchInput" placeholder="搜索对话标题和内容…" autocomplete="off" aria-controls="sessionSearchResults" autofocus>
+    </header>
+    <div class="ui-dialog-body session-search-content">
+      <p class="session-search-empty" id="sessionSearchEmpty" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+      <nav id="sessionSearchResults" aria-label="对话搜索结果"></nav>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input id="researchFiles" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx" hidden>
+  <script src="./assets/composer.js"></script>
+  <script src="./assets/vendor/gsap-3.13.0.min.js"></script>
+  <script src="./assets/agent-route.js"></script>
+  <script src="./assets/subagents.js"></script>
+  <script src="./assets/complete-case.js"></script>
+  <script src="./assets/case-data/sam-records.js"></script>
+  <script src="./assets/case-data/composition-run.js"></script>
+  <script src="./assets/case-data/interface-run.js"></script>
+  <script src="./assets/device-design-demo.js"></script>
+  <script src="./assets/device-demo-dialogue.js"></script>
+  <script src="./assets/case-data/device-demo/reports.js"></script>
+  <script src="./assets/demo-cases.js"></script>
+  <script src="./assets/research-demo-dialogues.js"></script>
+  <script src="./assets/visuals.js"></script>
+  <script src="./assets/case-data/demo-files.js"></script>
+  <script src="./assets/message-files.js"></script>
+  <script src="./assets/file-preview.js"></script>
+  <script src="./assets/ree-dropdown.js"></script>
+  <script src="./assets/ree-conversation.js"></script>
+  <script src="./assets/conversation-flow.js"></script>
+  <script src="./assets/layer-composition.js"></script>
+  <script src="./assets/ree-workbench.js"></script>
+  <script src="./app.js"></script>
+  <script src="./assets/knowledge.js"></script>
+  <script src="./assets/interface-workbench.js"></script>
+  <script src="./assets/retrieval-metadata.js"></script>
+  <script src="./assets/research-workbench.js"></script>
+  <script src="./assets/device-demo-ui.js"></script>
+</body>
+</html>

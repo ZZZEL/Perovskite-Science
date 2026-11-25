@@ -1,0 +1,49 @@
+/* Project typography adaptation requested 2026-11-25.
+   Keep REE source assets read-only. Author the adaptation here, never in business CSS. */
+:root {
+  --pvk-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --sans: var(--pvk-font-sans);
+  --pvk-chat-text: #1a1c1f;
+  --pvk-chat-description: rgb(26 28 31 / 70%);
+  --pvk-chat-thinking: rgb(26 28 31 / 60%);
+  --pvk-font-chat: var(--weight-regular) 14px/1.625 var(--pvk-font-sans);
+  --pvk-font-home-input: var(--weight-regular) 16px/1.625 var(--pvk-font-sans);
+  --pvk-font-process: var(--weight-regular) 14px/22px var(--pvk-font-sans);
+}
+
+/* Homepage input has a larger reading role; other composers use chat text. */
+.composer .cmdbox .cmd-input {
+  font: var(--pvk-font-chat);
+  color: var(--pvk-chat-text);
+}
+.view-home .composer.is-hero .cmdbox .cmd-input {
+  font: var(--pvk-font-home-input);
+}
+.chat-stream .ans-text,
+.chat-stream .chat-bubble-user,
+.subagent-message-bubble p {
+  font: var(--pvk-font-chat);
+  overflow-wrap: anywhere;
+}
+.chat-stream .ans-text,
+.subagent-message-bubble p { color: var(--pvk-chat-text); }
+.chat-stream .ans-text :is(b, strong) {
+  color: inherit;
+  font-weight: var(--weight-emphasis);
+}
+
+.chat-stream .pc-head .pc-summary,
+.chat-stream .pstep .pstep-title,
+.chat-stream .pstep-sum,
+.chat-stream .psub-head,
+.chat-stream .psub-node .psub-tx {
+  font: var(--pvk-font-process);
+  color: var(--pvk-chat-description);
+}
+/* Planning is the thinking state. Completed summaries retain the process role. */
+.chat-stream .proc-card[data-phase="planning"] .pc-summary {
+  color: var(--pvk-chat-thinking);
+}
+/* Text already has a secondary color; don't attenuate entire pending rows again. */
+.chat-stream .pstep.is-pending,
+.chat-stream .psub-node.is-queued { opacity: 1; }

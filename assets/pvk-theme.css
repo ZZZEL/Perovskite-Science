@@ -1,0 +1,21 @@
+/* Perovskite primary color, 2026-11-25.
+ * Primary #28865a explicitly selected by the user.
+ * Primary interaction aliases use the same primary.
+ * The three agent identities have separate user-requested colors.
+ * Semantic and file-format colors stay intact.
+ */
+:root {
+  --primary: #28865a;
+  --reference-blue-action: var(--primary);
+  --reference-blue-accent: var(--primary);
+  --reference-blue-action-hover: color-mix(in srgb, var(--primary) 80%, black);
+  --reference-blue-action-active: color-mix(in srgb, var(--primary) 60%, black);
+  --reference-blue-link: var(--primary);
+  --reference-blue-link-hover: var(--reference-blue-action-hover);
+  --reference-blue-soft: color-mix(in srgb, var(--primary) 8%, white);
+  --reference-blue-100: color-mix(in srgb, var(--primary) 20%, white);
+  --reference-blue-200: color-mix(in srgb, var(--primary) 50%, white);
+  --pvk-agent-data: #3976be;
+  --pvk-agent-composition: #8460b6;
+  --pvk-agent-interface: #a66b21;
+}

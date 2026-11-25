@@ -1,0 +1,456 @@
+/* All typography is mapped here. Values and complete roles live in design-tokens.css. */
+body { font: var(--font-body); letter-spacing: var(--tracking-normal); }
+.process-pack .cand-id { font: var(--font-title); }
+.em-plot text, .em-network text { font: var(--font-body); }
+.em-analysis-card .em-plot text { font: var(--font-display); }
+@container (max-width: 528px) {
+  .em-analysis-card .em-plot text { font: var(--font-title); }
+}
+.ui-log-filename, .ui-log-records, .ui-log-empty { font: var(--font-code); }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+h1, h2, h3, h4, h5, h6 { font: var(--font-subtitle); }
+small { font: var(--font-caption); }
+
+/* caption */
+.ui-field-help,
+.ui-field-error,
+.type-caption,
+.record-call,
+.pack-window,
+select.sel,
+.example-note,
+.data-note,
+.site-foot-note,
+.rowlist .li-sub,
+.state-box .st-desc,
+.flowbar .fnode,
+.flowbar .fnode .fnote,
+.callout .co-desc,
+.demo-route .dr-head .dr-label,
+.demo-route .dr-step,
+.demo-route .dr-arrow,
+.tree .tnode .tn-note,
+.snap .param .pn,
+.snap .param .pu,
+.chart-legend,
+.dist-row .dr-sub,
+.factor-card .fc-ev,
+.factor-card .fc-check,
+.assistant .as-ctx,
+.assistant .as-q,
+.assistant .as-answer .aa-item,
+.assistant .as-answer .aa-ev,
+.assistant .as-meta,
+.small,
+.content-details > summary,
+.ui-disclosure > summary,
+.tiny,
+.metric-tile .mt-k,
+.metric-tile .mt-d,
+.triple .tr-cell .tr-k,
+.data-badge,
+.at-hints,
+.at-o-name,
+.case-q,
+.tc-meta,
+.tc-meta code,
+.em-specs > div,
+.em-stat span,
+.em-chip,
+.result-row,
+.result-row .rr-meta,
+.ev-timeline li,
+.tool-trace,
+.tc-note,
+.tc-note code,
+.cand-score,
+.gb-scale,
+.hit-l2,
+.tr-row,
+.wp-fs-caret,
+.cc-cost,
+.cc-score,
+.cc-meta,
+.cc-ask,
+.wp-empty,
+.wp-note,
+.pstep-sum,
+.psub-node,
+.af-sub,
+.cand-metrics,
+.cp-k,
+.cp-k .mono,
+.cp-v i,
+.cand-note,
+.kb-c-meta,
+.kb-sid,
+.kb-empty,
+.lp-info,
+.stage-item .st-form,
+body[data-page="lab"] .ph-ops .tag,
+.sf-desc,
+.sf-size,
+.sc-legend,
+.ov-formula,
+.ov-sub,
+.ov-pnum,
+.ov-chip,
+.ov-ev,
+.kb-mf-size,
+.ui-section-count,
+.kb-mf-meta,
+.upl-desc,
+.as-list .ov-colheads,
+.perf-label,
+.perf-caption,
+.line-no,
+.line-step-extra,
+.lab-device-head > span,
+.lab-param-head > span,
+.lab-device small,
+.lab-sample-strip small,
+.lab-step-counter,
+.research-register .ov-comps,
+.research-register .research-card-value,
+.research-records .record-flag,
+.research-metric small,
+.research-section-head span,
+.research-origin,
+.record-flag,
+.research-records .record-source,
+.em-demo-caption,
+.research-event-detail summary,
+
+/* label */
+.type-label,
+.sb-shadow,
+.stage-badge,
+.btn.btn-sm,
+.linklike,
+.tag,
+.red-note,
+.tree .tnode .tn-type,
+.dist-row .dr-label,
+.assistant .as-answer .aa-h,
+.assistant .as-numcard .anc-h,
+.verdict-card .vc-notice,
+.chat-chip,
+.task-detail > summary,
+.sb-tool,
+.at-i-name,
+.hero-badge,
+.case-tag,
+.result-row .rr-k,
+.em-ov,
+.truth-flag,
+.sim-warn,
+.pl-live,
+.cmp-title,
+.cmp-v,
+.wp-fs-btn,
+.wp-fs-item,
+.wp-fs-n,
+.cc-n,
+.wp-sub-t,
+.wp-live,
+.wp-lead,
+.agent-tag,
+.plan-node,
+.pchip,
+.psub-head,
+.psub-tool,
+.sub-flag,
+.cand-pick-btn,
+.pack-gt,
+.stage-item .st-live,
+.lab-sect,
+.btn-mini,
+.sim-sec,
+.sf-name,
+.ov-op.is-arm,
+.upl-go,
+.view-choice button,
+.case-go { font: var(--font-label); }
+
+/* code */
+.type-code,
+.cc-ring,
+.card-h .card-idx,
+.flowbar .fnode .fts,
+.tree .tnode .tn-ref,
+.snap .snap-h .snap-ts,
+.dist-row .dr-n,
+.factor-card .fc-contrib,
+.source-chip,
+.slot-chip,
+.ev-timeline .ev-ts,
+.cb-chip,
+.sim-time,
+.ov-ops .ov-id,
+.ov-formula .ov-comps,
+.collection-count { font: var(--font-code); }
+
+/* code-label */
+.type-code-label,
+.section-label,
+.sb-wordmark,
+.sb-element small,
+.flowbar .fnode .fname,
+.demo-route .dr-step .dr-n,
+.at-hint b,
+.plan-list .pl-n,
+.em-specs b,
+.cmp-k,
+.wp-tab .wp-n,
+.plan-node .pl-n,
+.pstep-dot,
+.sim-ver-sel,
+.ov-id,
+.kb-mf-fmt, .kb-mf-ext { font: var(--font-code-label); }
+
+/* body */
+.ui-input,
+.type-body,
+.page-head .sub,
+.tag.t-lg,
+.kv,
+.rowlist li,
+.callout,
+.tree,
+.snap .snap-h,
+.verdict-card .vc-text,
+.plan-list,
+.scene-list li,
+.case-desc,
+.plan-list li,
+.pl-mi,
+.cc-nav,
+.kb-search,
+.pl-search,
+.kb-c-desc,
+.kb-txt,
+.ov-filter,
+.result-feedback,
+.lab-intro,
+.lab-helper,
+.lab-alert p,
+.lab-sample-strip a,
+.lab-runtime,
+.lab-device p,
+.lab-text-btn,
+.research-gap { font: var(--font-body); }
+
+/* prose */
+.type-prose,
+.ui-prose,
+.focus-card .fc-desc,
+.chat-bubble-user,
+.ans-text { font: var(--font-prose); }
+
+/* input */
+.type-input,
+.cmd-input,
+.chat-home .cmd-input,
+.cmdbox .cmd-input,
+.composer.is-hero .cmd-input { font: var(--font-input); }
+
+/* Tabbar has its own typography contract. */
+.tabbar .tab, .wp-tab, .ui-tab { font: var(--font-tabbar); }
+
+/* control */
+.ui-button,
+.type-control,
+.btn,
+.state-box .st-title,
+.demo-route .dr-head strong,
+.factor-card .fc-name,
+.toast,
+.mention-block,
+.composer.is-hero .cmd-send,
+.res-lead,
+.result-row .rr-v,
+.cand-score b,
+.cc-score b,
+.pc-head .pc-summary,
+.pstep-title,
+.ln-field,
+.stage-item .st-name,
+.eq-fig-name,
+.lab-verdict,
+.upl-name,
+.line-label b,
+.lab-sample-strip b,
+.research-page-intro,
+.research-register .ov-target,
+.research-context,
+.research-metric > span,
+.research-evidence > span,
+.research-evidence strong,
+.research-evidence a,
+.research-empty,
+.research-local-nav a,
+.research-pane-note,
+.research-event-detail dl { font: var(--font-control); }
+
+/* subtitle */
+.type-subtitle,
+h4,
+.case-heading h2,
+.result-card .res-lead,
+.cand-id,
+.hit-title,
+.cc-id,
+.wp-task-name,
+.af-title,
+.kb-sec-t,
+.kb-mf-name,
+.ov-rename,
+.collection-bar h2,
+.perf-compare h3 { font: var(--font-subtitle); }
+
+/* title */
+.type-title,
+.ui-preview-title,
+h2,
+h3,
+.verdict-card .vc-top h3,
+.focus-card .fc-line,
+.focus-card .fc-line code,
+.case-title,
+.kb-title,
+.ov-title,
+.research-register .ov-title,
+.research-target { font: var(--font-title); }
+
+.ui-preview-description { font: var(--font-preview-body); }
+
+/* page */
+.type-page,
+h1,
+.ph-rename { font: var(--font-page); }
+
+/* display */
+.type-display { font: var(--font-display); }
+.hero-title { font: var(--font-home-brand); }
+
+/* data */
+.type-data,
+.sb-element,
+.snap .param .pv,
+.em-stat b,
+.result-row .rr-num,
+.cp-v,
+.ov-perf { font: var(--font-data); }
+
+/* metric */
+.type-metric,
+.big-num,
+.metric-tile .mt-v,
+.triple .tr-cell .tr-v,
+.research-metric strong { font: var(--font-metric); }
+
+/* Inline semantics keep their surrounding size and leading. */
+b,
+strong,
+.b,
+.kv .kv-v,
+.callout .co-title,
+.snap .snap-h .snap-stage,
+.at-opt.is-on .at-o-name,
+.plan-list.is-flow li.is-doing .pl-t,
+.cb-chip b,
+.pstep.is-done .pstep-title,
+.psub-node.is-loading .psub-tx,
+.result-row .rr-warn,
+.ov-formula .ov-grade { font-weight: var(--weight-emphasis); }
+code,
+kbd,
+samp,
+pre,
+.mono,
+.num,
+.value,
+.kv-v,
+td.num,
+th.num,
+.assistant .as-ctx .chip,
+.assistant .as-numcard td.num,
+.em-chip b,
+.perf-label strong { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.section-label,
+.sb-wordmark,
+.pack-gt,
+.lab-sect,
+.sim-sec,
+.kb-mf-fmt { letter-spacing: var(--tracking-label); }
+.kb-platform-kind { font: var(--font-caption); }
+.ui-card-rows-featured .kb-title { font: var(--font-card-featured); }
+.ui-card-row-description { font: var(--font-card-description); }
+.assistant .as-q,
+.cp-v i { font-style: normal; }
+
+.research-object-info .result-row .rr-v { font: var(--font-body); }
+
+/* Sidebar: measured group-title, row, brand and account roles are independent. */
+.sb-nav a, .sb-nav button, .sess-item, .sess-empty, .sb-avatar,
+.sidebar .sb-new { font: var(--font-sidebar-item); }
+.sb-history-title { font: var(--font-sidebar-title); }
+.session-search-status { font: var(--font-caption); }
+.case-grid.is-legacy .case-title { font: var(--font-subtitle); }
+.case-grid.is-legacy .case-desc { font: var(--font-caption); }
+.sb-acc-name { font: var(--font-sidebar-account); }
+.sb-acc-meta { font: var(--font-sidebar-meta); }
+.sb-brand { font: var(--font-sidebar-brand); }
+
+/* Visual descriptions use the same caption role as source annotations. */
+.chart-caption, .illustration-caption, .chart-empty, .chart-data { font: var(--font-caption); }
+
+/* Form and action roles are shared across all old selectors and new ui-* markup. */
+.ui-field > label, .ui-field > span:first-child { font: var(--font-control); }
+select.sel, .ov-filter, .ov-rename, .sim-ver-sel,
+.ui-input, input[type="text"], input[type="search"], input[type="email"], input[type="number"], textarea { font: var(--font-body); }
+.cand-pick-btn, .em-ov, .btn-mini { font: var(--font-label); }
+
+/* Conversation confirmation: one independent type contract for every output. */
+.conversation-confirmation { font: var(--font-confirmation-body); }
+.conversation-confirmation .type-title { font: var(--font-confirmation-title); }
+.conversation-confirmation :is(.type-caption, .cc-comps, .cc-choice-label, .confirmation-status, .content-details > summary) { font: var(--font-confirmation-note); }
+.conversation-confirmation .cc-btn { font: var(--font-confirmation-action); }
+.conversation-confirmation .type-code { font: var(--font-confirmation-code); }
+.conversation-confirmation .type-code-label { font: var(--font-confirmation-choice); }
+
+/* Workbench content uses the same hierarchy as the rest of the application. */
+.work-panel { font: var(--font-workbench-body); }
+.work-panel .card-h :is(h2, h3) { font: var(--font-workbench-title); }
+.work-panel .wp-sub-t { font: var(--font-workbench-section); }
+.work-panel :is(.wp-note, .wp-live) { font: var(--font-workbench-note); }
+.work-panel .wp-empty { font: var(--font-workbench-body); }
+
+/* Dialog hierarchy never inherits card titles or labels into body copy. */
+.ui-dialog { font: var(--font-dialog-body); }
+.ui-dialog > .ui-dialog-header > .ui-dialog-title { font: var(--font-dialog-title); }
+.ui-dialog > .ui-dialog-body { font: var(--font-dialog-body); }
+.ui-dialog :is(.ui-dialog-description, .ui-dialog-context, .ui-dialog-notice, .upl-desc) { font: var(--font-dialog-body); }
+.ui-dialog :is(.ui-field > label, .ln-field > span:first-child, .upl-name) { font: var(--font-dialog-label); }
+.ui-dialog :is(.ui-dialog-meta, .ui-dialog-error, .ui-field-help) { font: var(--font-dialog-note); }
+
+/* Dropdown text does not inherit page/card typography. */
+.ui-select-trigger, .wp-fs-btn { font: var(--font-select); }
+.ui-menu-option, .pl-mi, .at-item, .at-opt, .wp-fs-item { font: var(--font-menu-item); }
+.ui-menu-label, .ui-menu-empty { font: var(--font-menu-label); }
+
+/* Readable code is a dedicated role; header and actions retain the UI typeface. */
+.ui-code-pre, .ui-code-pre code, .ui-code-gutter { font: var(--font-code-block-body); font-variant-numeric: tabular-nums; }
+.ui-code-title { font: var(--font-code-block-title); }
+.ui-code-meta, .ui-code-empty { font: var(--font-code-block-meta); }
+
+/* Table type overrides legacy container roles; numeric headers keep the UI typeface. */
+.tbl, .tbl :is(th, td) { font: var(--font-table-body); }
+.tbl thead th, .tbl tbody th { font: var(--font-table-heading); }
+.tbl .cell-note, .tbl .table-empty { font: var(--font-table-note); }
+.tbl .num { font-variant-numeric: tabular-nums; }
+.tbl td.num, .tbl td.mono { font-family: var(--mono); }
+.tbl th.num { font-family: var(--sans); }
+
+.ui-page-button { font: var(--font-pagination); font-variant-numeric: tabular-nums; }
+.ui-page-button[aria-current="page"] { font-weight: var(--weight-medium); }

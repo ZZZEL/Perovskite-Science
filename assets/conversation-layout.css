@@ -1,0 +1,26 @@
+/* Project reading column. Measure against the central conversation container,
+   so workbench resizing and viewport resizing use the same layout rules. */
+:root { --pvk-chat-max-width: 48rem; }
+
+.view-conversation .conversation-main > :is(.chat-flow, .composer) {
+  padding-inline: clamp(var(--space-4), 4cqi, var(--space-8));
+}
+.view-conversation .conversation-main > :is(.chat-flow, .composer) > .chat-col {
+  width: 100%;
+  min-width: 0;
+  max-width: var(--pvk-chat-max-width);
+  margin-inline: auto;
+}
+/* Single-column conversations use the same floating dock as workbench mode. */
+.view-conversation .conversation-main > .composer { grid-area: 2 / 1; }
+@media (min-width: 1101px) {
+  .view-conversation .conversation-main > .chat-flow { grid-area: 1 / 1 / -1 / 2; }
+}
+
+@media (max-width: 1100px) {
+  .view-conversation .chat-page.has-panel { display: flex; flex-direction: column; height: auto; }
+  .view-conversation .chat-page.has-panel .work-panel-wrap { margin-inline: 0; }
+  .view-conversation .conversation-center,
+  .view-conversation .conversation-columns { min-height: 0; }
+  .view-conversation .conversation-main > .chat-flow { grid-area: 1 / 1; }
+}

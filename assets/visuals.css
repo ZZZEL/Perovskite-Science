@@ -1,0 +1,24 @@
+/* Decorative SVGs inherit content color; all dimensions come from roles. */
+.ui-icon { display: inline-block; vertical-align: -.15em; flex: none; width: var(--icon-default); height: var(--icon-default); stroke-width: var(--icon-stroke); }
+.ui-icon.icon-compact { width: var(--icon-compact); height: var(--icon-compact); }
+.ui-icon.icon-prominent { width: var(--icon-prominent); height: var(--icon-prominent); }
+/* Original file-type artwork; format is also readable beside the file size. */
+.kb-mf-fmt { display: inline-flex; flex: none; align-items: center; justify-content: center; color: var(--muted-fg); }
+.kb-mf-fmt > .ui-icon { width: 100%; height: 100%; stroke-width: var(--file-icon-stroke); }
+.kb-mf-fmt > .file-type-icon { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sim-chart { position: relative; }
+.sim-chart canvas { cursor: crosshair; }
+.sc-tooltip { position: absolute; z-index: 1; max-width: calc(100% - var(--space-4)); padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); color: var(--foreground); white-space: pre-line; overflow-wrap: anywhere; pointer-events: none; }
+.chart-caption, .illustration-caption { color: var(--muted-fg); margin-top: var(--space-2); }
+.chart-empty { padding: var(--space-4); color: var(--muted-fg); background: var(--subtle); }
+.chart-scroll { max-width: 100%; overflow-x: auto; }
+.chartbox.proc-chart svg { min-width: 560px; }
+.proc-chart .process-line { stroke-width: var(--chart-line-width); fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.proc-chart .process-sinter { stroke: var(--chart-sim); }
+.proc-chart .process-temper { stroke: var(--chart-target); }
+.proc-chart .process-transition { stroke: var(--chart-axis); stroke-dasharray: 4 4; }
+.proc-chart .chart-legend { flex-wrap: wrap; }
+.eq-fig-svg { stroke-width: var(--illustration-stroke); color: var(--illustration-ink); }
+.eq-fig-svg .equipment-functional { stroke: var(--illustration-accent); }
+.em-hist canvas { display: block; width: 100%; max-width: 100%; }
+.em-view .em-tools { flex-wrap: wrap; }

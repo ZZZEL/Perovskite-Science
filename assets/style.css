@@ -1,0 +1,10 @@
+/* Global stylesheet entry. Values → type → layout → shared surfaces → component anatomy.
+   Keep page-specific rules in layout.css/research.css; do not append visual overrides here. */
+@import url("design-tokens.css?v=3.257");
+@import url("typography.css?v=3.257");
+@import url("surfaces.css?v=3.254");
+@import url("layout.css?v=3.257");
+@import url("research.css?v=3.232");
+@import url("visuals.css?v=3.230");
+@import url("components.css?v=3.257");
+@import url("confirmation-card.css?v=3.254");

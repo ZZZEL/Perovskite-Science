@@ -1,0 +1,20 @@
+/* Shared input surface; the conversation editor grows from two to four lines. */
+.composer .cmdbox .cmd-input {
+  height: auto;
+  min-height: 2lh;
+  max-height: 4lh;
+  white-space: pre-wrap;
+}
+.composer.is-hero .cmdbox .cmd-input {
+  height: 4lh;
+  min-height: 4lh;
+}
+.composer .cmd-tools > .cmd-send,
+.composer .cmd-tools .attach-btn {
+  width: var(--composer-toolbar-height);
+  height: var(--composer-toolbar-height);
+  min-height: var(--composer-toolbar-height);
+  padding: 0;
+  border-radius: var(--control-radius);
+}
+.composer .attach-btn > svg { flex: none; }

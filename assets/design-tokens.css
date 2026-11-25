@@ -1,0 +1,373 @@
+/* REE Science · light workbench. Author values here; consume roles in components. */
+:root {
+  /* Foundation */
+  --white: #fff;
+  --gray-25: #fafafa;
+  --gray-50: #f5f5f5;
+  --gray-100: #ededed;
+  --gray-200: #efefef;
+  --gray-400: #909090;
+  --gray-600: #606060;
+  --gray-900: #242424;
+  --storm-green: var(--gray-900); /* Compatibility alias; text is neutral now. */
+  /* Source: ChatGPT computed CSS, 2026-11-19. Keep accent, action and link distinct. */
+  --reference-blue-accent: #3a83f7; --reference-blue-action: #2c67c5;
+  --reference-blue-action-hover: #1f4e94; --reference-blue-action-active: #173e76;
+  --reference-blue-link: #0169cc; --reference-blue-link-hover: #013566;
+  --reference-blue-soft: #e8f3fe; --reference-blue-100: #a4cdfb; --reference-blue-200: #63a8f8;
+  --reference-ink: #0d0d0d; --reference-text: #0d0d0dcc;
+  --reference-secondary: #5d5d5d; --reference-tertiary: #8f8f8f;
+  --reference-surface: #fcfcfc; --reference-ghost-hover: #0000000d;
+  --brand-50: var(--reference-blue-soft); --brand-100: var(--reference-blue-100);
+  --brand-300: var(--reference-blue-200); --brand-500: var(--reference-blue-accent);
+  --brand-600: var(--reference-blue-action); --brand-700: var(--reference-blue-action);
+  --brand-800: var(--reference-blue-action-hover);
+  /* Compatibility aliases for existing consumers; these do not introduce another hue. */
+  --cyan-50: var(--brand-50); --cyan-100: var(--brand-100);
+  --cyan-300: var(--brand-300); --cyan-500: var(--brand-500); --cyan-600: var(--brand-600);
+  --cyan-700: var(--brand-700); --cyan-800: var(--brand-800);
+  --brand-gradient: var(--primary); /* Legacy name; the brand mark is a solid color. */
+  --brand-image-filter: none; /* Institutional logos retain their original brand colors. */
+  --red-50: #fff3f2; --red-200: #f4c7c4; --red-700: #ad302c;
+  --gold-50: #fff8e9; --gold-200: #ebd398; --gold-700: #885013;
+  /* Legacy hue names alias the neutral / primary scales; do not add new hues. */
+  --green-50: var(--cyan-50); --green-200: var(--cyan-100); --green-700: var(--cyan-700);
+  --teal-50: var(--cyan-50); --teal-200: var(--cyan-100); --teal-700: var(--cyan-700);
+  --violet-50: var(--gray-25); --violet-200: var(--gray-200); --violet-700: var(--gray-600);
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --space-half: 2px;
+  --sans: -apple-system-body, ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --weight-regular: 400; --weight-medium: 500; --weight-emphasis: 600;
+  --tracking-normal: 0; --tracking-label: var(--tracking-normal);
+  /* ChatGPT homepage measured 2026-11-19: system sans, 400 default, 500 controls.
+     Keep dense science data at 14/20, conversation at 16/26 and composer at 16/24. */
+  --font-display: var(--weight-regular) 24px/29px var(--sans);
+  --font-page: var(--weight-regular) 24px/29px var(--sans);
+  --font-title: var(--weight-medium) 16px/24px var(--sans);
+  --font-subtitle: var(--weight-medium) 14px/20px var(--sans);
+  --font-body: var(--weight-regular) 14px/20px var(--sans);
+  --font-prose: var(--weight-regular) 16px/26px var(--sans);
+  --font-input: var(--weight-regular) 16px/var(--composer-line-height) var(--sans);
+  --font-control: var(--weight-medium) 14px/20px var(--sans);
+  --font-caption: var(--weight-regular) 12px/18px var(--sans);
+  --font-label: var(--weight-medium) 12px/18px var(--sans);
+  --font-code: var(--weight-regular) 12px/18px var(--mono);
+  --font-code-label: var(--weight-medium) 12px/18px var(--mono);
+  --log-gutter-width: 44px; --log-actor-max: 160px;
+  --log-mobile-height: 65dvh;
+  --font-data: var(--weight-medium) 14px/20px var(--mono);
+  --font-metric: var(--weight-medium) 24px/32px var(--mono);
+  --corner-0: 2px; --corner-1: 4px; --corner-2: 6px; --corner-3: 8px;
+  --corner-pill: 999px; --corner-circle: 50%;
+
+  /* Roles: use color for actions and state, not ordinary headings. */
+  --foreground: var(--gray-900); --muted-fg: var(--gray-600);
+  --background: var(--white); --card: var(--white); --subtle: var(--gray-25);
+  --muted: var(--gray-100); --border: var(--gray-200);
+  --primary: var(--brand-700); --primary-hover: var(--brand-800); --primary-active: var(--reference-blue-action-active); --on-primary: var(--white);
+  --link-fg: var(--reference-blue-link); --link-hover-fg: var(--reference-blue-link-hover);
+  --focus-color: var(--reference-blue-link); --accent-blue: var(--reference-blue-accent);
+  --secondary: var(--primary); --info: var(--primary); --info-bg: var(--brand-50); --info-bd: var(--brand-100);
+  --risk: var(--red-700); --risk-bg: var(--red-50); --risk-bd: var(--red-200); --destructive: var(--risk);
+  --amber: var(--gold-700); --amber-bg: var(--gold-50); --amber-bd: var(--gold-200); --accent: var(--amber);
+  --run: var(--primary); --run-bg: var(--info-bg); --run-bd: var(--info-bd);
+  --pass: var(--gray-600); --pass-bg: var(--gray-25); --pass-bd: var(--border);
+  --model: var(--gray-600); --model-bg: var(--gray-25); --model-bd: var(--border);
+  --disabled: var(--gray-600); --disabled-bg: var(--gray-100); --disabled-bd: var(--gray-200);
+  --radius: var(--corner-3); --radius-sm: var(--corner-1);
+  --shadow: 0 1px 2px rgb(0 0 0 / 6%);
+  --shadow-hover: 0 3px 12px rgb(0 0 0 / 9%);
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 16%);
+  --scrim: rgb(0 0 0 / 38%);
+  --focus-ring: 0 0 0 2px var(--focus-color);
+  --focus-width: 2px; --focus-offset: 2px;
+
+  --motion-dialog: 200ms; --motion-state: 150ms;
+
+  /* Dialogs: one shell; size follows the task, never a page-specific skin. */
+  --dialog-bg: var(--card); --dialog-fg: var(--foreground); --dialog-muted-fg: var(--muted-fg);
+  --dialog-border: var(--border); --dialog-border-width: 1px; --dialog-radius: var(--surface-radius);
+  --dialog-shadow: var(--shadow-pop); --dialog-backdrop: var(--scrim);
+  --dialog-width-compact: 400px; --dialog-width-form: 480px;
+  --dialog-width-search: 560px; --dialog-width-wide: 720px;
+  --dialog-viewport-inset: var(--space-4); --dialog-max-height: 84dvh;
+  --dialog-inset: var(--card-inset);
+  --dialog-row-height: var(--control-height); --dialog-row-gap: var(--space-4);
+  --dialog-heading-gap: var(--space-3);
+  --dialog-content-gap: var(--space-4); --dialog-text-gap: var(--space-2);
+  --dialog-footer-gap: var(--space-2); --dialog-action-min-width: 72px;
+  --dialog-close-size: var(--icon-button-size); --dialog-context-bg: var(--subtle);
+  --dialog-notice-bg: var(--amber-bg); --dialog-notice-fg: var(--amber);
+  --font-dialog-title: var(--font-title); --font-dialog-body: var(--font-body);
+  --font-dialog-label: var(--font-control); --font-dialog-note: var(--font-caption);
+
+  /* Table: one appearance owner; density changes spacing, never text size. */
+  --table-bg: var(--card); --table-fg: var(--foreground);
+  --table-header-bg: var(--subtle); --table-header-fg: var(--muted-fg);
+  --table-border: var(--border); --table-border-width: 1px;
+  --table-row-hover-bg: var(--subtle); --table-change-bg: var(--info-bg);
+  --table-row-height: 44px; --table-header-height: 40px;
+  --table-cell-inset-x: var(--space-4); --table-cell-inset-y: 10px;
+  --table-header-inset-y: var(--space-2); --table-compact-row-height: 36px;
+  --table-compact-inset-x: var(--space-3); --table-compact-inset-y: 6px;
+  --table-wide-min-width: 760px; --table-comparison-min-width: 560px; --table-empty-inset: var(--space-8);
+  --table-note-fg: var(--muted-fg); --table-focus-offset: -2px;
+  --font-table-body: var(--font-body); --font-table-heading: var(--font-control);
+  --font-table-note: var(--font-caption);
+  --table-page-row-count: 12;
+  --table-page-min-height: calc(var(--table-header-height) + var(--table-row-height) * var(--table-page-row-count));
+  --table-card-inner-radius: calc(var(--card-radius) - var(--table-border-width));
+  --table-records-min-width: 920px;
+  --table-col-time-width: 148px; --table-col-identifier-width: 112px;
+  --table-col-object-width: 160px; --table-col-category-width: 144px; --table-col-status-width: 96px;
+  --pagination-size: var(--control-compact); --pagination-gap: var(--space-1);
+  --pagination-inset-y: var(--space-2); --pagination-fg: var(--muted-fg);
+  --pagination-hover-bg: var(--subtle); --pagination-current-bg: var(--muted);
+  --pagination-current-fg: var(--foreground); --font-pagination: var(--font-body);
+
+
+  /* Code block: one light surface for Bash, source, JSON and raw logs. */
+  --code-block-bg: var(--card); --code-block-fg: var(--foreground);
+  --code-block-header-bg: var(--subtle); --code-block-border: var(--border);
+  --code-block-muted-fg: var(--muted-fg); --code-block-action-fg: var(--primary);
+  --code-block-radius: var(--radius); --code-block-border-width: 1px;
+  --code-block-header-height: 44px; --code-block-max-height: 380px;
+  --code-block-mobile-max-height: 60dvh; --code-block-action-min-width: 64px;
+  --code-block-header-inset-x: var(--space-4); --code-block-header-inset-y: var(--space-2);
+  --code-block-inset: var(--space-4); --code-block-gap: var(--space-2);
+  --code-block-gutter-min-width: 3ch; --code-block-tab-size: 4;
+  --code-block-focus-offset: calc(0px - var(--focus-width));
+  --font-code-block-body: var(--weight-regular) 13px/20px var(--mono);
+  --font-code-block-title: var(--font-control); --font-code-block-meta: var(--font-caption);
+
+  /* Conversation confirmation card: one independent interaction component for all outputs. */
+  --confirmation-bg: var(--card); --confirmation-fg: var(--foreground);
+  --confirmation-muted-fg: var(--muted-fg); --confirmation-border: var(--border);
+  --confirmation-border-width: 1px; --confirmation-radius: var(--radius);
+  --confirmation-shadow: none; --confirmation-header-bg: var(--card);
+  --confirmation-footer-bg: var(--subtle); --confirmation-divider: var(--border);
+  --confirmation-inset: var(--inset-block); --confirmation-content-gap: var(--gap-content);
+  --confirmation-header-gap: var(--gap-inline); --confirmation-icon-gap: var(--gap-icon);
+  --confirmation-action-gap: var(--gap-inline);
+  --confirmation-dock-max-height: 55dvh;
+  --confirmation-dock-inset: var(--page-gutter); --confirmation-dock-inset-mobile: var(--space-4);
+  --confirmation-dock-bottom: var(--space-3); --confirmation-dock-layer: 2;
+  --confirmation-icon-size: var(--icon-default);
+  --confirmation-status-fg: var(--muted-fg); --confirmation-status-dot-size: 6px;
+  --confirmation-status-gap: var(--gap-inline); --confirmation-status-dot-radius: var(--corner-circle);
+  --confirmation-action-height: var(--control-height); --confirmation-action-radius: var(--control-radius);
+  --confirmation-action-inset-x: var(--inset-control-x); --confirmation-action-inset-y: var(--inset-control-y);
+  --confirmation-action-icon-size: var(--icon-compact);
+  --confirmation-action-bg: var(--card); --confirmation-action-fg: var(--primary);
+  --confirmation-action-border: var(--border);
+  --confirmation-action-hover-bg: var(--info-bg); --confirmation-action-hover-border: var(--primary);
+  --confirmation-action-active-bg: var(--pressed-bg);
+  --confirmation-ghost-fg: var(--muted-fg); --confirmation-ghost-hover-fg: var(--foreground);
+  --confirmation-primary-bg: var(--button-bg); --confirmation-primary-fg: var(--button-fg);
+  --confirmation-primary-border: var(--button-border);
+  --confirmation-primary-hover-bg: var(--button-hover-bg); --confirmation-primary-active-bg: var(--button-active-bg);
+  --confirmation-disabled-bg: var(--disabled-bg); --confirmation-disabled-fg: var(--disabled);
+  --confirmation-disabled-border: var(--disabled-bd); --confirmation-disabled-opacity: 1;
+  --confirmation-focus-color: var(--focus-color); --confirmation-focus-width: var(--focus-width);
+  --confirmation-focus-offset: var(--focus-offset);
+  --confirmation-motion-duration: var(--motion-state); --confirmation-motion-easing: ease;
+  --confirmation-choice-columns: 3; --confirmation-choice-inset: var(--inset-compact);
+  --confirmation-choice-gap: var(--gap-inline); --confirmation-choice-content-gap: var(--gap-text);
+  --confirmation-choice-bg: var(--card); --confirmation-choice-border: var(--border);
+  --confirmation-choice-radius: var(--control-radius); --confirmation-choice-shadow: none;
+  --confirmation-choice-hover-bg: var(--card-hover-bg); --confirmation-choice-hover-border: var(--card-hover-border);
+  --confirmation-choice-hover-shadow: var(--card-hover-shadow);
+  --confirmation-choice-selected-bg: var(--card-selected-bg); --confirmation-choice-selected-border: var(--card-selected-border);
+  --confirmation-choice-selected-ring: var(--card-selected-ring);
+  --confirmation-choice-check-size: calc(var(--space-3) + var(--space-half));
+  --confirmation-choice-check-fg: var(--primary);
+  --confirmation-preview-bg: var(--subtle); --confirmation-preview-radius: var(--control-radius);
+  --confirmation-preview-inset-x: var(--space-2);
+  --confirmation-bar-height: calc(var(--space-2) + var(--space-half));
+  --font-confirmation-title: var(--font-title); --font-confirmation-body: var(--font-body);
+  --font-confirmation-note: var(--font-caption); --font-confirmation-action: var(--font-control);
+  --font-confirmation-code: var(--font-code); --font-confirmation-choice: var(--font-code-label);
+
+  /* Shared component contracts */
+  --page-gutter: var(--space-6); --section-gap: var(--gap-section);
+  --card-inset: var(--inset-block); --card-inset-compact: var(--inset-compact); --card-radius: var(--radius);
+  --card-bg: var(--card); --card-border: var(--border); --card-shadow: none;
+  --card-hover-bg: var(--hover-bg); --card-hover-border: var(--border);
+  --card-hover-shadow: var(--shadow);
+  --card-selected-bg: var(--highlight-bg); --card-selected-border: var(--highlight-border);
+  --card-selected-ring: inset 0 0 0 1px var(--highlight-border);
+  --card-floating-shadow: var(--shadow-hover);
+  --card-locate-ring: 0 0 0 2px var(--primary);
+  --card-locate-clear: 0 0 0 2px transparent;
+  --surface-radius: var(--corner-3); --surface-shadow: var(--shadow-pop);
+  --control-height: 36px; --control-compact: 28px; --control-radius: var(--radius);
+  --search-width: 220px;
+  --control-border: var(--border);
+  --button-bg: var(--primary); --button-fg: var(--on-primary);
+  --button-hover-bg: var(--primary-hover); --button-active-bg: var(--primary-active); --button-border: var(--primary);
+  --nav-selected: var(--highlight-bg);
+  /* Sidebar: shared 36px content rows, 52px identity zones and 28px action buttons. */
+  --sidebar-width: 240px; --sidebar-width-compact: var(--sidebar-width);
+  --sidebar-inset: 6px; --sidebar-zone-inset: var(--space-2);
+  --sidebar-zone-gap: var(--space-5); --sidebar-list-gap: 1px;
+  --sidebar-row-height: 36px; --sidebar-row-radius: var(--corner-3);
+  --sidebar-row-inset-y: 6px; --sidebar-row-inset-x: 10px;
+  --sidebar-icon-size: var(--icon-prominent); --sidebar-icon-gap: 6px;
+  --sidebar-nav-height: var(--sidebar-row-height); --sidebar-list-end-inset: 1px;
+  --sidebar-quick-inset-top: var(--space-2); --sidebar-quick-inset-bottom: 0;
+  --sidebar-scroll-inset-top: var(--space-1); --sidebar-scroll-inset-bottom: 6px;
+  --sidebar-history-list-inset-top: var(--space-1); --sidebar-history-inset-end: var(--space-2);
+  --sidebar-header-height: 52px; --sidebar-header-inset-y: var(--space-2);
+  --sidebar-header-inset-x: var(--space-4); --sidebar-header-inset-end: var(--space-4);
+  --sidebar-section-title-height: var(--sidebar-row-height);
+  --sidebar-section-title-inset-y: 0;
+  --sidebar-section-title-inset-x: var(--sidebar-row-inset-x);
+  --sidebar-section-title-gap: var(--space-1);
+  --sidebar-footer-height: var(--sidebar-header-height); --sidebar-account-height: var(--sidebar-row-height);
+  --sidebar-account-inset-x: var(--space-2); --sidebar-account-gap: var(--space-2);
+  --sidebar-account-radius: 12px; --sidebar-account-meta-fg: var(--reference-secondary);
+  --sidebar-identity-height: var(--sidebar-header-height); /* Legacy alias, not a Tabbar height. */
+  --sidebar-avatar-size: var(--space-6);
+  --sidebar-avatar-radius: var(--corner-circle); --sidebar-avatar-bg: var(--gray-400);
+  --sidebar-history-mobile-max: 120px;
+  --sidebar-history-inset: 0; --sidebar-history-gap: var(--sidebar-list-gap);
+  --sidebar-history-row-height: var(--sidebar-row-height);
+  --sidebar-history-item-inset-y: var(--sidebar-row-inset-y);
+  --sidebar-history-action-size: var(--control-compact);
+  --sidebar-history-action-inset: var(--space-1);
+  --sidebar-bg: var(--reference-surface); --sidebar-fg: var(--reference-text);
+  --sidebar-tool-fg: var(--reference-ink); --sidebar-conversation-fg: var(--reference-secondary);
+  --sidebar-brand-fg: var(--reference-ink); --sidebar-account-fg: var(--reference-ink);
+  --sidebar-title-fg: var(--reference-tertiary); --sidebar-hover-bg: var(--reference-ghost-hover);
+  --sidebar-selected-bg: var(--reference-ghost-hover); --sidebar-selected-fg: var(--reference-ink);
+  --sidebar-divider: var(--reference-ghost-hover); --sidebar-divider-width: 1px; --sidebar-focus-offset: -2px; --sidebar-touch-row-height: 44px;
+  --font-sidebar-item: var(--font-body);
+  --font-sidebar-title: var(--weight-medium) 14px/18px var(--sans);
+  --font-sidebar-caption: var(--font-sidebar-title); /* Legacy section-title alias. */
+  --brand-font-family: var(--sans); --brand-font-weight: var(--weight-emphasis);
+  --font-sidebar-brand: var(--brand-font-weight) 18px/26px var(--brand-font-family);
+  --font-home-brand: var(--brand-font-weight) 24px/29px var(--brand-font-family);
+  --font-sidebar-account: var(--weight-medium) 14px/20px var(--sans);
+  --font-sidebar-meta: var(--weight-medium) 12px/16px var(--sans);
+  /* Conversation workbench: preferred width, readable panes, shared surface/type. */
+  --workbench-width-default: 480px; --workbench-width-min: 400px; --workbench-flow-min: 400px;
+  --workbench-divider-width: 1px; --workbench-divider: var(--border);
+  --workbench-resize-hit-inset: var(--space-2); --workbench-resize-step: var(--space-4);
+  --workbench-bg: var(--card); --workbench-fg: var(--foreground); --workbench-muted-fg: var(--muted-fg);
+  --workbench-inset: var(--card-inset); --workbench-section-gap: var(--gap-section);
+  --font-workbench-title: var(--font-title); --font-workbench-body: var(--font-body);
+  --font-workbench-section: var(--font-control); --font-workbench-note: var(--font-caption);
+
+  /* Global anatomy: every page consumes these roles, never local spacing values. */
+  --gap-text: var(--space-1); --gap-icon: var(--space-2);
+  --gap-inline: var(--space-2); --gap-content: var(--space-3);
+  --gap-section: var(--space-4); --gap-module: var(--space-6);
+  --inset-block: var(--space-4); --inset-compact: var(--space-3);
+  --inset-control-y: calc(var(--space-1) + var(--space-half)); --inset-control-x: var(--space-3);
+  --inset-control-compact-y: var(--space-1);
+  --tab-height: 40px; --tab-radius: var(--control-radius);
+  --tab-inset-y: var(--space-2); --tab-inset-x: var(--space-3);
+  --tab-gap: var(--space-1); --tab-border-width: 1px; /* Legacy navigation geometry, not Tabbar styling. */
+  --nav-item-height: 40px; --nav-item-radius: var(--control-radius);
+  --nav-item-inset-y: var(--space-2); --nav-item-inset-x: var(--space-3);
+  --nav-item-gap: var(--space-1); --nav-item-border-width: 1px;
+  /* Process navigation reserves the same two-line height in every state. */
+  --process-summary-row: var(--card-row);
+  --process-stage-height: calc(var(--nav-item-height) + var(--process-summary-row));
+  --process-workspace-height: calc(var(--process-stage-height) * 10 + var(--nav-item-gap) * 9);
+  /* Tabbar is content navigation, not a selected card or sidebar row. */
+  --tabbar-height: 44px; --tabbar-gap: var(--space-3);
+  --tabbar-inset-y: var(--space-2); --tabbar-inset-x: var(--space-3);
+  --tabbar-bg: var(--card); --tabbar-divider: var(--border);
+  --tabbar-divider-width: 1px; --tabbar-radius: 0;
+  --tabbar-fg: var(--muted-fg); --tabbar-hover-fg: var(--foreground);
+  --tabbar-item-bg: transparent; --tabbar-hover-bg: transparent;
+  --tabbar-active-bg: transparent; --tabbar-active-fg: var(--primary);
+  --tabbar-indicator: var(--primary); --tabbar-indicator-height: 2px;
+  --tabbar-disabled-fg: var(--muted-fg);
+  --tabbar-count-bg: var(--subtle); --tabbar-count-fg: var(--muted-fg);
+  --tabbar-focus-offset: -2px; --font-tabbar: var(--font-control);
+  /* Content-width track: spacing/type from the user-pasted Plugins header CSS, not its button skin. */
+  --tabbar-track-gap: var(--space-1); --tabbar-item-min-width: 0;
+  --tabbar-track-inset-x: var(--space-4); --tabbar-track-fg: var(--reference-secondary);
+  --tabbar-indicator-base-width: 1px;
+  --tabbar-indicator-inset: 0; --tabbar-slide-duration: var(--motion-state);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --tabbar-slide-ease: var(--ease-in-out);
+  --icon-button-size: var(--control-height);
+  --icon-button-compact: var(--control-compact);
+  --page-header-title-height: var(--control-height);
+  --page-header-gap: var(--gap-section);
+  --page-header-space-top: var(--gap-module);
+  --page-header-space-bottom: var(--gap-section);
+  --page-header-layer: 20;
+  --preview-card-row: var(--control-compact);
+  --font-preview-body: var(--weight-regular) 14px/var(--preview-card-row) var(--sans);
+  --field-gap: var(--space-2); --field-help-gap: var(--space-1);
+  --input-bg: var(--card); --input-fg: var(--foreground);
+  --input-border: var(--control-border); --input-placeholder: var(--muted-fg);
+  --input-focus-border: var(--focus-color);
+  /* Dropdown family: selection triggers and action/choice popup surfaces. */
+  --select-bg: var(--input-bg); --select-fg: var(--input-fg); --select-border: var(--input-border);
+  --select-hover-border: var(--primary); --select-focus-border: var(--input-focus-border);
+  --select-height: var(--control-height); --select-compact-height: var(--control-compact);
+  --select-radius: var(--control-radius); --select-inset-x: var(--inset-control-x);
+  --select-inset-y: var(--inset-control-y); --select-gap: var(--gap-icon);
+  --select-caret-size: 6px; --select-caret-inset: var(--space-half);
+  --dropdown-bg: var(--card); --dropdown-fg: var(--foreground); --dropdown-border: var(--border);
+  --dropdown-border-width: 1px; --dropdown-radius: var(--surface-radius);
+  --dropdown-shadow: var(--shadow-pop); --dropdown-inset: var(--space-1);
+  --dropdown-gap: 6px; --dropdown-viewport-inset: var(--space-2);
+  --dropdown-max-height: 320px; --dropdown-layer: 80;
+  --dropdown-row-height: var(--control-height); --dropdown-touch-height: 44px;
+  --dropdown-row-inset-x: var(--space-3); --dropdown-row-inset-y: var(--space-2);
+  --dropdown-row-radius: var(--corner-1); --dropdown-row-gap: var(--gap-icon);
+  --dropdown-hover-bg: var(--subtle); --dropdown-selected-bg: var(--info-bg);
+  --dropdown-selected-fg: var(--primary); --dropdown-disabled-fg: var(--disabled);
+  --dropdown-check-width: var(--space-4); --dropdown-separator: var(--border);
+  --font-select: var(--font-body); --font-menu-item: var(--font-body); --font-menu-label: var(--font-caption);
+
+  /* Composer: one to four text lines, followed by one shared action row. */
+  --composer-line-height: var(--space-6);
+  --composer-editor-max-height: calc(var(--composer-line-height) * 4);
+  --composer-inset: var(--space-4); --composer-section-gap: var(--space-2);
+  --composer-toolbar-height: var(--space-8); --composer-action-gap: var(--space-2);
+  --highlight-bg: var(--info-bg); --highlight-fg: var(--primary);
+  --highlight-border: var(--primary); --hover-bg: var(--subtle);
+  --pressed-bg: var(--muted);
+  --control-invalid-bg: var(--risk-bg); --control-invalid-border: var(--risk);
+  --grid-card-min: 280px; --grid-card-gap: var(--section-gap);
+  --content-grid-columns: 3; --content-grid-gap: var(--gap-section);
+  --data-grid-gap: calc(var(--space-6) * 2); --data-grid-gap-compact: var(--space-8);
+  --data-row-compact-max-width: calc(var(--space-8) * 4);
+  --formula-ring-height: calc((2lh + var(--gap-text)) * 4 + var(--gap-content) * 3);
+  --detail-grid-columns: var(--content-grid-columns); --detail-grid-gap: var(--content-grid-gap);
+  /* Visual language: one size scale, stable series and element meanings. */
+  --icon-compact: 12px; --icon-default: 16px; --icon-prominent: 20px; --icon-stroke: 1.75;
+  /* Familiar file-format colors are used only on file glyphs. */
+  --file-doc: #3568b5; --file-pdf: #c44747; --file-sheet: #2b7b59; --file-other: var(--gray-600);
+  --card-row: var(--space-6);
+  --file-card-row: var(--card-row);
+  --font-card-featured: var(--weight-regular) 24px/var(--card-row) var(--sans);
+  --font-card-description: var(--weight-regular) 14px/var(--card-row) var(--sans);
+  --file-icon-size: calc(var(--file-card-row) * 2); --file-icon-stroke: 1.25;
+  --chart-sim: var(--primary); --chart-meas: var(--gray-900);
+  --chart-predicted: var(--brand-600); --chart-target: var(--gray-600);
+  --chart-grid: var(--gray-100); --chart-axis: var(--gray-400); --chart-label: var(--muted-fg);
+  --chart-grid-width: 1; --chart-line-width: 2; --chart-marker-radius: 2.5;
+  --em-plot-min-width: 440px;
+  --em-summary-plot-width: 400px;
+  --element-Nd: var(--primary); --element-Pr: var(--brand-300);
+  --element-Dy: var(--brand-600); --element-Tb: var(--brand-100);
+  --element-B: var(--gray-400); --element-Co: var(--brand-500);
+  --element-Cu: var(--gray-600); --element-Al: var(--gray-200); --element-Ga: var(--brand-800);
+  --element-Zr: var(--brand-100); --element-Nb: var(--gray-400); --element-Ti: var(--brand-800);
+  --element-Fe: var(--gray-900); --element-other: var(--gray-600);
+  --illustration-ink: var(--gray-900); --illustration-accent: var(--primary);
+  --illustration-bg: var(--subtle); --illustration-grid: var(--gray-100); --illustration-stroke: 2;
+  --micrograph-bg: #434343; --micrograph-light: var(--white); --micrograph-dark: #000;
+  --micrograph-grain: var(--white); --micrograph-boundary: var(--brand-300);
+  --micrograph-edge: var(--brand-500); --micrograph-outline-width: 1.5; --micrograph-boundary-width: 2.5;
+}

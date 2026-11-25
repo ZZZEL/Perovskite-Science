@@ -1,0 +1,69 @@
+/* Product-wide geometry adaptations. Shared REE assets remain authoritative
+   for component appearance, typography and interaction states. */
+.view-container > .view,
+.workbench-pane > .workbench-panel,
+.research-card-body,
+.research-form-grid > *,
+.research-fields > *,
+.research-artifact-head > * { min-width: 0; }
+
+.research-artifact-head > * { max-width: 100%; overflow-wrap: anywhere; }
+.table-region { max-width: 100%; min-width: 0; }
+
+/* Compact screens, including the current 1280×720 display, reserve three
+   input lines on the homepage. Larger windows retain the shared four lines. */
+@media (max-width: 1360px), (max-height: 720px) {
+  .composer.is-hero .cmdbox .cmd-input {
+    height: 3lh;
+    min-height: 3lh;
+  }
+}
+
+/* A narrow workbench needs the same reflow as a narrow window, including
+   when the user drags the divider on a full-sized desktop. */
+@container (max-width: 480px) {
+  .research-form-grid, .research-fields { grid-template-columns: minmax(0, 1fr); }
+  .research-search { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Keep the case conversation's independent scrolling, but let its viewport
+   shrink on laptop windows and landscape screens instead of forcing 560px. */
+@media (max-width: 1100px) {
+  .view-conversation .work-panel-wrap > .workbench-shell {
+    flex: none;
+    height: max(480px, calc(100dvh - var(--space-4) * 2));
+  }
+  .view-conversation .conversation-center.is-case-conversation {
+    height: calc(100dvh - var(--space-4));
+    min-height: 0;
+  }
+  .workbench-pane > .device-demo-preview-panel.active {
+    height: min(720px, 85dvh);
+    min-height: 0;
+  }
+  .workbench-results .workbench-pane > .device-demo-preview-panel.active { height: 100%; }
+}
+
+@media (max-width: 800px) {
+  /* The shared sticky header's background must match the actual 16px gutter. */
+  .view-knowledge .ui-page-header::before { inset-inline: calc(0px - var(--space-4)); }
+  /* Navigation already occupies document flow; do not add another full screen
+     of minimum height and blank space above and below the homepage content. */
+  .view-home .chat-page.is-empty { min-height: 0; }
+}
+
+/* Preserve useful reading space on the current 720px display after browser
+   chrome, and on shorter resized windows, without scaling down the text. */
+@media (max-height: 640px) {
+  .view-home .chat-page.is-empty { padding-block: var(--space-5); }
+  .view-home .hero-partners { margin-bottom: var(--space-5); }
+  .view-home .composer.is-hero { margin-top: var(--space-5); }
+  .view-conversation .conversation-main > .chat-flow { padding-top: var(--space-4); }
+}
+
+@media (max-height: 480px) {
+  .session-search-dialog[open] {
+    max-height: calc(100dvh - var(--space-4) * 2);
+  }
+  .kb-preview-pdf { min-height: 0; }
+}

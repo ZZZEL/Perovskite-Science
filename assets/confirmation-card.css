@@ -1,0 +1,102 @@
+/* Independent conversation interaction card. Values only come from confirmation tokens.
+   Content slots may vary; shell, choices and action states never vary by output kind. */
+.conversation-confirmation {
+  flex: none; min-width: 0; width: 100%; container-type: inline-size; overflow-wrap: anywhere;
+  color: var(--confirmation-fg); background: var(--confirmation-bg);
+  border: var(--confirmation-border-width) solid var(--confirmation-border);
+  border-radius: var(--confirmation-radius); box-shadow: var(--confirmation-shadow);
+}
+.conversation-confirmation > .card-h,
+.conversation-confirmation > .card-b,
+.conversation-confirmation > .card-foot { padding: var(--confirmation-inset); }
+.conversation-confirmation > .card-h {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--confirmation-header-gap); background: var(--confirmation-header-bg);
+  border-bottom: var(--confirmation-border-width) solid var(--confirmation-divider);
+  border-radius: var(--confirmation-radius) var(--confirmation-radius) 0 0;
+}
+.conversation-confirmation .ui-card-heading { min-width: 0; gap: var(--confirmation-icon-gap); }
+.conversation-confirmation .ui-card-heading > h2 {
+  display: flex; align-items: center; gap: var(--confirmation-icon-gap); margin: 0;
+  min-width: 0; white-space: normal; overflow: visible; overflow-wrap: anywhere;
+}
+.conversation-confirmation .ui-card-heading > h2 > .ui-icon {
+  flex: none; width: var(--confirmation-icon-size); height: var(--confirmation-icon-size);
+}
+.conversation-confirmation .confirmation-status {
+  display: inline-flex; align-items: center; gap: var(--confirmation-status-gap);
+  max-width: 100%; color: var(--confirmation-status-fg); white-space: normal; overflow-wrap: anywhere;
+}
+.conversation-confirmation .confirmation-status::before {
+  content: ""; flex: none; width: var(--confirmation-status-dot-size); height: var(--confirmation-status-dot-size);
+  border-radius: var(--confirmation-status-dot-radius); background: currentColor;
+}
+.conversation-confirmation > .card-b {
+  display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap;
+  min-width: 0; gap: var(--confirmation-content-gap);
+}
+.conversation-confirmation .card-b > p,
+.conversation-confirmation .card-b > dl { margin: 0; }
+.conversation-confirmation :is(.muted, .cc-choice-label, .cc-preview-state, .cc-choice-cost) { color: var(--confirmation-muted-fg); }
+.conversation-confirmation .cc-opt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--confirmation-header-gap); }
+.conversation-confirmation .cc-preview-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--confirmation-header-gap); min-width: 0; }
+.conversation-confirmation .cc-preview-state { padding-inline: var(--confirmation-preview-inset-x); background: var(--confirmation-preview-bg); border-radius: var(--confirmation-preview-radius); }
+.conversation-confirmation .cc-choice-label, .conversation-confirmation .cc-comps { margin: 0; }
+.conversation-confirmation .cc-comps .comp-bar { height: var(--confirmation-bar-height); }
+.conversation-confirmation .content-details { margin: 0; }
+.conversation-confirmation .content-details > summary { padding-block: var(--confirmation-header-gap); color: var(--confirmation-action-fg); }
+.conversation-confirmation .content-details[open] > summary { margin-bottom: var(--confirmation-header-gap); }
+.conversation-confirmation .kv { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--confirmation-header-gap) var(--confirmation-content-gap); }
+.conversation-confirmation .kv dt { color: var(--confirmation-muted-fg); white-space: normal; }
+.conversation-confirmation .kv dd { color: var(--confirmation-fg); }
+.conversation-confirmation .cc-choices { display: grid; grid-template-columns: repeat(var(--confirmation-choice-columns), minmax(0, 1fr)); gap: var(--confirmation-choice-gap); }
+.conversation-confirmation .cc-opt {
+  display: grid; min-width: 0; gap: var(--confirmation-choice-content-gap); padding: var(--confirmation-choice-inset);
+  text-align: left; cursor: pointer; color: var(--confirmation-fg); background: var(--confirmation-choice-bg);
+  border: var(--confirmation-border-width) solid var(--confirmation-choice-border);
+  border-radius: var(--confirmation-choice-radius); box-shadow: var(--confirmation-choice-shadow);
+  transition: background-color var(--confirmation-motion-duration) var(--confirmation-motion-easing),
+    border-color var(--confirmation-motion-duration) var(--confirmation-motion-easing), box-shadow var(--confirmation-motion-duration) var(--confirmation-motion-easing);
+}
+.conversation-confirmation .cc-opt:hover { background: var(--confirmation-choice-hover-bg); border-color: var(--confirmation-choice-hover-border); box-shadow: var(--confirmation-choice-hover-shadow); }
+.conversation-confirmation .cc-opt.is-sel,
+.conversation-confirmation .cc-opt.is-sel:hover { background: var(--confirmation-choice-selected-bg); border-color: var(--confirmation-choice-selected-border); box-shadow: var(--confirmation-choice-selected-ring); }
+.conversation-confirmation .cc-choice-top { display: flex; align-items: center; justify-content: space-between; gap: var(--confirmation-choice-content-gap); overflow-wrap: anywhere; }
+.conversation-confirmation .cc-choice-check { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--confirmation-choice-check-size); height: var(--confirmation-choice-check-size); color: var(--confirmation-choice-check-fg); }
+.conversation-confirmation > .card-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--confirmation-action-gap);
+  background: var(--confirmation-footer-bg); border-top: var(--confirmation-border-width) solid var(--confirmation-divider);
+  border-radius: 0 0 var(--confirmation-radius) var(--confirmation-radius);
+}
+.conversation-confirmation .cc-ops { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--confirmation-action-gap); margin-left: auto; }
+.conversation-confirmation .cc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--confirmation-icon-gap);
+  min-height: var(--confirmation-action-height); max-width: 100%; padding: var(--confirmation-action-inset-y) var(--confirmation-action-inset-x);
+  border: var(--confirmation-border-width) solid var(--confirmation-action-border); border-radius: var(--confirmation-action-radius);
+  color: var(--confirmation-action-fg); background: var(--confirmation-action-bg);
+  white-space: normal; overflow-wrap: anywhere; text-align: center; cursor: pointer;
+  transition: background-color var(--confirmation-motion-duration) var(--confirmation-motion-easing), border-color var(--confirmation-motion-duration) var(--confirmation-motion-easing), color var(--confirmation-motion-duration) var(--confirmation-motion-easing);
+}
+.conversation-confirmation .cc-btn > .ui-icon { width: var(--confirmation-action-icon-size); height: var(--confirmation-action-icon-size); margin: 0; }
+.conversation-confirmation .cc-btn:hover { background: var(--confirmation-action-hover-bg); border-color: var(--confirmation-action-hover-border); }
+.conversation-confirmation .cc-btn:active { background: var(--confirmation-action-active-bg); }
+.conversation-confirmation .cc-btn.ghost { color: var(--confirmation-ghost-fg); }
+.conversation-confirmation .cc-btn.ghost:hover { color: var(--confirmation-ghost-hover-fg); }
+.conversation-confirmation .cc-btn.primary { color: var(--confirmation-primary-fg); background: var(--confirmation-primary-bg); border-color: var(--confirmation-primary-border); }
+.conversation-confirmation .cc-btn.primary:hover { background: var(--confirmation-primary-hover-bg); border-color: var(--confirmation-primary-hover-bg); }
+.conversation-confirmation .cc-btn.primary:active { background: var(--confirmation-primary-active-bg); border-color: var(--confirmation-primary-active-bg); }
+.conversation-confirmation .cc-opt:focus-visible, .conversation-confirmation .cc-btn:focus-visible {
+  outline: var(--confirmation-focus-width) solid var(--confirmation-focus-color); outline-offset: var(--confirmation-focus-offset);
+}
+.conversation-confirmation .cc-btn:disabled, .conversation-confirmation .cc-btn:disabled:hover,
+.conversation-confirmation .cc-opt:disabled, .conversation-confirmation .cc-opt:disabled:hover {
+  color: var(--confirmation-disabled-fg); background: var(--confirmation-disabled-bg); border-color: var(--confirmation-disabled-border);
+  box-shadow: none; opacity: var(--confirmation-disabled-opacity); cursor: not-allowed; transform: none;
+}
+@container (max-width: 420px) {
+  .conversation-confirmation > .card-h { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .conversation-confirmation .confirmation-status { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conversation-confirmation .cc-opt, .conversation-confirmation .cc-btn { transition: none; }
+}

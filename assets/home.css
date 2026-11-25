@@ -1,0 +1,21 @@
+/* REE-Science hero, composer and compact scenario buttons; perovskite branding. */
+.view.view-home.active { display: flex; padding: 0; flex: 1; min-width: 0; }
+.view-home .chat-page.is-empty { width: 100%; min-height: 100dvh; height: auto; }
+.view-home .hero { max-width: 800px; }
+.view-home .hero-partners { max-width: none; gap: var(--space-6); }
+.view-home .hero-logo { width: calc((100% - 49px) / 2); max-height: 80px; object-fit: contain; }
+.view-home .composer.is-hero { margin-top: var(--space-8); }
+.view-home .composer > .chat-col { padding: 0; }
+.view-home .composer.is-hero .cmdbox > .composer-files { padding-bottom: 0; }
+.view-home .case-card { border-radius: var(--corner-pill); }
+.view-home .case-go { flex: none; }
+.view-home .case-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.workbench-empty { padding: var(--space-5); }
+.workbench-empty p { color: var(--muted-fg);  }
+.is-fresh-conversation #agentToggle { display: none; }
+@media (max-width: 600px) {
+  .view-home .chat-page.is-empty { padding: var(--space-6) var(--space-4); }
+  .view-home .hero-partners { gap: var(--space-3); margin-bottom: var(--space-6); }
+  .view-home .hero-logo { width: calc((100% - 25px) / 2); }
+  .view-home .hero-title { font: var(--font-metric);  }
+}

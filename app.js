@@ -1,0 +1,1268 @@
+(function () {
+  'use strict';
+
+  const iconPaths = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    home: '<path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-8h6v8"/>',
+    'arrow-up-right': '<path d="M7 17 17 7M7 7h10v10"/>',
+    book: '<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-2H4V4Z"/><path d="M20 4h-4a3 3 0 0 0-3 3v14a4 4 0 0 1 4-2h3V4Z"/>',
+    'chevron-left': '<path d="M11 4 7 8l4 4"/>',
+    'chevron-right': '<path d="m7 4 4 4-4 4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+    message: '<path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.6 8.6 0 0 1-3.3-.7L4 20l1.6-3.7A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>',
+    layers: '<path d="m12 3 8 4.2-8 4.2-8-4.2L12 3Z"/><path d="m4 12 8 4.2 8-4.2M4 16.8l8 4.2 8-4.2"/>',
+    database: '<ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v7c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12v7c0 1.7 3.1 3 7 3s7-1.3 7-3v-7"/>',
+    activity: '<path d="M3 12h4l2-7 4 14 2-7h6"/>',
+    chart: '<path d="M4 19V5M4 19h16"/><path d="m7 15 3-4 3 2 4-6"/>',
+    flask: '<path d="M9 3h6M10 3v5l-5.5 9.2A2 2 0 0 0 6.2 20h11.6a2 2 0 0 0 1.7-2.8L14 8V3"/><path d="M8 15h8"/>',
+    more: '<circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/>',
+    nodes: '<circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="m8 11 8-4M8 13l8 4"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-.9.9-1.8 1.1-1.8 2.5M12 16.5h.01"/>',
+    share: '<circle cx="18" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="m8 11 8-5M8 13l8 5"/>',
+    download: '<path d="M12 3v11M8 10l4 4 4-4M5 20h14"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M22 12h-2M12 22v-2M2 12h2"/>',
+    trending: '<path d="M4 16 10 10l4 4 6-7"/><path d="M15 7h5v5"/>',
+    sliders: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    paperclip: '<path d="m8 12 5.7-5.7a3 3 0 1 1 4.2 4.2L10 18.4a4.5 4.5 0 0 1-6.4-6.4l8.5-8.5"/>',
+    at: '<circle cx="12" cy="12" r="8"/><path d="M16 13.5a2.8 2.8 0 1 1-1.6-2.5v3.2c0 1.1 1.4 1.3 1.6-.1V9"/>',
+    'arrow-up': '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    play: '<path d="m8 5 10 7-10 7V5Z"/>',
+    undo: '<path d="M9 8 5 12l4 4"/><path d="M5 12h8a5 5 0 0 1 5 5"/>',
+    redo: '<path d="m15 8 4 4-4 4"/><path d="M19 12h-8a5 5 0 0 0-5 5"/>',
+    expand: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
+    refresh: '<path d="M19 8a8 8 0 1 0 1 7"/><path d="M19 4v4h-4"/>',
+    filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    x: '<path d="m6 6 12 12M18 6 6 18"/>',
+    file: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/>',
+    grip: '<path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/>',
+    trash: '<path d="M5 7h14M10 11v6M14 11v6M8 7l1-3h6l1 3M7 7l1 14h8l1-14"/>',
+    pencil: '<path d="m4 16-.8 4.8L8 20l11-11-3.8-3.8L4 16Z"/><path d="m13 6 3.8 3.8"/>',
+    copy: '<rect x="8" y="8" width="11" height="11" rx="1"/><path d="M16 8V5H5v11h3"/>',
+    'chevron-up': '<path d="m5 15 7-7 7 7"/>',
+    'chevron-down': '<path d="m5 9 7 7 7-7"/>'
+  };
+  document.querySelectorAll('.icon').forEach((el) => {
+    const key = Array.from(el.classList).find((name) => name.indexOf('icon-') === 0)?.replace('icon-', '');
+    if (key && iconPaths[key]) el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + iconPaths[key] + '</svg>';
+  });
+
+  const layerColors = ['#8ba8c5', '#6a8db3', '#b69c69', '#d08f74', '#6d9e86', '#536f96', '#68798e'];
+  let layers = [
+    { id: 'ito', role: '透明电极', material: 'ITO', thickness: 150, color: '#6f99bc', note: '底部透明导电层' },
+    { id: 'sno2', role: '电子传输层', material: 'SnO₂', thickness: 30, color: '#6b8fb3', note: '稳定性关键层' },
+    { id: 'passivation', role: '界面处理', material: 'BAI', thickness: 1.2, color: '#b08d54', note: '候选界面分子' },
+    { id: 'perovskite', role: '吸光层', material: 'FA₀.₈Cs₀.₂Pb(I₀.₈Br₀.₂)₃', thickness: 600, color: '#d28a70', note: '稳定性候选组分' },
+    { id: 'spiro', role: '空穴传输层', material: 'Spiro-OMeTAD', thickness: 180, color: '#709d82', note: '传输与能级匹配' },
+    { id: 'au', role: '金属电极', material: 'Au', thickness: 80, color: '#b89448', note: '顶电极' }
+  ];
+  let selectedId = 'perovskite';
+  let history = [];
+  let future = [];
+  let selectedTask = null;
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const toastEl = $('#toast');
+  let toastTimer;
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  function hydrateIcon(el) {
+    const key = Array.from(el.classList).find((name) => name.indexOf('icon-') === 0)?.replace('icon-', '');
+    if (key && iconPaths[key]) el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + iconPaths[key] + '</svg>';
+  }
+  $$('[data-sidebar-icon]').forEach((el) => { el.outerHTML = window.REEVisuals.icon(el.dataset.sidebarIcon); });
+  $('#workbenchCollapse').innerHTML = '<svg class="ui-icon icon-default" data-icon="panel-right-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18m-7-12 3 3-3 3"/></svg>';
+  $('#workbenchOpen').innerHTML = '<svg class="ui-icon icon-default" data-icon="panel-right-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18m-4-12-3 3 3 3"/></svg>';
+  function renderAllStructure() { saveSessions(); window.PVKResearch?.setContext(); }
+
+  function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }
+  function escapeAttr(value) { return escapeHtml(value).replace(/`/g, '&#96;'); }
+  function applyReeConversationShell() {
+    const layout = $('.conversation-layout');
+    const chatColumn = $('.chat-column', layout);
+    const contextColumn = $('.context-column', layout);
+    if (!layout || !chatColumn || !contextColumn || layout.dataset.reeShell === 'true') return;
+
+    /* Keep the business markup, but mount it into the same structural contract
+       used by REE-Science: chat-page → chat-flow / composer / work-panel. */
+    layout.classList.add('chat-page', 'has-panel', 'workbench-collapsed');
+    layout.dataset.reeShell = 'true';
+    const center = document.createElement('div');
+    center.className = 'conversation-center';
+    layout.insertBefore(center, chatColumn);
+
+    const stream = $('#chatStream', chatColumn);
+    const flow = document.createElement('div');
+    flow.className = 'chat-flow';
+    const flowCol = document.createElement('div');
+    flowCol.className = 'chat-col';
+    if (stream) flowCol.appendChild(stream);
+    flow.appendChild(flowCol);
+    center.appendChild(flow);
+
+    const composerWrap = $('.composer-wrap', chatColumn);
+    const composerDock = $('.composer.is-dock', composerWrap);
+    if (composerWrap && composerDock) {
+      center.appendChild(composerDock);
+      composerWrap.remove();
+    }
+
+    const split = document.createElement('div');
+    split.className = 'wp-split';
+    split.tabIndex = 0;
+    split.setAttribute('role', 'separator');
+    split.setAttribute('aria-label', '调整工作台宽度');
+    layout.insertBefore(split, contextColumn);
+    contextColumn.classList.add('work-panel-wrap');
+    $('.workbench-shell', contextColumn)?.classList.add('work-panel');
+    $('.workbench-tabs', contextColumn)?.classList.add('wp-tabs');
+    $$('.workbench-tab', contextColumn).forEach((tab) => tab.classList.add('wp-tab'));
+    $('.workbench-pane', contextColumn)?.classList.add('wp-body');
+    chatColumn.remove();
+    window.PVKSubagents.mount(center);
+    layout.append($('#workbenchOpen'));
+    $('.workbench-header', contextColumn).append($('#workbenchCollapse'));
+  }
+  function mountWorkbenchPanels() {
+    const pane = $('#workbenchPane');
+    if (!pane) return;
+    const empty = document.createElement('p');
+    empty.id = 'workbenchEmpty'; empty.className = 'wp-empty type-body';
+    empty.textContent = '暂无工作台内容'; empty.hidden = true;
+    pane.appendChild(empty);
+    $$('.view-container > [data-workbench-panel]').forEach((panel) => pane.appendChild(panel));
+  }
+  const workbenchDomains = ['retrieval', 'composition', 'interface'];
+  function syncWorkbench(session) {
+    if (!session) return;
+    const data = session.researchProcess || {};
+    const completed = window.PVKConversationFlow.workbenchTabs(session);
+    const available = workbenchDomains.filter((domain) => session.caseStudy ? completed.includes(domain)
+      : completed.includes(domain) || Boolean(data[{ retrieval: 'evidence', composition: 'composition', interface: 'interfaces' }[domain]]?.length));
+    // Store visibility and the manual preference per conversation, including across reloads.
+    const state = session.workbench || (session.workbench = { tabs: [], open: false, autoOpenBlocked: false });
+    // Retain the selected preview during startup, before the business preview renderer mounts.
+    const previewTabs = window.PVKDeviceDemoUI ? window.PVKDeviceDemoUI.syncReportTabs(session)
+      : (state.previewReports || []).map((cursor) => `report-${cursor}`);
+    available.push(...previewTabs);
+    available.push(...(window.PVKResources ? window.PVKResources.syncWorkbenchPreviews(session)
+      : (state.previewFiles || []).map((id) => `file-${encodeURIComponent(id)}`)));
+    const added = available.filter((domain) => !state.tabs.includes(domain));
+    const hasAgents = window.PVKSubagents.hasActivity(session);
+    const agentsAdded = hasAgents && !state.agentsAvailable;
+    state.agentsAvailable = hasAgents;
+    state.tabs = available;
+    if ((added.length || agentsAdded) && !state.autoOpenBlocked) {
+      state.open = true;
+      if (added.length) session.tab = added.includes(session.tab) ? session.tab : added.at(-1);
+    }
+    if (!available.includes(session.tab)) session.tab = available[0] || null;
+    $('.conversation-layout').classList.toggle('workbench-collapsed', !state.open);
+    $('.workbench-column').hidden = !state.open;
+    $('.wp-split').hidden = !state.open;
+    $('#workbenchOpen').hidden = state.open;
+    $('#workbenchCollapse').hidden = !state.open;
+    $('#workbenchOpen').setAttribute('aria-expanded', String(state.open));
+    $('#workbenchCollapse').setAttribute('aria-expanded', String(state.open));
+    $('#workbenchEmpty').hidden = Boolean(available.length);
+    $$('.workbench-tab').forEach((tab) => { tab.hidden = !available.includes(tab.dataset.workbenchTab); });
+    window.PVKSubagents.setSections(Boolean(available.length), hasAgents);
+    setWorkbenchTab(session.tab);
+    window.PVKWorkbenchShell.refresh();
+  }
+  function openWorkbench(tabName) {
+    const session = sessions.find((item) => item.id === selectedTask);
+    if (!session?.workbench) return;
+    const state = session.workbench;
+    if (tabName && !state.tabs.includes(tabName)) return;
+    state.open = true; state.autoOpenBlocked = false;
+    if (tabName) session.tab = tabName;
+    syncWorkbench(session);
+  }
+  function collapseWorkbench() {
+    const session = sessions.find((item) => item.id === selectedTask);
+    if (!session?.workbench) return;
+    session.workbench.open = false; session.workbench.autoOpenBlocked = true;
+    syncWorkbench(session);
+    $('#workbenchOpen').focus({ preventScroll: true });
+  }
+  function setWorkbenchTab(tabName) {
+    const session = sessions.find((item) => item.id === selectedTask);
+    const panelName = (session?.workbench?.tabs || workbenchDomains).includes(tabName) ? tabName : null;
+    if (session) session.tab = panelName;
+    $$('.workbench-tab').forEach((tab) => {
+      const active = !tab.hidden && tab.dataset.workbenchTab === panelName;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+    });
+    $$('.workbench-pane > [data-workbench-panel]').forEach((panel) => {
+      const active = panel.dataset.workbenchPanel === panelName;
+      panel.classList.toggle('active', active);
+      panel.setAttribute('aria-hidden', String(!active));
+    });
+    window.PVKSubagents.syncView();
+    if (selectedTask) saveSessions();
+    window.PVKWorkbenchShell.paintTabs(true);
+    window.PVKSubagents.revealNavigation($('.workbench-tab.active'));
+  }
+  function mountConversationArchitecture() {
+    mountWorkbenchPanels();
+    window.PVKWorkbenchShell.mount($('.conversation-layout'));
+    setWorkbenchTab(null);
+  }
+  function showView(viewName, updateRoute = true) {
+    const aliases = { schemes: 'home', scheme: 'home', task: 'conversation', workbench: 'composition', plan: 'composition', evidence: 'retrieval', loop: 'interface', candidates: 'composition', run: 'conversation' };
+    viewName = aliases[viewName] || viewName;
+    const panelName = viewName === 'conversation' ? 'composition' : viewName;
+    const isKnowledge = viewName === 'knowledge';
+    const isHome = viewName === 'home';
+    if (isHome || isKnowledge) window.PVKConversationFlow.settle(sessions.find((item) => item.id === selectedTask));
+    $$('[data-view-panel]').forEach((panel) => panel.classList.toggle('active', panel.dataset.viewPanel === (isHome ? 'home' : isKnowledge ? 'knowledge' : 'conversation')));
+    $$('[data-view]').forEach((item) => {
+      const active = isHome ? item.dataset.view === 'home' : isKnowledge ? item.dataset.view === 'knowledge' : item.dataset.view === 'conversation' && item.dataset.task === selectedTask;
+      item.classList.toggle('active', active);
+      item.closest('.task-item')?.classList.toggle('active', active);
+      if (active) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
+    });
+    if (workbenchDomains.includes(panelName) && viewName !== 'conversation') openWorkbench(panelName);
+    if (updateRoute) setRoute(isHome ? '#home' : isKnowledge ? '#resources' : '#conversation/' + encodeURIComponent(selectedTask));
+    closeTaskMenu();
+    document.title = isHome ? '钙钛矿科学发现平台' : isKnowledge ? '资料库 · 钙钛矿科学发现平台' : (sessions.find((item) => item.id === selectedTask)?.title || '对话') + ' · 钙钛矿科学发现平台';
+    if (isKnowledge) window.PVKResources?.render();
+    $$('.page-tab[data-view-target]').forEach((tab) => tab.classList.toggle('active', tab.dataset.viewTarget === viewName));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.PVKWorkbenchShell.refresh();
+  }
+  window.PerovskiteDemo = { showView, toast };
+  function openDevice() { showView('workbench'); }
+  function addChatMessage(text, references = []) {
+    const session = sessions.find((item) => item.id === selectedTask);
+    if (!session || window.PVKConversationFlow.busy(session)) return;
+    if (session.caseStudy) {
+      const script = window.PVKDemoCases.forSession(session);
+      const next = script.steps[session.caseStudy.cursor];
+      if (next && text.replace(/\s/g, '') === next.user.replace(/\s/g, '')) { advanceCase(text, references); return; }
+      session.messages.push({ role: 'user', text, references });
+      const reply = !next ? script.completion
+        : '已记录你的补充内容。当前为预设案例演示，这条补充会保留在对话中。下一条预设内容已填入输入框，可继续演示“' + next.title + '”。';
+      // A non-scripted confirmation may change the design constraints. Keep it
+      // visible without silently treating it as approval of the scripted plan.
+      const message = { role: 'assistant', text: reply };
+      session.messages.push(message);
+      presentReply(session, message); fillCaseInput(session); saveSessions(); return;
+    }
+    session.messages.push({ role: 'user', text, references });
+    const question = /界面|SAM/i.test(text) ? '请补充相邻层的材料、拟比较的分子和评价指标。' : /组分|稳定|效率|PCE/i.test(text) ? '请补充当前组分、测试条件，以及效率和稳定性的目标。' : /结构|器件|层序/i.test(text) ? '请按基底到顶电极的顺序描述各层材料；未明确的组成可以先保留为待定。' : '可以继续补充研究背景、已有资料和希望解决的具体问题。';
+    const message = { role: 'assistant', text: '已记录你的研究需求。' + question };
+    session.messages.push(message);
+    presentReply(session, message);
+    saveSessions();
+    const flow = $('#chatStream').closest('.chat-flow');
+    flow.scrollTop = flow.scrollHeight;
+  }
+  function submitChat() {
+    const input = $('#chatInput');
+    const session = sessions.find((item) => item.id === selectedTask);
+    const files = session?.pendingFiles || [];
+    const text = input.value.trim() || files.map((file) => file.name).join('\n');
+    if (!text || composing || window.PVKConversationFlow.busy(sessions.find((item) => item.id === selectedTask))) return;
+    const references = files.map((file) => ({ cat: 'file', id: file.name, text: file.name }));
+    session.pendingFiles = [];
+    input.value = '';
+    renderChatFiles();
+    addChatMessage(text, references);
+    saveSessions();
+    syncSendButtons();
+  }
+  function openSubagents() { window.PVKSubagents.open(); }
+  function closeSubagents() { window.PVKSubagents.close(); }
+  // Conversations own messages, working inputs and research process snapshots.
+  const sessionStorageKey = 'pvk.conversations.v1';
+  let sessions = window.PVKDemoCases.cases.map((item) => window.PVKDemoCases.history(item.id));
+  let demoCatalogVersion = 0;
+  let homeFiles = [];
+  let composing = false;
+  let storageWarned = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem(sessionStorageKey));
+    if (saved?.version === 1 && Array.isArray(saved.sessions) && saved.sessions.every((item) =>
+      typeof item.id === 'string' && typeof item.title === 'string' && Array.isArray(item.messages) && item.messages.every((message) => ['user', 'assistant'].includes(message.role) && typeof message.text === 'string') &&
+      Array.isArray(item.layers) && item.layers.every((layer) => typeof layer.id === 'string' && typeof layer.material === 'string' && typeof layer.role === 'string' && /^#[\da-f]{6}$/i.test(layer.color)))) {
+      sessions = saved.sessions;
+      demoCatalogVersion = Number(saved.demoCatalogVersion) || 0;
+      sessions.forEach((session) => {
+        if (session.workbenchVersion !== 4) session.tab = ({ data: 'retrieval', retrieval: 'retrieval', composition: 'composition', interface: 'interface' })[session.tab] || (session.id === 'interface' ? 'interface' : 'composition');
+      });
+      sessions.forEach((session) => session.messages.forEach((message) => {
+        if (message.role === 'assistant') message.text = message.text.replace(/\n当前为前端交互演示，尚未执行真实检索或模型计算。/g, '');
+      }));
+      $('#homeInput').value = typeof saved.homeDraft === 'string' ? saved.homeDraft : '';
+      window.PVKComposer.get('homeInput').restore(saved.homeDraftParts);
+      homeFiles = Array.isArray(saved.homeFiles) ? saved.homeFiles.filter((file) => typeof file.name === 'string') : [];
+      homeFiles.push(...(saved.homeDraftParts || []).filter((part) => part.cat === 'file').map((part) => ({ name: part.id })));
+    }
+  } catch (_) { /* Storage is optional for direct file previews. */ }
+
+  // Preserve edits and notes from the former canned demo as an ordinary chat.
+  // Create a clean case separately so upgrading never erases an existing chat.
+  const legacyDemos = sessions.filter((session) => session.demo && !session.caseStudy);
+  legacyDemos.forEach((session) => { session.demo = false; });
+  if (legacyDemos.length && !sessions.some((session) => session.caseStudy)) {
+    sessions.unshift(window.PVKDemoCases.history('stability', 'case-' + Date.now().toString(36)));
+  }
+
+  // Upgrade only the exact, untouched placeholders. Existing research stays intact.
+  function createDemoSession(caseId) {
+    const id = sessions.some((session) => session.id === caseId) ? 'case-' + caseId + '-' + Date.now().toString(36) : caseId;
+    return window.PVKDemoCases.history(caseId, id);
+  }
+  if (demoCatalogVersion < 2) {
+    const placeholders = {
+      interface: ['界面层筛选方案', '请描述需要筛选的界面材料、相邻层组成与评价目标。此对话尚未运行模型。'],
+      composition: ['Cs 组分探索', '请补充当前 FA / Cs 比例、卤素组成及测试条件，明确本轮组分探索的目标。此对话尚未运行模型。']
+    };
+    sessions = sessions.filter((session) => {
+      const old = placeholders[session.id];
+      return !(old && session.title === old[0] && !session.caseStudy && !session.layers.length && !session.draft && !session.draftParts?.length && !session.files?.length && !session.researchProcess && !session.compositionChoices?.length && session.messages.length === 1 && session.messages[0].role === 'assistant' && session.messages[0].text === old[1]);
+    });
+    window.PVKDemoCases.cases.forEach((item) => {
+      if (!sessions.some((session) => session.caseStudy && window.PVKDemoCases.forSession(session).id === item.id)) sessions.push(createDemoSession(item.id));
+    });
+    demoCatalogVersion = 2;
+  }
+  if (demoCatalogVersion < 3) {
+    sessions = sessions.map((session) => {
+      if (!session.demo || !session.caseStudy || session.caseStudy.mode) return session;
+      const script = window.PVKDemoCases.forSession(session);
+      const archive = window.PVKDemoCases.history(script.id, session.id);
+      const reused = new Set();
+      archive.messages = archive.messages.map((message) => {
+        const previous = session.messages.find((item) => !reused.has(item) && item.role === message.role && (item.step === message.step || item.text === message.text));
+        if (!previous) return message;
+        reused.add(previous); return { ...message, ...previous };
+      });
+      archive.messages.push(...session.messages.filter((message) => !reused.has(message)));
+      const autoDraft = session.draft?.trim() === script.steps[session.caseStudy.cursor]?.user.trim();
+      return { ...session, caseStudy: { ...session.caseStudy, ...archive.caseStudy }, messages: archive.messages,
+        layers: session.layers.length ? session.layers : archive.layers,
+        files: [...(session.files || []), ...archive.files.filter((file) => !session.files?.some((previous) => previous.name === file.name))],
+        subagents: archive.subagents, draft: autoDraft ? '' : session.draft || '', draftParts: autoDraft ? [] : session.draftParts };
+    });
+    demoCatalogVersion = 3;
+  }
+  if (demoCatalogVersion < 4) {
+    // Refresh process metadata in completed presets without replacing user text or live progress.
+    sessions.forEach((session) => {
+      if (!session.demo || session.caseStudy?.mode !== 'history') return;
+      const script = window.PVKDemoCases.forSession(session);
+      session.messages.forEach((message) => {
+        if (message.role !== 'assistant' || !Number.isInteger(message.step) || !script.steps[message.step - 1]) return;
+        const template = window.PVKDemoCases.turn(script.id, message.step - 1)[1];
+        Object.assign(message, { plan: template.plan, caseId: template.caseId, workflow: template.workflow, operations: template.operations });
+      });
+    });
+    demoCatalogVersion = 4;
+  }
+
+  if (demoCatalogVersion < 5 && window.PVKCompositionRun) {
+    demoCatalogVersion = 5;
+  }
+
+  if (demoCatalogVersion < 6 && window.PVKCompositionRun) {
+    const latest = window.PVKCompositionRun.researchProcess.composition[0];
+    const archive = sessions.find((session) => session.id === window.PVKCompositionRun.id);
+    const record = archive?.researchProcess?.composition?.find((object) => object.id === latest.id);
+    if (record) {
+      Object.assign(record, JSON.parse(JSON.stringify({
+        constituents: latest.constituents, recommendation: latest.recommendation,
+        analysisResult: latest.analysisResult, modelOrigin: latest.modelOrigin, artifacts: latest.artifacts
+      })));
+    }
+    demoCatalogVersion = 6;
+  }
+
+  if (demoCatalogVersion < 7 && window.PVKInterfaceRun) {
+    demoCatalogVersion = 7;
+  }
+
+  if (demoCatalogVersion < 8) {
+    // Upgrade recognized scripted turns only, preserving notes, drafts, files,
+    // progress and independently edited text in both live and archived chats.
+    sessions.forEach((session) => {
+      if (window.PVKDeviceDemo.previousSteps || !session.caseStudy || session.caseStudy.version >= 4 || window.PVKDemoCases.forSession(session).id !== 'stability') return;
+      session.messages.forEach((message) => {
+        if (!Number.isInteger(message.step)) return;
+        const step = window.PVKCompleteCase.steps[message.step - 1];
+        const previous = window.PVKDeviceDemo.legacySteps[message.step - 1];
+        if (!step) return;
+        if (message.role === 'assistant' && message.stage === step.title) {
+          const template = window.PVKDemoCases.turn('stability', message.step - 1)[1];
+          const text = message.text;
+          Object.assign(message, template, { text: text === previous.answer ? template.text : text });
+        }
+        if (message.role === 'user' && message.text === previous.user) {
+          message.text = step.user;
+          message.files = step.files || [];
+        }
+      });
+      if (session.caseStudy.cursor >= 1) {
+        session.files = session.files || [];
+        window.PVKDeviceDemo.initialFiles.forEach((name) => { if (!session.files.some((file) => file.name === name)) session.files.push({ name, simulated: true }); });
+      }
+      const next = session.caseStudy.cursor;
+      if (session.draft === window.PVKDeviceDemo.legacySteps[next]?.user) {
+        session.draft = window.PVKCompleteCase.steps[next]?.user || '';
+        session.draftParts = [{ text: session.draft }];
+      }
+      session.subagents = window.PVKCompleteCase.calls(session.caseStudy.cursor);
+    });
+    demoCatalogVersion = 8;
+  }
+
+  if (demoCatalogVersion < 9) {
+    const script = window.PVKDemoCases.get('stability');
+    const prior = window.PVKDeviceDemo.previousSteps;
+    sessions.forEach((session) => {
+      if (!session.caseStudy || session.caseStudy.version >= 4 || window.PVKDemoCases.forSession(session).id !== 'stability') return;
+      const oldCursor = session.caseStudy.cursor;
+      const cursor = session.caseStudy.mode === 'history' ? 3 : oldCursor >= 15 ? 3 : oldCursor >= 14 ? 2 : oldCursor ? 1 : 0;
+      const isScripted = (message) => {
+        if (!Number.isInteger(message.step)) return false;
+        return [prior[message.step - 1], window.PVKDeviceDemo.legacySteps[message.step - 1]].some((step) => step && message.text === (message.role === 'user' ? step.user : step.answer));
+      };
+      const notes = session.messages.filter((message) => !isScripted(message)).map((message) => ({ role: message.role, text: message.text, references: message.references || [], files: message.files || [] }));
+      session.caseStudy.previousTranscript = session.messages;
+      session.caseStudy.previousWorkbench = { layers: session.layers, selectedLayer: session.selectedLayer, schemeId: session.caseStudy.schemeId };
+      const autoDraft = [...prior, ...window.PVKDeviceDemo.legacySteps].some((step) => step.user === session.draft);
+      session.messages = script.steps.slice(0, cursor).flatMap((_, index) => window.PVKDemoCases.turn('stability', index));
+      session.messages.push(...notes);
+      session.caseStudy.cursor = cursor; session.caseStudy.version = 4;
+      session.subagents = script.calls(cursor);
+      if (cursor) session.layers = JSON.parse(JSON.stringify(script.structure));
+      if (autoDraft) { session.draft = script.steps[cursor]?.user || ''; session.draftParts = [{ text: session.draft }]; }
+      session.files = session.files || [];
+      script.steps.slice(0, cursor).flatMap((step) => step.files || []).forEach((name) => { if (!session.files.some((file) => file.name === name)) session.files.push({ name, simulated: true }); });
+    });
+    if ([...prior, ...window.PVKDeviceDemo.legacySteps].some((step) => step.user === $('#homeInput').value)) $('#homeInput').value = script.steps[0].user;
+    demoCatalogVersion = 9;
+  }
+
+  if (demoCatalogVersion < 10) {
+    // This Demo now reserves one complete history for each homepage case.
+    // Keep a recoverable snapshot of the former collection outside the sidebar.
+    const current = sessions.find((session) => location.hash === '#conversation/' + session.id);
+    try {
+      const previous = localStorage.getItem(sessionStorageKey);
+      if (previous && !localStorage.getItem('pvk.conversations.backup.v10')) localStorage.setItem('pvk.conversations.backup.v10', previous);
+    } catch (_) { /* The in-memory demo remains usable without storage. */ }
+    sessions = window.PVKDemoCases.cases.map((script) => window.PVKDemoCases.history(script.id));
+    if (current?.caseStudy && current.id !== current.caseStudy.id) setRoute('#conversation/' + current.caseStudy.id, true);
+    demoCatalogVersion = 10;
+  }
+
+  if (demoCatalogVersion < 11) {
+    sessions.forEach((session) => {
+      if (!session.caseStudy) return;
+      const updates = window.PVKDemoCases.forSession(session).workbenchAnswerUpdates || {};
+      session.messages.forEach((message) => {
+        if (message.role === 'assistant' && updates[message.text]) message.text = updates[message.text];
+      });
+    });
+    demoCatalogVersion = 11;
+  }
+
+  if (demoCatalogVersion < 12) {
+    const renames = window.PVKDemoFileRenames || {};
+    const rename = (value) => typeof value === 'string' ? Object.entries(renames).reduce((text, [before, after]) => text.split(before).join(after), value) : value;
+    sessions.forEach((session) => {
+      const migrateReference = (reference) => {
+        if (reference.cat === 'document') {
+          const next = rename(reference.id).replace(/report:([12]):(?:html|md)/g, 'report:$1:pdf');
+          if (next !== reference.id) { reference.id = next; reference.text = rename(reference.text); }
+        } else if (reference.cat === 'file' && session.caseStudy) { reference.id = rename(reference.id); reference.text = rename(reference.text); }
+      };
+      (session.draftParts || []).forEach(migrateReference);
+      (session.messages || []).forEach((message) => { (message.references || []).forEach(migrateReference); });
+      if (!session.caseStudy) return;
+      (session.files || []).forEach((file) => { if (file.simulated) file.name = rename(file.name); });
+      (session.messages || []).forEach((message) => {
+        if (!message.step) return;
+        message.files = (message.files || []).map(rename);
+        message.text = rename(message.text).replace(/HTML \/ Markdown|HTML 和 Markdown/g, 'PDF');
+      });
+      session.draft = rename(session.draft);
+    });
+    demoCatalogVersion = 12;
+  }
+
+  if (demoCatalogVersion < 13) {
+    sessions.forEach((session) => {
+      if (session.caseStudy?.id !== 'stability' || session.caseStudy.mode !== 'history') return;
+      const reply = session.messages.find((message) => message.role === 'assistant' && message.step === 1);
+      if (reply) Object.assign(reply, window.PVKDemoCases.turn('stability', 0)[1]);
+      window.PVKLayerComposition.seedHistory(session);
+      session.caseStudy.version = 5;
+    });
+    demoCatalogVersion = 13;
+  }
+
+  // Migrate former inline tokens without restoring interactive reference labels.
+  sessions.forEach((session) => {
+    const parts = session.draftParts;
+    if (!Array.isArray(parts)) return;
+    const pending = new Map((session.pendingFiles || []).map((file) => [file.name, file]));
+    parts.filter((part) => part.cat === 'file').forEach((part) => {
+      if (window.PVKFiles.allowed(part.id) && !pending.has(part.id)) pending.set(part.id, (session.files || []).find((file) => file.name === part.id) || { name: part.id });
+    });
+    session.pendingFiles = [...pending.values()];
+    session.draft = parts.filter((part) => typeof part.text === 'string' && part.cat !== 'file').map((part) => part.text).join('');
+    session.draftParts = session.draft ? [{ text: session.draft }] : [];
+  });
+
+  function fillCaseInput(session) {
+    if (!session.caseStudy || $('#chatInput').value.trim()) return;
+    const script = window.PVKDemoCases.forSession(session);
+    if (script.requiresLayerComposition && session.caseStudy.cursor === 1 && !session.layerCompositionRuns?.some((run) => run.status === 'done')) return;
+    const next = script.steps[session.caseStudy.cursor];
+    if (next) $('#chatInput').value = next.user;
+    syncSendButtons();
+  }
+  function advanceCase(userText, references = []) {
+    const session = sessions.find((item) => item.id === selectedTask);
+    if (!session?.caseStudy || window.PVKConversationFlow.busy(session)) return;
+    const script = window.PVKDemoCases.forSession(session); const step = script.steps[session.caseStudy.cursor];
+    if (!step) return;
+    if (script.requiresLayerComposition && session.caseStudy.cursor === 1 && !session.layerCompositionRuns?.some((run) => run.status === 'done')) {
+      toast('请先在器件结构中选中材料层，点击“分析组分”'); return;
+    }
+    const number = ++session.caseStudy.cursor;
+    const [user, message] = window.PVKDemoCases.turn(script.id, number - 1, userText, references);
+    session.messages.push(user);
+    if (step.files) session.files.push(...step.files.filter((name) => !session.files.some((file) => file.name === name)).map((name) => ({ name, simulated: true })));
+    session.messages.push(message);
+    session.subagents = script.calls(number);
+    session.layers = JSON.parse(JSON.stringify(layers));
+    presentReply(session, message); fillCaseInput(session); updateSessionContext(session); renderAllStructure();
+    saveSessions();
+    const flow = $('#chatStream').closest('.chat-flow'); flow.scrollTop = flow.scrollHeight;
+  }
+
+  document.addEventListener('pvk:execution-progress', (event) => {
+    const session = sessions.find((item) => item.id === event.detail.sessionId);
+    if (!session || selectedTask !== session.id) return;
+    if (!session.caseStudy) { updateSessionContext(session); return; }
+    const script = window.PVKDemoCases.forSession(session);
+    const progress = window.PVKConversationFlow.progress(session.id);
+    if (script.designReady?.(session.caseStudy.cursor, progress) && !session.layers.length) {
+      layers = JSON.parse(JSON.stringify(script.structure)); selectedId = layers[4].id; history = []; future = [];
+      session.layers = JSON.parse(JSON.stringify(layers));
+    }
+    session.subagents = script.calls(session.caseStudy.cursor, progress);
+    updateSessionContext(session); renderAllStructure();
+  });
+  // Reconcile restored execution after the workbench modules load,
+  // including a reload during an autonomous run.
+  document.addEventListener('DOMContentLoaded', () => {
+    const session = sessions.find((item) => item.id === selectedTask);
+    if (session?.caseStudy) document.dispatchEvent(new CustomEvent('pvk:execution-progress', { detail: { sessionId: session.id } }));
+  }, { once: true });
+
+  function saveSessions() {
+    const session = sessions.find((item) => item.id === selectedTask);
+    if (session) {
+      session.layers = JSON.parse(JSON.stringify(layers));
+      session.selectedLayer = selectedId;
+      session.draft = $('#chatInput').value;
+      session.draftParts = window.PVKComposer.get('chatInput').parts();
+      session.tab = $('.workbench-tab.active')?.dataset.workbenchTab || session.tab || null;
+      session.workbenchVersion = 4;
+    }
+    try { localStorage.setItem(sessionStorageKey, JSON.stringify({ version: 1, demoCatalogVersion, sessions, homeDraft: $('#homeInput').value, homeDraftParts: window.PVKComposer.get('homeInput').parts(), homeFiles })); }
+    catch (_) { if (!storageWarned) { toast('浏览器无法保存记录，本次内容会保留到页面关闭'); storageWarned = true; } }
+    document.dispatchEvent(new CustomEvent('pvk:sessions-changed'));
+  }
+  function setRoute(route, replace = false) {
+    if (location.hash === route) return;
+    try { window.history[replace ? 'replaceState' : 'pushState'](null, '', route); }
+    catch (_) { location.hash = route; }
+  }
+  // Size each attachment strip from its own bubble, including after pane resizing.
+  const messageFileWidths = new ResizeObserver((entries) => {
+    entries.forEach(({ target }) => {
+      const files = target.previousElementSibling;
+      if (files?.classList.contains('case-files')) files.style.width = target.getBoundingClientRect().width + 'px';
+    });
+  });
+  function renderMessages(session) {
+    messageFileWidths.disconnect();
+    $('#chatStream').innerHTML = session.messages.map((message, messageIndex) => {
+      const text = escapeHtml(message.text).replace(/\n/g, '<br>');
+      const fileNames = [...new Set([...(message.files || []), ...(message.references || []).filter((reference) => ['file', 'document'].includes(reference.cat)).map((reference) => reference.cat === 'file' ? reference.id : reference.text)])].filter(window.PVKFiles.allowed);
+      const files = fileNames.length ? `<div class="case-files" role="list" tabindex="0" aria-label="本条消息的资料，可横向滚动">${fileNames.map((name) => {
+        const nameHTML = window.PVKDeviceDemoUI?.fileNameHTML(name, message, session) || window.PVKResources?.fileNameHTML(name, session.id) || `<div class="kb-mf-open" title="${escapeAttr(name)}"><span class="kb-mf-name">${escapeHtml(name)}</span></div>`;
+        return window.PVKFiles.card(name, nameHTML, { preview: true });
+      }).join('')}</div>` : '';
+      return message.role === 'user' ? `<article class="message-row user-row chat-msg is-user" data-message-index="${messageIndex}" aria-label="你的消息">${files}${text || !files ? `<div class="chat-bubble-user">${text}</div>` : ''}</article>` : window.PVKConversationFlow.render(message, session, messageIndex);
+    }).join('');
+    $$('#chatStream .case-files + .chat-bubble-user').forEach((bubble) => messageFileWidths.observe(bubble));
+  }
+  function presentReply(session, message) {
+    window.PVKConversationFlow.prepare(session, message);
+    renderMessages(session);
+    syncSendButtons();
+    window.PVKConversationFlow.play(() => { fillCaseInput(session); syncSendButtons(); saveSessions(); });
+  }
+  function renderSessionList() {
+    $('.task-list').innerHTML = sessions.length ? sessions.map((session) => `<div class="task-item sess-row"><button type="button" class="task-link sess-item" data-view="conversation" data-task="${escapeAttr(session.id)}" title="${escapeAttr(session.title)}"><span class="task-copy sess-t">${escapeHtml(session.title)}</span></button><button type="button" class="task-options sess-more" title="对话操作" aria-label="${escapeAttr(session.title)}的操作" aria-haspopup="menu" aria-expanded="false">${window.REEVisuals.icon('more-horizontal')}</button></div>`).join('') : '<div class="sess-empty">暂无对话</div>';
+  }
+  function updateSessionContext(session) {
+    if (window.PVKLayerComposition.sync(session) && !session.workbench?.autoOpenBlocked) session.tab = 'composition';
+    document.body.classList.toggle('is-fresh-conversation', !session.demo);
+    $('.conversation-center').classList.toggle('is-case-conversation', Boolean(session.caseStudy));
+    window.PVKSubagents.setConversation(session);
+    window.PVKResearch?.setContext();
+    syncWorkbench(session);
+  }
+  function openSession(id, updateRoute = true) {
+    window.PVKConversationFlow.settle(sessions.find((item) => item.id === selectedTask));
+    saveSessions();
+    const session = sessions.find((item) => item.id === id);
+    if (!session) { toast('该对话不存在或已删除'); showView('home', updateRoute); return; }
+    const script = session.caseStudy ? window.PVKDemoCases.forSession(session) : null;
+    if (script?.designReady?.(session.caseStudy.cursor) && !session.layers.length) session.layers = JSON.parse(JSON.stringify(script.structure));
+    selectedTask = id;
+    layers = JSON.parse(JSON.stringify(session.layers));
+    selectedId = session.selectedLayer || layers[0]?.id || null;
+    history = []; future = [];
+    $('#chatInput').value = session.draft || '';
+    window.PVKComposer.get('chatInput').restore(session.draftParts);
+    renderChatFiles();
+    fillCaseInput(session);
+    renderMessages(session);
+    updateSessionContext(session);
+    showView('conversation', updateRoute);
+    renderAllStructure();
+    syncSendButtons();
+    if (session.caseStudy) requestAnimationFrame(() => {
+      if (selectedTask !== session.id) return;
+      const flow = $('#chatStream').closest('.chat-flow'); flow.scrollTop = flow.scrollHeight;
+    });
+  }
+  function syncSendButtons() {
+    $('#homeSendBtn').disabled = !$('#homeInput').value.trim() && !homeFiles.length;
+    const busy = window.PVKConversationFlow.busy(sessions.find((item) => item.id === selectedTask));
+    $('#sendBtn').disabled = busy || (!$('#chatInput').value.trim() && !sessions.find((item) => item.id === selectedTask)?.pendingFiles?.length);
+    $('#sendBtn').setAttribute('aria-label', busy ? '正在生成回复' : '发送');
+  }
+  function renderHomeFiles() {
+    const filesByName = new Map();
+    homeFiles.forEach((file) => { if (window.PVKFiles.allowed(file.name) && !filesByName.has(file.name)) filesByName.set(file.name, file); });
+    homeFiles = [...filesByName.values()];
+    renderPendingFiles('homeInput', 'homeFiles', homeFiles);
+  }
+  function renderChatFiles() {
+    renderPendingFiles('chatInput', 'chatFiles', sessions.find((item) => item.id === selectedTask)?.pendingFiles || []);
+  }
+  function renderPendingFiles(inputId, listId, files) {
+    let list = document.getElementById(listId);
+    if (!list) {
+      list = document.createElement('div');
+      list.id = listId; list.className = 'case-files composer-files';
+      list.setAttribute('role', 'list'); list.tabIndex = 0;
+      list.setAttribute('aria-label', '待发送的附件，可横向滚动');
+      document.getElementById(inputId).before(list);
+    }
+    list.hidden = !files.length;
+    list.innerHTML = files.map((file) => window.PVKFiles.card(file.name,
+      `<div class="kb-mf-open" title="${escapeAttr(file.name)}"><span class="kb-mf-name">${escapeHtml(file.name)}</span></div>`,
+      { remove: inputId === 'homeInput' ? 'home' : 'chat' })).join('');
+  }
+  function startConversation(event) {
+    event?.preventDefault();
+    const text = $('#homeInput').value.trim() || homeFiles.map((file) => file.name).join('\n');
+    if (!text || composing) return;
+    const references = homeFiles.map((file) => ({ cat: 'file', id: file.name, text: file.name }));
+    saveSessions();
+    const id = 'chat-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    const promptText = $('#homeInput').value;
+    const script = window.PVKDemoCases.cases.find((item) => promptText.replace(/\s/g, '') === item.steps[0].user.replace(/\s/g, '')
+      && (item.steps[0].files || []).every((name) => homeFiles.some((file) => file.name === name)));
+    const session = script ? window.PVKDemoCases.seed(script.id, id) : { id, title: Array.from(text.split('\n')[0]).slice(0, 24).join(''), messages: [], layers: [], draft: '', files: [] };
+    session.files = homeFiles.slice();
+    sessions.unshift(session);
+    renderSessionList();
+    $('#homeInput').value = ''; homeFiles = []; renderHomeFiles();
+    openSession(session.id);
+    $('#chatInput').value = '';
+    if (script) advanceCase(text, references);
+    else addChatMessage(text, references);
+    $('#chatInput').focus();
+  }
+  function restoreRoute() {
+    let hash;
+    try { hash = decodeURIComponent(location.hash); } catch (_) { hash = '#home'; }
+    if (hash === '#knowledge' || hash === '#resources' || hash.startsWith('#resources/')) { showView('knowledge', false); return; }
+    if (hash === '#conversation' || hash.startsWith('#conversation/')) {
+      const id = hash === '#conversation' ? sessions[0]?.id : hash.slice(14);
+      if (id && sessions.some((item) => item.id === id)) { openSession(id, false); return; }
+      toast('该对话不存在或已删除');
+    }
+    showView('home', false);
+    if (hash && hash !== '#home') setRoute('#home', true);
+  }
+
+  applyReeConversationShell();
+  mountConversationArchitecture();
+  renderSessionList();
+  $('#sideNav').addEventListener('click', (event) => {
+    const item = event.target.closest('[data-view]');
+    if (!item) return;
+    event.preventDefault();
+    if (item.dataset.task) openSession(item.dataset.task);
+    else { saveSessions(); showView(item.dataset.view); }
+  });
+  let taskMenu = null;
+  let taskMenuTrigger = null;
+  function closeTaskMenu(restoreFocus = false) {
+    taskMenu?.remove();
+    taskMenu = null;
+    taskMenuTrigger?.setAttribute('aria-expanded', 'false');
+    taskMenuTrigger?.removeAttribute('aria-controls');
+    taskMenuTrigger?.closest('.sess-row').classList.remove('is-menu-open');
+    if (restoreFocus) taskMenuTrigger?.focus({ preventScroll: true });
+    taskMenuTrigger = null;
+  }
+  function handleMenuKeys(event, menu, close) {
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      if (event.key === 'Escape') event.preventDefault();
+      close(true);
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const items = $$('[role="menuitem"]', menu);
+    const index = items.indexOf(document.activeElement);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items[next].focus({ preventScroll: true });
+  }
+  function editSession(row, deleting) {
+    const link = $('.task-link', row);
+    const session = sessions.find((item) => item.id === link.dataset.task);
+    const trigger = $('.task-options', row);
+    if (!session) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'ui-dialog ui-dialog-has-actions ui-dialog-size-compact';
+    dialog.setAttribute('aria-labelledby', 'sessionEditTitle');
+    dialog.innerHTML = '<header class="ui-dialog-header"><h2 class="ui-dialog-title" id="sessionEditTitle">' + (deleting ? '删除对话' : '重命名对话') + '</h2><button type="button" class="ui-dialog-close" aria-label="关闭">' + window.REEVisuals.icon('close') + '</button></header>'
+      + '<div class="ui-dialog-body"><form id="sessionEditForm" class="ui-dialog-form">' + (deleting ? '<p>确定删除「' + escapeHtml(session.title) + '」？此操作将移除该对话记录。</p>' : '<label class="ui-field"><span>对话名称</span><input class="ui-input" id="sessionEditName" value="' + escapeAttr(session.title) + '" required maxlength="100"></label>') + '</form></div>'
+      + '<footer class="ui-dialog-footer"><button type="button" class="btn btn-ghost" data-session-cancel>取消</button><button type="submit" form="sessionEditForm" class="btn' + (deleting ? ' btn-danger' : '') + '">' + (deleting ? '删除对话' : '保存') + '</button></footer>';
+    document.body.appendChild(dialog);
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      (trigger.isConnected ? trigger : $('#newTaskBtn')).focus({ preventScroll: true });
+    });
+    $('.ui-dialog-close', dialog).addEventListener('click', () => dialog.close());
+    $('[data-session-cancel]', dialog).addEventListener('click', () => dialog.close());
+    $('form', dialog).addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (deleting) {
+        window.PVKConversationFlow.settle(session);
+        sessions = sessions.filter((item) => item.id !== session.id);
+        row.remove();
+        if (!sessions.length) $('.task-list').innerHTML = '<div class="sess-empty">暂无对话</div>';
+        if (selectedTask === session.id) { selectedTask = null; showView('home'); }
+      } else {
+        const input = $('#sessionEditName');
+        const value = input.value.trim();
+        input.setCustomValidity(value ? '' : '请输入对话名称');
+        if (!input.reportValidity()) return;
+        session.title = value;
+        $('.task-copy', row).textContent = value;
+        link.title = value;
+        trigger.setAttribute('aria-label', value + '的操作');
+        if (selectedTask === session.id) document.title = value + ' · 钙钛矿科学发现平台';
+      }
+      saveSessions(); dialog.close(); toast(deleting ? '对话已删除' : '对话已重命名');
+    });
+    $('#sessionEditName', dialog)?.addEventListener('input', (event) => event.target.setCustomValidity(''));
+    dialog.showModal();
+    if (deleting) $('[data-session-cancel]', dialog).focus();
+    else { $('#sessionEditName').focus(); $('#sessionEditName').select(); }
+  }
+  function openTaskMenu(button, last = false) {
+    const alreadyOpen = button === taskMenuTrigger;
+    closeTaskMenu();
+    if (alreadyOpen) return;
+    closeAccountMenu();
+    const row = button.closest('.task-item');
+    taskMenuTrigger = button;
+    button.setAttribute('aria-expanded', 'true');
+    button.setAttribute('aria-controls', 'taskActionsMenu');
+    row.classList.add('is-menu-open');
+    taskMenu = document.createElement('div');
+    taskMenu.id = 'taskActionsMenu';
+    taskMenu.className = 'task-menu pl-menu session-menu';
+    taskMenu.setAttribute('role', 'menu');
+    taskMenu.setAttribute('aria-label', '对话操作：' + $('.task-copy', row).textContent);
+    taskMenu.innerHTML = '<button type="button" class="pl-mi" role="menuitem" data-task-action="rename">' + window.REEVisuals.icon('edit') + '重命名</button><button type="button" class="pl-mi session-delete" role="menuitem" data-task-action="delete">' + window.REEVisuals.icon('trash') + '删除对话</button>';
+    document.body.appendChild(taskMenu);
+    window.REEDropdown.place(taskMenu, button);
+    const items = $$('[role="menuitem"]', taskMenu);
+    items[last ? items.length - 1 : 0].focus({ preventScroll: true });
+    taskMenu.addEventListener('keydown', (event) => handleMenuKeys(event, taskMenu, closeTaskMenu));
+    taskMenu.addEventListener('click', (event) => {
+      const action = event.target.closest('[data-task-action]')?.dataset.taskAction;
+      if (!action) return;
+      closeTaskMenu(); editSession(row, action === 'delete');
+    });
+  }
+  $('#sideNav').addEventListener('click', (event) => {
+    const button = event.target.closest('.task-options');
+    if (button) openTaskMenu(button);
+  });
+  $('#sideNav').addEventListener('keydown', (event) => {
+    const button = event.target.closest('.task-options');
+    if (!button || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault(); openTaskMenu(button, event.key === 'ArrowUp');
+  });
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.task-options, .task-menu')) closeTaskMenu();
+  });
+  document.addEventListener('focusin', (event) => {
+    if (!event.target.closest('.task-options, .task-menu')) closeTaskMenu();
+  });
+  window.addEventListener('resize', () => closeTaskMenu());
+  // Search adapts PVK sessions to REE's shared search dialog and result anatomy.
+  const sessionSearchButton = $('#sessionSearchBtn');
+  const sessionSearchDialog = $('#sessionSearchDialog');
+  const sessionSearchInput = $('#sessionSearchInput');
+  function renderSessionSearch() {
+    const words = sessionSearchInput.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const matches = sessions.filter((session) => {
+      const texts = (session.messages || []).map((message) => String(message.text || ''));
+      const haystack = [session.title, ...texts].join('\n').toLocaleLowerCase();
+      return words.every((word) => haystack.includes(word));
+    });
+    const results = matches.slice(0, 5).map((session) => `<a class="hit-item is-link session-search-result" href="#conversation/${escapeAttr(session.id)}" data-session-result="${escapeAttr(session.id)}" title="${escapeAttr(session.title)}"><span class="hit-content"><span class="hit-title">${escapeHtml(session.title)}</span></span><span class="case-go icon icon-arrow-up-right" aria-hidden="true"></span></a>`);
+    $('#sessionSearchResults').innerHTML = results.join('');
+    $$('.icon', $('#sessionSearchResults')).forEach(hydrateIcon);
+    $('#sessionSearchResults').hidden = matches.length === 0;
+    const emptyState = $('#sessionSearchEmpty');
+    emptyState.hidden = matches.length > 0;
+    emptyState.textContent = matches.length ? '' : words.length ? '未找到相关对话，请尝试其他关键词' : '暂无对话';
+  }
+  sessionSearchButton.addEventListener('click', () => {
+    closeTaskMenu(); closeAccountMenu(); saveSessions();
+    sessionSearchInput.value = '';
+    renderSessionSearch();
+    sessionSearchButton.setAttribute('aria-expanded', 'true');
+    sessionSearchDialog.showModal();
+    sessionSearchInput.focus();
+  });
+  sessionSearchInput.addEventListener('input', renderSessionSearch);
+  sessionSearchDialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
+      event.preventDefault();
+      sessionSearchDialog.close();
+    }
+  });
+  sessionSearchInput.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    $('[data-session-result]', sessionSearchDialog)?.click();
+  });
+  $('.ui-dialog-close', sessionSearchDialog).addEventListener('click', () => sessionSearchDialog.close());
+  // Both ends of the gesture must be on the backdrop, so dragging out of
+  // the input or a result never dismisses the search accidentally.
+  let searchBackdropPointer = null;
+  function isSearchBackdrop(event) {
+    if (event.target !== sessionSearchDialog) return false;
+    const bounds = sessionSearchDialog.getBoundingClientRect();
+    return event.clientX < bounds.left || event.clientX > bounds.right
+      || event.clientY < bounds.top || event.clientY > bounds.bottom;
+  }
+  sessionSearchDialog.addEventListener('pointerdown', (event) => {
+    searchBackdropPointer = event.isPrimary && event.button === 0 && isSearchBackdrop(event) ? event.pointerId : null;
+  });
+  sessionSearchDialog.addEventListener('pointerup', (event) => {
+    if (searchBackdropPointer === event.pointerId && isSearchBackdrop(event)) sessionSearchDialog.close();
+    searchBackdropPointer = null;
+  });
+  sessionSearchDialog.addEventListener('pointercancel', () => { searchBackdropPointer = null; });
+  sessionSearchDialog.addEventListener('click', (event) => {
+    const result = event.target.closest('[data-session-result]');
+    if (!result) return;
+    event.preventDefault();
+    sessionSearchDialog.close();
+    openSession(result.dataset.sessionResult);
+  });
+  sessionSearchDialog.addEventListener('close', () => {
+    searchBackdropPointer = null;
+    sessionSearchButton.setAttribute('aria-expanded', 'false');
+    sessionSearchButton.focus({ preventScroll: true });
+  });
+  let historyScrollTimer;
+  $('.sess-list').addEventListener('scroll', (event) => {
+    closeTaskMenu();
+    event.currentTarget.classList.add('is-scrolling');
+    clearTimeout(historyScrollTimer);
+    historyScrollTimer = setTimeout(() => $('.sess-list').classList.remove('is-scrolling'), 700);
+  });
+  const accountButton = $('#accountBtn');
+  const accountAvatar = $('#accountAvatar');
+  let accountTrigger = accountButton;
+  const accountMenu = $('#accountMenu');
+  function closeAccountMenu(restoreFocus = false) {
+    if (accountMenu.matches(':popover-open')) accountMenu.hidePopover();
+    accountMenu.hidden = true;
+    accountButton.setAttribute('aria-expanded', 'false');
+    accountAvatar.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) accountTrigger.focus();
+  }
+  function openAccountMenu(last = false) {
+    closeTaskMenu();
+    accountMenu.hidden = false;
+    accountTrigger.setAttribute('aria-expanded', 'true');
+    window.REEDropdown.place(accountMenu, accountTrigger);
+    const items = $$('[role="menuitem"]', accountMenu);
+    items[last ? items.length - 1 : 0].focus();
+  }
+  [accountButton, accountAvatar].forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      accountTrigger = trigger;
+      accountMenu.hidden ? openAccountMenu() : closeAccountMenu(true);
+    });
+    trigger.addEventListener('keydown', (event) => {
+      if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+      event.preventDefault();
+      accountTrigger = trigger;
+      openAccountMenu(event.key === 'ArrowUp');
+    });
+  });
+  accountMenu.addEventListener('keydown', (event) => handleMenuKeys(event, accountMenu, closeAccountMenu));
+  accountMenu.addEventListener('click', (event) => {
+    const action = event.target.closest('[data-account-action]')?.dataset.accountAction;
+    if (!action) return;
+    closeAccountMenu(true);
+    const messages = { account: '当前演示账户：研究员', settings: '演示版暂不支持修改账户设置', logout: '当前为演示账户，无需退出登录' };
+    toast(messages[action]);
+  });
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('#accountBtn, #accountAvatar, #accountMenu')) closeAccountMenu();
+  });
+  document.addEventListener('focusin', (event) => {
+    if (!event.target.closest('#accountBtn, #accountAvatar, #accountMenu')) closeAccountMenu();
+  });
+  window.addEventListener('resize', () => closeAccountMenu());
+  window.addEventListener('hashchange', () => closeAccountMenu());
+  document.addEventListener('scroll', (event) => {
+    if (!event.target.closest?.('.pl-menu')) { closeTaskMenu(); closeAccountMenu(); }
+  }, true);
+  $$('[data-view-target]').forEach((item) => item.addEventListener('click', () => showView(item.dataset.viewTarget)));
+  $('.workbench-tabs').addEventListener('click', (event) => {
+    const tab = event.target.closest('[data-workbench-tab]');
+    if (tab && !tab.hidden) setWorkbenchTab(tab.dataset.workbenchTab);
+  });
+  $('#workbenchOpen').addEventListener('click', () => {
+    openWorkbench();
+    $('#workbenchCollapse').focus({ preventScroll: true });
+    if (window.innerWidth <= 1100) $('#workbenchShell').scrollIntoView({ block: 'start', behavior: 'auto' });
+  });
+  $('#workbenchCollapse').addEventListener('click', collapseWorkbench);
+  function openWorkbenchNode(event) {
+    if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
+    const title = event.target.closest('.pstep-title[role="button"]');
+    if (!title) return;
+    const node = title.closest('[data-workbench-node]');
+    if (!node) return;
+    if (event.type === 'keydown') event.preventDefault();
+    openWorkbench(node.dataset.workbenchNode);
+  }
+  $('#chatStream').addEventListener('click', openWorkbenchNode);
+  $('#chatStream').addEventListener('keydown', openWorkbenchNode);
+  function openMessageFileCard(card) {
+    const preview = card.querySelector('[data-device-report], [data-output-preview], [data-device-file], [data-kb-action="workbench-preview"]');
+    if (preview) { preview.click(); return; }
+    const name = card.getAttribute('aria-label');
+    if (name) window.PVKResources?.openWorkbenchPreviewByName(name, selectedTask);
+  }
+  $('#chatStream').addEventListener('click', (event) => {
+    const card = event.target.closest('.case-file[data-file-card-preview]');
+    if (!card || event.target.closest('[data-device-report], [data-output-preview], [data-device-file], [data-kb-action="workbench-preview"]')) return;
+    openMessageFileCard(card);
+  });
+  $('#chatStream').addEventListener('keydown', (event) => {
+    const card = event.target.closest('.case-file[data-file-card-preview]');
+    if (!card || event.target !== card || !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault(); openMessageFileCard(card);
+  });
+  // Translate a mouse wheel only while the file strip can move; keep native
+  // trackpad/touch scrolling and let the conversation scroll at either edge.
+  $('#chatStream').addEventListener('wheel', (event) => {
+    const files = event.target.closest('.case-files');
+    if (!files || event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY) return;
+    const max = files.scrollWidth - files.clientWidth;
+    if (max <= 1 || (event.deltaY < 0 ? files.scrollLeft <= 0 : files.scrollLeft >= max - 1)) return;
+    const unit = event.deltaMode === 1 ? parseFloat(getComputedStyle(files).lineHeight) : event.deltaMode === 2 ? files.clientWidth : 1;
+    event.preventDefault();
+    files.scrollLeft = Math.max(0, Math.min(max, files.scrollLeft + event.deltaY * unit));
+  }, { passive: false });
+  $('#chatStream').addEventListener('keydown', (event) => {
+    const files = event.target.closest('.case-files');
+    if (!files || event.target !== files || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const max = files.scrollWidth - files.clientWidth;
+    if (max <= 1) return;
+    const next = {
+      ArrowLeft: files.scrollLeft - files.clientWidth / 2,
+      ArrowRight: files.scrollLeft + files.clientWidth / 2,
+      Home: 0,
+      End: max
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    files.scrollLeft = Math.max(0, Math.min(max, next));
+  });
+  $('#sendBtn').addEventListener('click', submitChat);
+  $('#chatInput').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !composing && event.keyCode !== 229) { event.preventDefault(); submitChat(); } });
+  $('#chatInput').addEventListener('input', () => { saveSessions(); syncSendButtons(); });
+  let attachmentTarget = 'home';
+  // Apply the same toolbar to both plain-text composer instances.
+  function configureComposer(inputId) {
+    const editor = window.PVKComposer.get(inputId).editor;
+    const box = editor.closest('.cmdbox');
+    const attach = $('.attach-btn', box), send = $('.cmd-send', box);
+    attach.setAttribute('aria-label', '上传文件'); attach.removeAttribute('title');
+    attach.innerHTML = '<svg class="ui-icon icon-default" data-icon="paperclip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + iconPaths.paperclip + '</svg>';
+    send.replaceChildren(send.querySelector('svg')); send.title = '发送';
+    send.querySelector('svg').innerHTML = iconPaths['arrow-up'];
+    send.querySelector('svg').dataset.icon = 'arrow-up';
+    attach.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('pvk:attach-file', { detail: { inputId } }));
+    });
+  }
+  ['homeInput', 'chatInput'].forEach(configureComposer);
+  document.addEventListener('pvk:attach-file', (event) => {
+    attachmentTarget = event.detail.inputId === 'homeInput' ? 'home' : 'conversation';
+    $('#researchFiles').click();
+  });
+  $('#researchFiles').addEventListener('change', async (event) => {
+    const target = attachmentTarget;
+    const sessionId = selectedTask;
+    const chosenFiles = Array.from(event.target.files || []);
+    const inputFiles = chosenFiles.filter((file) => window.PVKFiles.allowed(file.name));
+    if (inputFiles.length !== chosenFiles.length) toast('仅支持 PDF、Word、Excel 文件');
+    event.target.value = '';
+    const files = window.PVKResources ? await window.PVKResources.captureFiles(inputFiles) : inputFiles.map((file) => ({ name: file.name, size: file.size }));
+    if (target === 'home') { homeFiles.push(...files); renderHomeFiles(); }
+    else {
+      const session = sessions.find((item) => item.id === sessionId);
+      if (session) {
+        session.files = [...new Map([...(session.files || []), ...files].map((file) => [file.name, file])).values()];
+        session.pendingFiles = [...new Map([...(session.pendingFiles || []), ...files].map((file) => [file.name, file])).values()];
+        if (selectedTask === sessionId) { renderChatFiles(); updateSessionContext(session); }
+      }
+    }
+    syncSendButtons(); saveSessions();
+    if (files.length) toast('已添加资料');
+  });
+  $('#newTaskBtn').addEventListener('click', () => { saveSessions(); $('#homeInput').value = ''; homeFiles = []; renderHomeFiles(); showView('home'); syncSendButtons(); saveSessions(); $('#homeInput').focus(); });
+  $('#homeForm').addEventListener('submit', startConversation);
+  $('#homeForm').addEventListener('click', (event) => {
+    const remove = event.target.closest('[data-remove-home-file]');
+    if (!remove) return;
+    const index = homeFiles.findIndex((file) => file.name === remove.dataset.removeHomeFile);
+    homeFiles = homeFiles.filter((file) => file.name !== remove.dataset.removeHomeFile);
+    renderHomeFiles(); syncSendButtons(); saveSessions();
+    const buttons = $$('#homeFiles [data-remove-home-file]');
+    (buttons[Math.min(index, buttons.length - 1)] || $('#homeInput')).focus();
+  });
+  $('#homeSendBtn').addEventListener('click', startConversation);
+  $('#composer').addEventListener('click', (event) => {
+    const remove = event.target.closest('[data-remove-chat-file]');
+    const session = sessions.find((item) => item.id === selectedTask);
+    if (!remove || !session) return;
+    const buttonsBefore = $$('#chatFiles [data-remove-chat-file]');
+    const index = buttonsBefore.indexOf(remove);
+    session.pendingFiles = (session.pendingFiles || []).filter((file) => file.name !== remove.dataset.removeChatFile);
+    renderChatFiles(); syncSendButtons(); saveSessions();
+    const buttons = $$('#chatFiles [data-remove-chat-file]');
+    (buttons[Math.min(index, buttons.length - 1)] || $('#chatInput')).focus();
+  });
+  $('#homeInput').addEventListener('input', () => {
+    syncSendButtons(); saveSessions();
+  });
+  $('#homeInput').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !composing && event.keyCode !== 229) { event.preventDefault(); startConversation(); } });
+  [$('#homeInput'), $('#chatInput')].forEach((input) => { input.addEventListener('compositionstart', () => { composing = true; }); input.addEventListener('compositionend', () => { composing = false; }); });
+  $$('[data-home-example]').forEach((button) => button.addEventListener('click', () => {
+    const step = window.PVKDemoCases.get(button.dataset.homeExample).steps[0];
+    $('#homeInput').value = step.user;
+    homeFiles = [...homeFiles.filter((file) => !file.simulated), ...(step.files || []).map((name) => ({ name, simulated: true }))];
+    renderHomeFiles(); syncSendButtons(); saveSessions(); $('#homeInput').focus();
+  }));
+  window.addEventListener('hashchange', restoreRoute);
+  window.addEventListener('popstate', restoreRoute);
+  window.addEventListener('pagehide', saveSessions);
+  function handleAction(item) {
+    const action = item.dataset.action;
+    if (action === 'open-device') openDevice();
+    if (action === 'open-run') openSubagents();
+    if (action === 'open-data') openWorkbench('retrieval');
+    if (action === 'open-source') window.PVKResearch?.openEvidence(item.dataset.evidenceId || 'paper-thermal');
+    if (action === 'open-agent') openSubagents();
+    if (action === 'confirm-goal') toast('需求摘要已确认，分析继续运行');
+    if (action === 'stop-run') toast('已发送停止请求，当前步骤将安全结束');
+    if (action === 'compare-results') { openWorkbench('composition'); window.PVKResearch?.showComparison(); }
+  }
+  document.addEventListener('click', (event) => {
+    const item = event.target.closest('[data-action]');
+    if (item) handleAction(item);
+  });
+
+  window.PVKSessionFiles = {
+    list: () => JSON.parse(JSON.stringify(sessions)),
+    open: (id, messageIndex) => {
+      openSession(id);
+      if (Number.isInteger(messageIndex)) requestAnimationFrame(() => {
+        const message = $(`#chatStream [data-message-index="${messageIndex}"]`);
+        if (message) { message.tabIndex = -1; message.focus({ preventScroll: true }); message.scrollIntoView({ block: 'center' }); }
+      });
+    }
+  };
+  window.PVKWorkbenchContext = {
+    save: saveSessions,
+    analyzeLayerComposition: (target) => {
+      const session = sessions.find((item) => item.id === selectedTask);
+      if (!session || window.PVKConversationFlow.busy(session) || !target?.layer?.material) return;
+      const run = window.PVKLayerComposition.create(session, target);
+      (session.layerCompositionRuns || (session.layerCompositionRuns = [])).push(run);
+      session.messages.push({ role: 'user', text: `请对 ${target.layer.material} 层进行组分分析。`, action: 'layer-composition' }, run.message);
+      session.subagentWorkbench = { ...session.subagentWorkbench, opened: [...new Set([...(session.subagentWorkbench?.opened || []), 'composition'])], active: 'composition', selectionInitialized: true };
+      if (session.workbench) { session.workbench.open = true; session.workbench.autoOpenBlocked = false; }
+      presentReply(session, run.message);
+      updateSessionContext(session); saveSessions();
+      const flow = $('#chatStream').closest('.chat-flow'); flow.scrollTop = flow.scrollHeight;
+    },
+    refreshWorkbench: () => syncWorkbench(sessions.find((item) => item.id === selectedTask)),
+    openReportPreview: (cursor) => {
+      const session = sessions.find((item) => item.id === selectedTask);
+      if (!session?.workbench) return;
+      const reports = session.workbench.previewReports || (session.workbench.previewReports = []);
+      if (!reports.includes(cursor)) reports.push(cursor);
+      session.tab = `report-${cursor}`;
+      session.workbench.open = true; session.workbench.autoOpenBlocked = false;
+      syncWorkbench(session);
+      $(`#tab-report-${cursor}`)?.focus({ preventScroll: true });
+      if (window.innerWidth <= 1100) $('#workbenchShell').scrollIntoView({ block: 'start', behavior: 'auto' });
+    },
+    openFilePreview: (fileId) => {
+      const session = sessions.find((item) => item.id === selectedTask);
+      if (!session?.workbench || !fileId) return;
+      const files = session.workbench.previewFiles || (session.workbench.previewFiles = []);
+      if (!files.includes(fileId)) files.push(fileId);
+      const tab = `file-${encodeURIComponent(fileId)}`;
+      session.tab = tab; session.workbench.open = true; session.workbench.autoOpenBlocked = false;
+      syncWorkbench(session);
+      document.getElementById(`tab-${tab}`)?.focus({ preventScroll: true });
+      if (window.innerWidth <= 1100) $('#workbenchShell').scrollIntoView({ block: 'start', behavior: 'auto' });
+    },
+    refreshMessages: () => { const session = sessions.find((item) => item.id === selectedTask); if (session) renderMessages(session); },
+    get: () => {
+      const session = sessions.find((item) => item.id === selectedTask);
+      return { id: selectedTask, demo: Boolean(session?.demo), busy: window.PVKConversationFlow.busy(session), layerCompositionRuns: JSON.parse(JSON.stringify(session?.layerCompositionRuns || [])), caseStudy: session?.caseStudy ? JSON.parse(JSON.stringify(session.caseStudy)) : null, layers: JSON.parse(JSON.stringify(layers)), process: JSON.parse(JSON.stringify(session?.researchProcess || {})), retrieval: session ? window.PVKConversationFlow.retrievalState(session) : {}, compositionChoices: JSON.parse(JSON.stringify(session?.compositionChoices || [])) };
+    },
+    setLayers: (next) => {
+      layers = next.map((layer, index) => ({ ...layer, color: layer.color || layerColors[index % layerColors.length] }));
+      selectedId = layers[0]?.id || null; history = []; future = []; renderAllStructure();
+    },
+    setProcess: (process) => {
+      const session = sessions.find((item) => item.id === selectedTask);
+      if (!session) return;
+      session.researchProcess = JSON.parse(JSON.stringify(process)); syncWorkbench(session);
+      window.PVKResearch?.setContext();
+    },
+    setCompositionChoices: (choices) => {
+      const session = sessions.find((item) => item.id === selectedTask);
+      if (!session) return;
+      session.compositionChoices = JSON.parse(JSON.stringify(choices)); saveSessions();
+    },
+    composeResearchRequest: (text) => {
+      const editor = $('#chatInput');
+      const parts = window.PVKComposer.get('chatInput').parts();
+      window.PVKComposer.get('chatInput').restore([...parts, { text: (editor.value.trim() ? '\n\n' : '') + text }]);
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+      editor.focus(); saveSessions();
+    },
+    revealSource: (source) => {
+      const session = sessions.find((item) => item.id === selectedTask);
+      if (!session) return;
+      let index = Number.isInteger(source.messageIndex) ? source.messageIndex : session.messages.findIndex((message) => message.step === source.step && message.role === (source.role || 'assistant'));
+      // Saved older case messages did not stamp user steps. Locate their adjacent reply.
+      if (index < 0 && source.role === 'user') {
+        const reply = session.messages.findIndex((message) => message.step === source.step && message.role === 'assistant');
+        if (reply > 0 && session.messages[reply - 1].role === 'user') index = reply - 1;
+      }
+      const row = $(`[data-message-index="${index}"]`);
+      if (!row) { toast('当前对话中没有这条来源消息'); return; }
+      $$('.research-source-highlight').forEach((item) => item.classList.remove('research-source-highlight'));
+      row.classList.add('research-source-highlight'); row.tabIndex = -1;
+      row.focus({ preventScroll: true }); row.scrollIntoView({ block: 'center', behavior: 'auto' });
+      setTimeout(() => row.classList.remove('research-source-highlight'), 2600);
+    },
+    setTab: openWorkbench, toast, addMessage: addChatMessage
+  };
+  $('.workbench-tabs').addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const tabs = $$('.workbench-tab:not([hidden])'); const index = tabs.indexOf(document.activeElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    setWorkbenchTab(tabs[next].dataset.workbenchTab); tabs[next].focus();
+  });
+  selectedTask = null;
+  // Keep the compact navigation rail independent of the selected view/session.
+  const sidebarToggle = $('#sidebarToggle');
+  const sidebarExpand = $('#sidebarExpand');
+  const sidebar = $('#sidebar');
+  const sidebarStorageKey = 'pvk.sidebar.collapsed';
+  function setSidebarCollapsed(collapsed) {
+    const restoreToggleFocus = document.activeElement === sidebarToggle || document.activeElement === sidebarExpand || document.activeElement?.closest('.sb-history');
+    if (collapsed) {
+      closeTaskMenu();
+      closeAccountMenu();
+    }
+    $('#appShell').classList.toggle('sidebar-collapsed', collapsed);
+    sidebar.hidden = false;
+    $('.sb-history', sidebar).hidden = collapsed;
+    sidebarExpand.hidden = !collapsed;
+    sidebarToggle.hidden = collapsed;
+    sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+    sidebarExpand.setAttribute('aria-expanded', String(!collapsed));
+    if (restoreToggleFocus) (collapsed ? sidebarExpand : sidebarToggle).focus({ preventScroll: true });
+  }
+  let sidebarCollapsed = false;
+  try { sidebarCollapsed = localStorage.getItem(sidebarStorageKey) === 'true'; } catch (_) { /* Navigation works without storage. */ }
+  setSidebarCollapsed(sidebarCollapsed);
+  function changeSidebar(collapsed) {
+    setSidebarCollapsed(collapsed);
+    if (!collapsed && window.innerWidth <= 800) window.scrollTo({ top: 0, behavior: 'instant' });
+    try { localStorage.setItem(sidebarStorageKey, String(collapsed)); } catch (_) { /* Keep the current page usable. */ }
+  }
+  sidebarToggle.addEventListener('click', () => changeSidebar(true));
+  sidebarExpand.addEventListener('click', () => changeSidebar(false));
+  renderHomeFiles();
+  renderAllStructure();
+  restoreRoute();
+  syncSendButtons();
+})();

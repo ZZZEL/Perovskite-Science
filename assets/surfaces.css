@@ -1,0 +1,85 @@
+/* Shared surfaces. Page styles own layout; this file owns card geometry and states. */
+.cc-element-group + .cc-element-group { border-block-start: 1px solid var(--border); }
+.surface, .card, .cmdbox, .ccard-in, .case-card, .artifact-card,
+.cand-item, .stage-item, .kb-mf,
+.factor-card, .metric-tile, .assistant, .snap, .chartbox, .cmp-block,
+.grain-bar, .triple .tr-cell, .em-stat, .em-specs, .psub {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+
+.verdict-card, .state-box, .callout, .demo-route, .tree .tnode,
+.assistant .as-answer, .assistant .as-numcard, .assistant .as-refuse,
+.snap .param, .lab-device, .eq-fig, .lab-alert, .site-foot-note {
+  border-radius: var(--card-radius);
+}
+.ui-preview-card, .ov-card { padding: var(--card-inset); }
+.kb-mf { padding: var(--card-inset-compact); }
+.kb-platform-lead { background: var(--info-bg); border-color: var(--info-bd); }
+.case-card { padding: var(--space-2) var(--space-4); }
+.case-grid.is-legacy .case-card { padding: var(--card-inset); border-color: var(--info-bd); box-shadow: var(--shadow); }
+.case-grid.is-legacy .case-tag { padding: 0 var(--space-2); background: var(--info-bg); border: 1px solid var(--info-bd); border-radius: var(--radius-sm); }
+.case-grid.is-legacy .case-q { padding: var(--space-2); border: 0; background: var(--info-bg); border-radius: var(--radius-sm); }
+.cmdbox, .ccard-in, .artifact-card {
+  padding: var(--card-inset-compact) var(--card-inset);
+}
+.cand-item:not(.process-pack), .factor-card, .metric-tile {
+  padding: var(--card-inset-compact);
+}
+
+/* Inset data surfaces use the same geometry and a quieter fill. */
+.surface-inset, .factor-card, .metric-tile, .chartbox, .cmp-block,
+.grain-bar, .triple .tr-cell, .em-stat, .em-specs, .psub {
+  background: var(--subtle);
+}
+.lab-device { background: var(--subtle); border: 1px solid var(--card-border); }
+.lab-alert { background: var(--amber-bg); border: 1px solid var(--amber-bd); color: var(--amber); }
+.lab-status-item.is-warn, .lab-status-item.is-warn:hover { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber); }
+.lab-status-item.is-warn .lab-stat-label { color: var(--amber); }
+
+/* Only surfaces with a direct action respond to hover. */
+.surface-interactive, .case-card, .artifact-card, .ov-card,
+.stage-item {
+  transition: background-color var(--motion-state) ease,
+    border-color var(--motion-state) ease, box-shadow var(--motion-state) ease;
+}
+.surface-interactive:hover, .case-card:hover, .artifact-card:hover,
+.ov-card:hover, .stage-item:hover {
+  background: var(--card-hover-bg);
+  border-color: var(--card-hover-border);
+  box-shadow: var(--card-hover-shadow);
+  text-decoration: none;
+}
+.surface-interactive:active, .case-card:active, .artifact-card:active {
+  background: var(--muted);
+}
+
+/* Explicit selection has one treatment everywhere and survives hovering. */
+.surface-selected, .surface-interactive.surface-selected,
+.cand-item.is-picked {
+  background: var(--card-selected-bg);
+  border-color: var(--card-selected-border);
+  box-shadow: var(--card-selected-ring);
+}
+
+/* Docked cards sit above the conversation; no selection styling on pointer focus. */
+.surface-floating, .cmdbox, .ccard-in { box-shadow: var(--card-floating-shadow); }
+.surface-interactive:focus-visible, .case-card:focus-visible, .artifact-card:focus-visible,
+.stage-item:focus-visible, .ov-card:focus-visible {
+  outline: var(--focus-width) solid var(--primary);
+  outline-offset: var(--focus-offset);
+}
+.snap.is-hl { box-shadow: var(--card-locate-ring); }
+
+/* A collection row and a full-height workspace are structural, not cards. */
+.as-list .ov-card {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface-interactive, .case-card, .artifact-card, .ov-card,
+  .stage-item { transition: none; }
+}
