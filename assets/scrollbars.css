@@ -1,0 +1,32 @@
+/* One scrollbar contract, taken from the conversation-history sidebar.
+   Important is scoped to scrollbar properties so shared hidden/thin variants
+   cannot opt a surface out. Overflow and gutter ownership stay with layouts. */
+:root, :root * {
+  scrollbar-width: auto !important;
+  scrollbar-color: auto !important;
+}
+:root::-webkit-scrollbar, :root *::-webkit-scrollbar {
+  display: block !important;
+  width: var(--sidebar-inset) !important;
+  height: var(--sidebar-inset) !important;
+}
+:root::-webkit-scrollbar-track, :root *::-webkit-scrollbar-track,
+:root::-webkit-scrollbar-corner, :root *::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+:root::-webkit-scrollbar-thumb, :root *::-webkit-scrollbar-thumb {
+  background: transparent !important;
+  border-radius: var(--radius-sm) !important;
+}
+:root.is-scrolling::-webkit-scrollbar-thumb,
+:root .is-scrolling::-webkit-scrollbar-thumb {
+  background: var(--sidebar-title-fg) !important;
+}
+@supports not selector(::-webkit-scrollbar) {
+  :root, :root * { scrollbar-width: thin !important; scrollbar-color: transparent transparent !important; }
+  :root.is-scrolling, :root .is-scrolling { scrollbar-color: var(--sidebar-title-fg) transparent !important; }
+}
+@media (forced-colors: active) {
+  :root, :root * { scrollbar-color: auto !important; }
+  :root::-webkit-scrollbar-thumb, :root *::-webkit-scrollbar-thumb { background: CanvasText !important; }
+}

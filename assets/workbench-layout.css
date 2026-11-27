@@ -1,1 +1,94 @@
-:root { --workbench-width-default: 520px; }
+/* Match the two typography scales; height remains independent of that boundary. */
+:root {
+  --workbench-width-default: 600px;
+  --workbench-width-min: 560px;
+  --pvk-agent-width-min: 400px;
+}
+@media (width > 1440px) {
+  :root { --workbench-width-default: 640px; --workbench-width-min: 600px; }
+}
+
+/* The pane owns the common content inset for every result, preview and empty
+   state. Child panels own their internal layout and card padding only. */
+.work-panel-wrap .workbench-pane {
+  box-sizing: border-box; min-width: 0; min-height: 0;
+  padding: var(--workbench-inset);
+}
+
+/* Keep the existing label height with uniform insets and gaps. */
+.workbench-results > .workbench-header {
+  height: auto; min-height: calc(var(--space-8) + var(--space-1) * 2 + var(--tabbar-divider-width)); max-height: none;
+  align-items: stretch; padding-inline-end: 0;
+}
+.workbench-header > .workbench-navigation { align-items: stretch; }
+.workbench-tabs .tabbar-track {
+  align-items: center; gap: var(--space-1);
+  padding: var(--space-1);
+}
+.workbench-tabs .tabbar-slider { display: none; }
+.workbench-tab-item { position: relative; display: flex; flex: none; min-width: 0; }
+.workbench-tab-item[hidden] { display: none; }
+.workbench-tab-item > .workbench-tab {
+  flex: none;
+  justify-content: flex-start; gap: var(--space-2); text-align: left;
+  min-width: calc(4em + var(--space-8) + var(--space-6) + var(--space-2));
+  min-height: var(--space-8);
+  max-width: calc(var(--space-8) * 7);
+  padding-block: var(--space-1);
+  padding-inline-start: var(--space-2); white-space: nowrap;
+  padding-inline-end: calc(var(--space-6) + var(--space-2));
+  border: 0; border-radius: var(--control-radius);
+  font: var(--font-caption);
+  background: transparent; color: var(--workbench-muted-fg);
+  box-shadow: none;
+  transition: background-color var(--motion-state), color var(--motion-state);
+}
+.workbench-tab-item:hover > .workbench-tab:not(.active) {
+  background: color-mix(in srgb, var(--muted) 45%, var(--workbench-bg)); color: var(--workbench-fg);
+}
+.workbench-tab-item > .workbench-tab.active {
+  background: color-mix(in srgb, var(--muted) 75%, var(--workbench-bg)); color: var(--workbench-fg);
+}
+.workbench-tab-item:hover > .workbench-tab.active {
+  background: var(--muted);
+}
+.workbench-tab-item > .workbench-tab::after { content: none; }
+.workbench-tab-icon { flex: none; width: var(--space-4); height: var(--space-4); color: var(--workbench-muted-fg); }
+.workbench-tab-label {
+  flex: 1; min-width: 0; text-align: left;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.workbench-tab-close {
+  position: absolute; inset-inline-end: var(--space-1); top: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--space-6); height: var(--space-6); padding: var(--space-1);
+  border: 0; border-radius: var(--control-radius); background: transparent;
+  color: var(--workbench-muted-fg); cursor: pointer; opacity: 0; pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity var(--motion-state), background-color var(--motion-state), color var(--motion-state);
+}
+.workbench-tab-item:hover .workbench-tab-close,
+.workbench-tab-item:has(:focus-visible) .workbench-tab-close { opacity: 1; pointer-events: auto; }
+.workbench-tab-close .ui-icon { width: var(--space-4); height: var(--space-4); }
+.workbench-tab-close[hidden] { display: none; }
+.workbench-tab-close:hover { color: var(--workbench-fg); background: color-mix(in srgb, var(--workbench-fg) 8%, transparent); }
+.workbench-tab-close:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: 0; }
+@media (hover: none) { .workbench-tab-close { opacity: 1; pointer-events: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  .workbench-tab-item > .workbench-tab, .workbench-tab-close { transition: none; }
+}
+
+/* Disclosure shares the existing icon-button contract and keeps a reopen entry. */
+.workbench-header > .workbench-disclosure {
+  flex: none; align-self: center; margin-inline: var(--space-1);
+}
+.conversation-center > .workbench-disclosure {
+  /* Match the open header: outer inset + border + centered compact control.
+     The collapsed conversation extends through the workbench's outer right inset. */
+  position: absolute;
+  inset-block-start: calc(var(--space-1) + 1px + (var(--space-8) + var(--space-1) * 2 - var(--icon-button-compact)) / 2);
+  inset-inline-end: calc(var(--space-1) * 2 + 1px);
+  z-index: 2;
+}
+.workbench-disclosure[hidden],
+.view-conversation .conversation-layout .workbench-column[hidden] { display: none; }

@@ -2,9 +2,38 @@
    so workbench resizing and viewport resizing use the same layout rules. */
 :root { --pvk-chat-max-width: 48rem; }
 
+/* Execution entries sit directly beneath their step, without a tool group. */
+.flow-process .process-operations {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  background: var(--subtle);
+  border-radius: var(--surface-radius);
+}
+.flow-process .process-operation { padding-left: 0; }
+.flow-process .process-operation::before { display: none; }
+
 .view-conversation .conversation-main > :is(.chat-flow, .composer) {
   padding-inline: clamp(var(--space-4), 4cqi, var(--space-8));
 }
+/* Agent conversations retain horizontal columns at every width. When even
+   compact navigation cannot free enough room, only this region scrolls. */
+.view-conversation .conversation-layout.chat-page.has-agent-layout {
+  display: grid; height: 100dvh; min-height: 0; overflow-x: auto; overflow-y: hidden;
+}
+.view-conversation .conversation-layout.has-agent-layout .conversation-center { grid-area: flow; height: 100%; min-height: 0; }
+.view-conversation .has-agent-layout .conversation-columns { min-height: 0; }
+.view-conversation .has-agent-layout .conversation-main { grid-template-rows: minmax(0, 1fr) auto; }
+.view-conversation .has-agent-layout .conversation-main > .chat-flow { grid-area: 1 / 1 / -1 / 2; overflow-y: auto; }
+.view-conversation .has-agent-layout .conversation-main > .composer { grid-area: 2 / 1; margin-inline-end: var(--sidebar-inset); }
+.view-conversation .has-agent-layout .work-panel-wrap { margin: 0; }
+.view-conversation .has-agent-layout .wp-split { display: block; }
+.view-conversation .has-agent-layout .wp-split[hidden] { display: none; }
+.view-conversation .has-agent-layout .work-panel-wrap > .workbench-shell { flex: 1; height: 100%; }
+.view-conversation .has-agent-layout .wp-body { overflow-y: auto; }
+.view-conversation .has-agent-layout .subagent-conversation { max-height: none; }
 .view-conversation .conversation-main > :is(.chat-flow, .composer) > .chat-col {
   width: 100%;
   min-width: 0;
@@ -13,6 +42,10 @@
 }
 /* Single-column conversations use the same floating dock as workbench mode. */
 .view-conversation .conversation-main > .composer { grid-area: 2 / 1; }
+/* Match the sidebar's stable track and keep the floating input aligned with
+   the message content, including short conversations without overflow. */
+.view-conversation .conversation-main > .chat-flow { scrollbar-gutter: stable; }
+.view-conversation .conversation-main > .composer { margin-inline-end: var(--sidebar-inset); }
 @media (min-width: 1101px) {
   .view-conversation .conversation-main > .chat-flow { grid-area: 1 / 1 / -1 / 2; }
 }
@@ -23,4 +56,7 @@
   .view-conversation .conversation-center,
   .view-conversation .conversation-columns { min-height: 0; }
   .view-conversation .conversation-main > .chat-flow { grid-area: 1 / 1; }
+  /* Ordinary compact chats scroll with the document, so have no inner track. */
+  .view-conversation .conversation-main > .composer { margin-inline-end: 0; }
+  .view-conversation .is-case-conversation .conversation-main > .composer { margin-inline-end: var(--sidebar-inset); }
 }

@@ -1,22 +1,115 @@
-/* Project typography adaptation requested 2026-11-25.
-   Keep REE source assets read-only. Author the adaptation here, never in business CSS. */
+/* Platform typography contract, 2026-11-27. Small <=1440px; large >1440px.
+   Values, REE font aliases and product text mappings belong here.
+   Shared REE files stay read-only. See DESIGN.md for the complete scale. */
 :root {
   --pvk-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
   --sans: var(--pvk-font-sans);
   --pvk-chat-text: #1a1c1f;
   --pvk-chat-description: rgb(26 28 31 / 70%);
   --pvk-chat-thinking: rgb(26 28 31 / 60%);
-  --pvk-font-chat: var(--weight-regular) 14px/1.625 var(--pvk-font-sans);
-  --pvk-font-home-input: var(--weight-regular) 16px/1.625 var(--pvk-font-sans);
-  --pvk-font-process: var(--weight-regular) 14px/22px var(--pvk-font-sans);
+  /* Small-screen scale: weight, size, leading and family form one role. */
+  --pvk-font-home-title: var(--weight-emphasis) 24px/32px var(--sans);
+  --pvk-font-page: var(--weight-emphasis) 22px/30px var(--sans);
+  --pvk-font-section: var(--weight-emphasis) 18px/26px var(--sans);
+  --pvk-font-title: var(--weight-emphasis) 16px/24px var(--sans);
+  --pvk-font-body: var(--weight-regular) 14px/20px var(--sans);
+  --pvk-font-chat: var(--pvk-font-body);
+  --pvk-font-composer: var(--weight-regular) 14px/20px var(--sans);
+  --pvk-font-home-input: var(--pvk-font-composer);
+  /* V2 introduction keeps the same compact scale at every desktop width. */
+  --pvk-font-home-v2-body: var(--weight-regular) 12px/20px var(--sans);
+  --pvk-font-home-v2-title: var(--pvk-font-home-v2-body);
+  --pvk-font-process: var(--weight-regular) 14px/20px var(--sans);
+  --pvk-font-nav: var(--weight-regular) 14px/20px var(--sans);
+  --pvk-font-control: var(--weight-medium) 14px/20px var(--sans);
+  --pvk-font-table: var(--weight-regular) 14px/20px var(--sans);
+  --pvk-font-table-heading: var(--weight-medium) 14px/20px var(--sans);
+  --pvk-font-caption: var(--weight-regular) 12px/20px var(--sans);
+  --pvk-font-label: var(--weight-medium) 12px/20px var(--sans);
+  --pvk-font-code: var(--weight-regular) 13px/20px var(--mono);
+  --pvk-font-code-label: var(--weight-medium) 13px/20px var(--mono);
+  --pvk-font-data: var(--weight-medium) 14px/20px var(--mono);
+  --pvk-font-metric: var(--weight-emphasis) 24px/32px var(--mono);
+  /* Attachment shells use lh sizing; names and metadata have separate roles. */
+  --pvk-font-file-card: var(--weight-regular) 14px/26px var(--sans);
+
+  /* Bridge existing components to this scale without editing REE copies. */
+  --font-display: var(--pvk-font-home-title);
+  --font-home-brand: var(--pvk-font-home-title);
+  --font-page: var(--pvk-font-page);
+  --font-title: var(--pvk-font-title);
+  --font-subtitle: var(--pvk-font-title);
+  --font-body: var(--pvk-font-body);
+  --font-prose: var(--pvk-font-body);
+  --font-input: var(--pvk-font-chat);
+  --font-control: var(--pvk-font-control);
+  --font-caption: var(--pvk-font-caption);
+  --font-label: var(--pvk-font-label);
+  --font-code: var(--pvk-font-code);
+  --font-code-label: var(--pvk-font-code-label);
+  --font-code-block-body: var(--pvk-font-code);
+  --font-data: var(--pvk-font-data);
+  --font-metric: var(--pvk-font-metric);
+  --font-dialog-title: var(--pvk-font-section);
+  --font-table-body: var(--pvk-font-table);
+  --font-table-heading: var(--pvk-font-table-heading);
+  --font-sidebar-item: var(--pvk-font-nav);
+  --font-sidebar-brand: var(--pvk-font-section);
+  --font-sidebar-title: var(--pvk-font-control);
+  --font-sidebar-account: var(--pvk-font-control);
+  --font-sidebar-meta: var(--pvk-font-label);
+  --font-workbench-title: var(--pvk-font-section);
+  --font-preview-body: var(--pvk-font-table);
+  --font-card-featured: var(--pvk-font-title);
+  --font-card-description: var(--pvk-font-body);
+  --font-select: var(--pvk-font-control);
+  --font-menu-item: var(--pvk-font-control);
+  --font-pagination: var(--pvk-font-control);
 }
 
-/* Homepage input has a larger reading role; other composers use chat text. */
+/* Exclusive boundary also handles fractional CSS viewport widths.
+   Height and panel width never introduce a third type scale. */
+@media (width > 1440px) {
+  :root {
+    --pvk-font-home-title: var(--weight-emphasis) 32px/42px var(--sans);
+    --pvk-font-page: var(--weight-emphasis) 26px/36px var(--sans);
+    --pvk-font-section: var(--weight-emphasis) 20px/28px var(--sans);
+    --pvk-font-title: var(--weight-emphasis) 18px/26px var(--sans);
+    --pvk-font-body: var(--weight-regular) 16px/20px var(--sans);
+    --pvk-font-composer: var(--weight-regular) 16px/20px var(--sans);
+    --pvk-font-process: var(--weight-regular) 16px/20px var(--sans);
+    --pvk-font-nav: var(--weight-regular) 16px/20px var(--sans);
+    --pvk-font-control: var(--weight-medium) 16px/20px var(--sans);
+    --pvk-font-table: var(--weight-regular) 16px/20px var(--sans);
+    --pvk-font-table-heading: var(--weight-medium) 16px/20px var(--sans);
+    --pvk-font-caption: var(--weight-regular) 14px/20px var(--sans);
+    --pvk-font-label: var(--weight-medium) 14px/20px var(--sans);
+    --pvk-font-code: var(--weight-regular) 14px/20px var(--mono);
+    --pvk-font-code-label: var(--weight-medium) 14px/20px var(--mono);
+    --pvk-font-data: var(--weight-medium) 16px/20px var(--mono);
+    --pvk-font-metric: var(--weight-emphasis) 28px/36px var(--mono);
+    --pvk-font-file-card: var(--weight-regular) 15px/28px var(--sans);
+  }
+}
+
+/* Both homepages retain the hierarchy at every window height. */
+.view-home .hero-title,
+.home-v2 .hero-title { font: var(--font-home-brand); }
+.home-v2-card h3 { font: var(--pvk-font-home-v2-title); }
+.home-v2 .agent-pill { font: var(--pvk-font-home-v2-body); }
+.home-v2-agent-description,
+.home-v2 .intro-layer-labels { font: var(--pvk-font-home-v2-body); }
+
+/* Chart labels keep their role when the workbench container is resized. */
+.em-analysis-card .em-plot text { font: var(--font-title); }
+
+/* Editors and ordinary platform text share a 20px line box. */
 .composer .cmdbox .cmd-input {
-  font: var(--pvk-font-chat);
+  font: var(--pvk-font-composer);
   color: var(--pvk-chat-text);
 }
-.view-home .composer.is-hero .cmdbox .cmd-input {
+.view-home .composer.is-hero .cmdbox .cmd-input,
+.home-v2 .composer.is-hero .cmdbox .cmd-input {
   font: var(--pvk-font-home-input);
 }
 .chat-stream .ans-text,
@@ -47,3 +140,31 @@
 /* Text already has a secondary color; don't attenuate entire pending rows again. */
 .chat-stream .pstep.is-pending,
 .chat-stream .psub-node.is-queued { opacity: 1; }
+
+/* Legacy small buttons and dense fields consume semantic roles too. */
+.btn.btn-sm, .btn-mini, .linklike, .cand-pick-btn,
+.top-action, .ghost-btn, .outline-btn, .primary-btn, .text-btn,
+.primary-btn.small, .page-tab, .subagent-toggle, .workbench-tabs .workbench-tab,
+.ui-field > label, .ui-field > span:first-child,
+.inspector-field label, .inspector-field input, .inspector-field select,
+.ui-input, input[type="text"], input[type="search"], input[type="email"], input[type="number"], textarea,
+.kb-search, .kb-files-toggle, .ov-filter, .ov-rename, .sim-ver-sel,
+.recipe-role { font: var(--font-control); }
+
+.case-file { font: var(--pvk-font-file-card); }
+.case-file .kb-mf-name, .kb-file-row > .kb-mf-name,
+.report-preview-name, .recipe-material,
+.research-object-info .result-row .rr-v,
+.research-register .research-card-value, .research-register .ov-comps,
+.em-specs > div, .em-specs b,
+.result-row .rr-v, .cp-v, .snap .param .pv { font: var(--pvk-font-table); }
+.case-file .kb-mf-size { font: var(--font-caption); }
+
+/* Research explanations retain a reading role inside dense cards. */
+.kb-txt, .kb-preview-text, .research-context, .research-pane-note,
+.research-evidence > span, .lab-helper, .lab-alert p { font: var(--font-body); }
+
+.tbl .num, .type-data, .num, .value, .ov-perf, .result-row .rr-num,
+.cp-v, .snap .param .pv {
+  font-variant-numeric: tabular-nums;
+}

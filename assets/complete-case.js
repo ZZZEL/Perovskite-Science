@@ -6,11 +6,11 @@
   const feedbackFiles = ['cs_comparison_results.xlsx', 'al2o3_cycle_comparison.xlsx', 'high_temperature_mppt.docx', 'damp_heat_test.docx'];
   const structure = [
     ['FTO', '透明电极'], ['NiOx', '空穴传输层'], ['MeO-DPPACz', '界面处理'],
-    ['Al₂O₃', '界面处理'], ['FA₀.₉₂Cs₀.₀₈PbI₃', '吸光层'], ['Al₂O₃', '界面处理'],
+    ['FA₀.₉₂Cs₀.₀₈PbI₃', '吸光层'],
     ['C₆₀', '电子传输层'], ['SnO₂', '电子传输层'], ['Au', '金属电极']
   ].map(([material, role], index) => ({ id: `case-layer-${index}`, material, role, thickness: null,
     color: ['#6f99bc', '#709d82', '#b08d54', '#8ba8c5', '#d28a70', '#8ba8c5', '#6b8fb3', '#536f96', '#b89448'][index],
-    note: index === 3 || index === 5 ? '超薄阻挡层；厚度和沉积循环数待实验确定' : '完整案例候选材料；厚度待确定' }));
+    note: role === '界面处理' ? 'SAM 材料薄层；厚度待实验确定' : '七层案例候选材料；厚度待确定' }));
   const steps = [
     { title: '提出研究目标', user: '我想设计一款能够在 100 °C 下长期运行的反式钙钛矿太阳能电池。当前考虑 FAPbI₃ 基体系，希望重点优化 Cs 掺杂比例、空穴传输界面和器件稳定性。请根据我上传的论文和器件数据给出方案。',
       answer: '我会围绕 100 °C 高温运行稳定性，分别分析 Cs 组分和空穴传输界面，再综合器件方案。请先补充结构、材料范围和测试条件，以便确定分析边界。' },
@@ -40,11 +40,11 @@
       reply: 'MeO-DPPACz 的分子结构和稳定性特征支持其作为候选 SAM。建议与 NiOx 结合，并测试上下界面 Al₂O₃。重点验证紫外降解、能级匹配、界面复合、离子迁移和沉积循环数。',
       answer: '两轮协作已完成。候选路线是 Cs8 + NiOx / MeO-DPPACz + 上下界面 Al₂O₃。组分与界面要联动验证；Al₂O₃ 循环数不能直接固定。' },
     { title: '综合候选器件方案', user: '请综合组分和界面分析，给出完整的候选器件结构与实验验证建议。', tab: 'interface',
-      answer: '建议优先验证以下器件：\nFTO / NiOx / MeO-DPPACz / Al₂O₃ / FA₀.₉₂Cs₀.₀₈PbI₃ / Al₂O₃ / C₆₀ / SnO₂ / Au\n\n组分采用 Cs8，空穴传输界面采用 NiOx / MeO-DPPACz，并评估上下界面阻挡层。各层厚度与 Al₂O₃ 循环数保留待定。请确认是否进入实验验证，以及希望保留哪些对照组。' },
+      answer: '建议优先验证以下器件：\nFTO / NiOx / MeO-DPPACz / FA₀.₉₂Cs₀.₀₈PbI₃ / C₆₀ / SnO₂ / Au\n\n组分采用 Cs8，空穴传输界面采用 NiOx / MeO-DPPACz，并评估上下界面阻挡层。各层厚度与 Al₂O₃ 循环数保留待定。请确认是否进入实验验证，以及希望保留哪些对照组。' },
     { title: '用户确认实验对照', user: '确认进入实验验证。请保留 Cs4、Cs8 和 Cs12 作为组分对照，并比较不同 Al₂O₃ 循环数。', tab: 'composition',
       answer: '已确认进入实验验证。计划保留 Cs4 / Cs8 / Cs12 组分对照和不同 Al₂O₃ 循环数对照，开展高温 MPPT 与湿热测试。先固定其他工艺条件，再比较各变量的影响。' },
     { title: '交付设计与验证建议', user: '请整理最终的候选器件设计和验证建议，保存方案以便后续实验对照。', tab: 'interface',
-      answer: '推荐器件设计已交付：\nFTO / NiOx / MeO-DPPACz / Al₂O₃ / FA₀.₉₂Cs₀.₀₈PbI₃ / Al₂O₃ / C₆₀ / SnO₂ / Au\n\n优先验证 Cs8，同时保留 Cs4 和 Cs12。比较缺陷密度、PL、离子迁移、J–V、紫外老化、100 °C MPPT 和湿热稳定性。\n\n模型受样本量限制，以上是待实验确认的候选设计。需要在相同条件下完成对照，才能判断当前工艺中的最优组分及阻挡层参数。' },
+      answer: '推荐器件设计已交付：\nFTO / NiOx / MeO-DPPACz / FA₀.₉₂Cs₀.₀₈PbI₃ / C₆₀ / SnO₂ / Au\n\n优先验证 Cs8，同时保留 Cs4 和 Cs12。比较缺陷密度、PL、离子迁移、J–V、紫外老化、100 °C MPPT 和湿热稳定性。\n\n模型受样本量限制，以上是待实验确认的候选设计。需要在相同条件下完成对照，才能判断当前工艺中的最优组分及阻挡层参数。' },
     { title: '接收实验反馈', files: feedbackFiles, user: 'Cs8 器件的缺陷密度最低，PL 最强。MeO-DPPACz 在紫外老化后变化较小。请根据实验结果更新方案，并比较不同 Al₂O₃ 循环数。', tab: 'composition',
       answer: '已接收组分对照、Al₂O₃ 循环数、高温 MPPT 和湿热测试四份案例资料。接下来统一实验字段，并与原候选方案建立对应关系。' },
     { title: '整理实验与预测对照', user: '请把新增实验结果与原来的候选方案和预测方向进行对照，说明哪些结论得到支持、哪些数据仍需补充。', agent: 'data', request: '整理新增实验资料，统一组分、界面、Al₂O₃ 循环数和稳定性字段，与原候选和预测方向对应。',

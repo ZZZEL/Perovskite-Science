@@ -73,7 +73,8 @@
   sam.calls = (cursor, progress) => ['data', 'interface'].map((id) => {
     const events = samEvents.filter((event) => event.id === id && (event.turn < cursor || event.turn === cursor && event.at <= completed(cursor, progress)));
     const active = progress && (!progress.phase || progress.phase === 'running') && samEvents.find((event) => event.id === id && event.turn === cursor && event.at === (progress.executing === undefined ? progress.completed + 1 : progress.executing));
-    return { id, state: active ? 'running' : events.length ? 'done' : cursor ? 'queued' : 'idle', messages: [...events.flatMap((event) => [{ role: 'request', text: event.request }, { role: 'assistant', text: event.reply }]), ...(active ? [{ role: 'request', text: active.request }] : [])] };
+    const sequence = (event) => event.turn * 1000 + event.at * 2;
+    return { id, state: active ? 'running' : events.length ? 'done' : cursor ? 'queued' : 'idle', messages: [...events.flatMap((event) => [{ role: 'request', text: event.request, sequence: sequence(event) }, { role: 'assistant', text: event.reply, sequence: sequence(event) + 1 }]), ...(active ? [{ role: 'request', text: active.request, sequence: sequence(active) }] : [])] };
   });
   const transcript = (script, cursor) => '# ' + script.title + '\n\n离线演示；原始记录与定性反馈保留各自来源。\n\n' + script.steps.slice(0, cursor).map((step, index) => '## 第 ' + (index + 1) + ' 轮\n\n用户：' + step.user + '\n\n' + step.answer).join('\n\n');
   sam.workbench = (cursor, schemeId, progress) => {
@@ -160,7 +161,10 @@
     script.steps.forEach((step) => {
       const previous = step.answer;
       locationUpdates.forEach(([before, after]) => { step.answer = step.answer.replaceAll(before, after); });
+      const priorLocation = step.answer;
+      step.answer = step.answer.replaceAll('检索 tab', '检索节点');
       if (previous !== step.answer) script.workbenchAnswerUpdates[previous] = step.answer;
+      if (priorLocation !== step.answer) script.workbenchAnswerUpdates[priorLocation] = step.answer;
     });
   });
 })();

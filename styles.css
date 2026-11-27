@@ -4,6 +4,9 @@ html, body { min-height: 100%; }
 /* App panels own their scrolling. Reserve a document scrollbar only when
    the document actually scrolls, so the frame reaches the viewport edge. */
 html { scrollbar-gutter: auto; }
+/* Native selection and form accents follow the user's system, not the brand. */
+:root { accent-color: auto; }
+::selection { background: Highlight; color: HighlightText; }
 body { margin: 0; background: var(--background); color: var(--foreground); font: var(--font-body); letter-spacing: var(--tracking-normal); }
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
@@ -27,10 +30,7 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: var
 .sidebar .sb-history { overflow: visible; }
 .sidebar .sb-history > .sess-list {
   margin-inline-end: calc(-1 * var(--sidebar-inset));
-  scrollbar-width: auto;
-  scrollbar-color: auto;
 }
-.sidebar .sb-history > .sess-list::-webkit-scrollbar { width: var(--sidebar-inset); }
 .sidebar .sess-row { padding-inline-end: var(--sidebar-row-inset-x); }
 .sidebar .sb-account { padding-inline: var(--sidebar-row-inset-x); }
 
@@ -221,7 +221,7 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: var
 .structure-canvas-panel { display: flex; flex-direction: column; }
 .canvas-tools { display: flex; align-items: center; gap: 9px; }
 .range-control { display: flex; align-items: center; gap: 7px; color: var(--muted-fg); font: var(--font-caption); }
-.range-control input { width: 76px; accent-color: var(--primary); }
+.range-control input { width: 76px; }
 .range-control output { width: 28px; color: var(--muted-fg); font: var(--font-caption); text-align: right; }
 .structure-canvas { min-height: 490px; flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--subtle); }
 .substrate-glow { position: absolute; left: 16%; right: 16%; bottom: 58px; height: 92px; opacity: .65; background: var(--subtle); filter: blur(8px); }
@@ -441,9 +441,7 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: var
   flex-direction: column;
   overflow-y: auto;
   padding: var(--space-6) var(--space-6) var(--space-4);
-  scrollbar-width: none;
 }
-.chat-flow::-webkit-scrollbar { display: none; }
 /* The project reading column and matching composer width live in
    assets/conversation-layout.css; REE retains ownership of the components. */
 .view-conversation .workbench-pane > .workbench-panel,
@@ -454,13 +452,13 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: var
   position: relative;
   z-index: 2;
 }
-.view-conversation .composer > .chat-col { padding: var(--space-3) 0 var(--space-4); }
+.view-conversation .composer > .chat-col { padding: var(--space-3) 0 var(--space-2); }
 /* Cover the bottom gap and lower corner cutouts behind the floating input. */
 .view-conversation .composer.is-dock::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: calc(var(--space-4) + var(--control-radius));
+  height: calc(var(--space-2) + var(--control-radius));
   background: var(--background);
   pointer-events: none;
   z-index: -1;

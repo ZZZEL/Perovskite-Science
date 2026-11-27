@@ -53,7 +53,12 @@
       rows: window.PVKSamRecords.rows.filter((row) => ['2PACz', 'Me-4PACz', 'MeO-4PADBC', 'Me-PhpPACZ'].includes(row[0])).map((row) => [row[0], row[6], row[7], row[8]]), source: source(4, '本地 CSV 字段核对') });
     if (cursor >= 8) artifacts.push({ id: 'sam-validation-matrix', title: '首轮 SAM 同条件验证矩阵', sourceType: 'example',
       columns: ['分组', 'SAM', '固定条件', '需要记录', '验证状态'], rows: ['2PACz', 'Me-4PACz', 'MeO-4PADBC'].map((name, i) => [i ? '候选 ' + i : '基线', name, 'NiOx / Cs8 / 其余层；同批次与统一 MPPT 协议', '覆盖、润湿、J–V、稳态输出、复合表征、完整老化曲线；样品与工艺条件', '待实验验证']), source: source(8, '交付验证矩阵') });
-    data.interfaces = [{ id: 'sam-screening', title: 'NiOx / SAM 局部筛选', lower: 'NiOx', upper: 'FA₀.₉₂Cs₀.₀₈PbI₃', inserts: ['SAM（本轮变量）'],
+    data.interfaces = [{ id: 'sam-screening', title: '七层器件 · SAM 筛选', scope: 'complete', layers: [
+      { material: 'FTO', role: '透明电极' }, { material: 'NiOx', role: '空穴传输层' },
+      { material: '2PACz', role: '界面修饰层', kind: 'interlayer' },
+      { material: 'FA₀.₉₂Cs₀.₀₈PbI₃', role: '吸光层', composition: 'FA / Cs', ratio: '0.92 / 0.08', ratioBasis: 'A 位摩尔分数' },
+      { material: 'C₆₀', role: '电子传输层' }, { material: 'SnO₂', role: '电子传输层' }, { material: 'Au', role: '金属电极' }
+    ],
       source: source(2, '筛选范围确认', 'user'), evidenceIds: cursor >= 3 ? interfaceEvidence.map((e) => e.id) : [],
       fields: [{ name: '固定范围', value: '器件层序、Cs8、NiOx、电子传输侧与电极', status: '已确认' },
         { name: '变量', value: 'SAM 材料；不增加额外插层', status: '已确认' },
@@ -84,7 +89,7 @@
     { title: '回答资料不足时的结论', user: '如果我只有论文摘要里的 PCE 和 F₄，没有原始数据，现在可以得出什么结论？', tab: 'retrieval',
       answer: '可以记录论文报告的数值、指标定义和材料方向，用于检索与初筛；不能据此断定候选在你的工艺中一定更稳定，也不能把文献 PCE 当成你的器件预测。\n\n优先补充完整老化曲线、归一化基准、温度与时长、光照、气氛、封装、工作点和重复样品信息。缺少这些条件时，将结论保留为“待核对的文献线索”。[K1–K3]' },
     { title: '交付文献阅读清单', user: '请把这些要点整理成一份读论文时能直接使用的稳定性核对清单。', tab: 'retrieval',
-      answer: '稳定性文献核对清单：\n1. 指标：保持率、T80 或 F₄？定义、基准与单位是否明确？[K1]\n2. 条件：温度、时间、光照、气氛、湿度、封装和工作点是否完整？[K2]\n3. 曲线：是否提供完整老化曲线？观察到阈值，还是仅报告了终点保持率？\n4. 可比性：候选和基线是否在同批次、同协议下测试？跨论文是否存在条件缺口？[K3]\n5. 外推：是否验证失效机制、动力学参数与外推范围？\n6. 结论：分别写清文献事实、比较线索和待验证判断。\n\n本次知识问答已完成，三条依据保留在检索工作台，可继续核对原文。' }
+      answer: '稳定性文献核对清单：\n1. 指标：保持率、T80 或 F₄？定义、基准与单位是否明确？[K1]\n2. 条件：温度、时间、光照、气氛、湿度、封装和工作点是否完整？[K2]\n3. 曲线：是否提供完整老化曲线？观察到阈值，还是仅报告了终点保持率？\n4. 可比性：候选和基线是否在同批次、同协议下测试？跨论文是否存在条件缺口？[K3]\n5. 外推：是否验证失效机制、动力学参数与外推范围？\n6. 结论：分别写清文献事实、比较线索和待验证判断。\n\n本次知识问答已完成，三条依据保留在检索节点，可继续核对原文。' }
   ].map((step, index) => ({ ...step, operations: [{ title: 'RAG · ' + step.title, chips: index === 0 ? ['检索稳定性因子定义与测试方法', '核对 SAM 数据中的条件缺口'] : ['按追问核对定义、协议与数据字段', '保留引用和推断边界'] }] }));
   function callsFor(steps, agents, cursor) {
     return agents.map((id) => {
@@ -101,7 +106,7 @@
       completion: '界面筛选演示已完成。当前三组均待实验验证，可补充同条件数据后再评估候选。' },
     { id: 'knowledge', title: '稳定性指标与测试条件', label: '专业知识问答', agents: [], tab: 'retrieval', steps: knowledgeSteps, plan: knowledgePlan,
       workbench: (cursor) => ({ ...empty(), evidence: cursor ? knowledgeEvidence : [] }), calls: () => [],
-      completion: '知识问答演示已完成。可在检索工作台核对 F₄ 定义、测试协议与数据条件缺口。' }
+      completion: '知识问答演示已完成。可在检索节点核对 F₄ 定义、测试协议与数据条件缺口。' }
   ];
   const get = (id = 'stability') => cases.find((item) => item.id === id) || cases[0];
   const forSession = (session) => get(session.caseStudy?.id || 'stability');
@@ -111,6 +116,7 @@
     return [
       { role: 'user', text: text || step.user, references, step: number, files: step.files || [] },
       { role: 'assistant', text: step.answer, stage: step.title, step: number, plan: Boolean(step.plan), caseId: id,
+        ...(step.processKind ? { processKind: step.processKind } : {}),
         ...(step.plan && script.plan ? { workflow: script.plan } : {}), ...(step.workflow ? { workflow: step.workflow } : {}), ...(step.autonomous ? { autonomous: true } : {}), ...(step.operations ? { operations: step.operations } : {}) }
     ];
   }

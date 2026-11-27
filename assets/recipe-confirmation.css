@@ -1,0 +1,18 @@
+.recipe-confirmation { margin-top: var(--space-4); padding: var(--confirmation-inset); container-type: inline-size; }
+.recipe-header { margin-bottom: var(--space-3); }
+.recipe-header h3 { margin: 0; }
+.recipe-options { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: var(--space-3); }
+.recipe-candidate { display: grid; grid-template-rows: 1fr auto; gap: var(--space-2); min-width: 0; }
+.recipe-option { min-width: 0; padding: var(--confirmation-choice-inset); border: 1px solid var(--confirmation-choice-border); border-radius: var(--confirmation-choice-radius); }
+.recipe-layers { display: grid; margin: 0; padding: 0; list-style: none; }
+.recipe-layers > :is(li, div) { display: grid; grid-template-columns: 5em minmax(0, 1fr); align-items: baseline; gap: var(--space-3); min-width: 0; padding: var(--space-2) 0; overflow-wrap: anywhere; }
+.recipe-layers > :is(li, div):first-child { padding-top: 0; }
+.recipe-layers > :is(li, div):last-child { padding-bottom: 0; }
+.recipe-layers > :is(li, div) + :is(li, div) { border-top: 1px solid var(--confirmation-divider); }
+.recipe-layers > :is(li, div) > :is(span, dt, dd) { min-width: 0; }
+.recipe-material { margin: 0; font: var(--font-confirmation-body); color: var(--confirmation-fg); text-align: right; }
+.recipe-role { margin: 0; font: var(--font-subtitle); color: var(--confirmation-fg); text-align: left; }
+.recipe-option-actions { display: flex; justify-content: flex-end; min-height: var(--control-compact); }
+.recipe-adopt { white-space: normal; }
+.recipe-adopted { display: inline-flex; align-items: center; justify-content: center; width: var(--control-compact); height: var(--control-compact); border-radius: var(--corner-circle); background: var(--button-bg); color: var(--button-fg); }
+@container (min-width: 500px) { .recipe-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -1,5 +1,10 @@
 # Track only the static demo and its runtime dependencies.
 *
+!/assets/recipe-confirmation.js
+!/assets/recipe-confirmation.css
+!/assets/case-data/recipe-structure-20261126.json
+!/scripts/
+!/scripts/check-recipe-confirmation.cjs
 !/assets/
 !/assets/brand/
 !/assets/case-data/
@@ -27,9 +32,9 @@
 !/assets/case-data/device-demo/perovskite_devices.xlsx
 !/assets/case-data/device-demo/reports.js
 !/assets/case-data/device-demo/science_aef1620_sm_excerpts.pdf
-!/assets/case-data/device-demo/stability_results.docx
+!/assets/case-data/device-demo/稳定性测试要求.docx
+!/assets/case-data/research-demo/组分整理数据.xlsx
 !/assets/case-data/device-demo/器件设计报告-v1.pdf
-!/assets/case-data/device-demo/器件设计报告-v2.pdf
 !/assets/case-data/interface-run.js
 !/assets/case-data/research-demo/F4教学示例核算表.xlsx
 !/assets/case-data/research-demo/SAM 原始记录对照 · 跨条件不可直接排名.xlsx
@@ -37,8 +42,6 @@
 !/assets/case-data/research-demo/SAM筛选纪要-v1.docx
 !/assets/case-data/research-demo/SAM筛选纪要-v2.docx
 !/assets/case-data/research-demo/SAM筛选纪要-v3.docx
-!/assets/case-data/research-demo/composition_feature_20261124T064854.pdf
-!/assets/case-data/research-demo/composition_fit_20261124T064854.pdf
 !/assets/case-data/research-demo/sam_first_round_feedback.docx
 !/assets/case-data/research-demo/stability_reading_examples.xlsx
 !/assets/case-data/research-demo/稳定性文献阅读清单.docx
@@ -62,6 +65,8 @@
 !/assets/file-cards.css
 !/assets/file-preview.js
 !/assets/home.css
+!/assets/discovery-intro.css
+!/assets/discovery-intro.js
 !/assets/icons/file-types/README.md
 !/assets/icons/file-types/docx.svg
 !/assets/icons/file-types/pdf.svg
@@ -89,6 +94,8 @@
 !/assets/responsive.css
 !/assets/retrieval-metadata.js
 !/assets/sidebar.css
+!/assets/scrollbars.css
+!/assets/scrollbars.js
 !/assets/style.css
 !/assets/subagents.css
 !/assets/subagents.js
@@ -100,3 +107,11 @@
 !/assets/workbench-layout.css
 !/index.html
 !/styles.css
+
+!/scripts/check-stability-process.cjs
+!/scripts/read-test-download.cjs
+!/scripts/check-discovery-intro.cjs
+
+!/assets/home-v2.css
+!/assets/home-v2.js
+!/scripts/check-home-v2.cjs

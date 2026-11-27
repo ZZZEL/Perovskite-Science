@@ -1,0 +1,126 @@
+{
+  "revision": 2,
+  "layers": [
+    {
+      "role": "Metal Electrode",
+      "material": "Ag, Au",
+      "status": "final",
+      "position": 0.0,
+      "qualitative_notes": "",
+      "quantitative_result": {},
+      "between": []
+    },
+    {
+      "role": "ETL",
+      "material": "C60/SnO2 bilayer, PCBM",
+      "status": "final",
+      "position": 1.0,
+      "qualitative_notes": "",
+      "quantitative_result": {},
+      "between": []
+    },
+    {
+      "role": "Perovskite",
+      "material": "Cs0.01(FA0.97MA0.03)0.99Pb(I0.97Br0.03)3, Cs0.025MA0.075FA0.90PbI3",
+      "status": "final",
+      "position": 2.0,
+      "qualitative_notes": "",
+      "quantitative_result": {
+        "model_used": "gaussian_process",
+        "features": [
+          "Cs"
+        ],
+        "target": "F_4",
+        "feature_transform": "ratio_to_row_sum_and_drop_majority",
+        "n_samples": 13,
+        "metrics": {
+          "r2_train": 0.5852401047768165,
+          "mae_train": 0.18177428700697357
+        },
+        "data_csv_path": "/app/runtime/sessions/1a095485bcb24d9d8e7dd012595f46fd/results/composition_fit_20261126T041526942120.csv",
+        "plot_path": "/app/runtime/sessions/1a095485bcb24d9d8e7dd012595f46fd/results/composition_fit_20261126T041526942120.png",
+        "feature_plot_path": "/app/runtime/sessions/1a095485bcb24d9d8e7dd012595f46fd/results/composition_feature_20261126T041526942120.png",
+        "feature_grid_csv_path": "/app/runtime/sessions/1a095485bcb24d9d8e7dd012595f46fd/results/composition_feature_20261126T041526942120.csv",
+        "feature_importance": null,
+        "processed_data": [
+          {
+            "Cs": 0.0,
+            "F_4": 0.627633633338991
+          },
+          {
+            "Cs": 0.010306090899721735,
+            "F_4": 0.1020623559
+          },
+          {
+            "Cs": 0.02,
+            "F_4": 0.3821452412
+          },
+          {
+            "Cs": 0.02702702702702703,
+            "F_4": 0.1458033656
+          },
+          {
+            "Cs": 0.0425531914893617,
+            "F_4": 0.371292435
+          },
+          {
+            "Cs": 0.05,
+            "F_4": 0.759174532
+          },
+          {
+            "Cs": 0.0509683995922528,
+            "F_4": 0.6056543266
+          },
+          {
+            "Cs": 0.05249343832020997,
+            "F_4": 0.6368616634
+          },
+          {
+            "Cs": 0.05263157894736842,
+            "F_4": 0.7166315051
+          },
+          {
+            "Cs": 0.05524861878453039,
+            "F_4": 0.573310474247335
+          },
+          {
+            "Cs": 0.05555555555555556,
+            "F_4": 1.4298840874
+          },
+          {
+            "Cs": 0.05952380952380952,
+            "F_4": 1.0808921646
+          },
+          {
+            "Cs": 0.1,
+            "F_4": 0.2381454972
+          }
+        ],
+        "layer": "PVK",
+        "target_label": "Stability",
+        "model_choice": "gaussian_process"
+      },
+      "between": []
+    },
+    {
+      "role": "HTL",
+      "material": "PEDOT:PSS, pBTTz",
+      "status": "final",
+      "position": 4.0,
+      "qualitative_notes": "",
+      "quantitative_result": {},
+      "between": []
+    },
+    {
+      "role": "TCO",
+      "material": "ITO, FTO",
+      "status": "final",
+      "position": 5.0,
+      "qualitative_notes": "",
+      "quantitative_result": {},
+      "between": []
+    }
+  ],
+  "preview": null,
+  "phase": "confirmed"
+}

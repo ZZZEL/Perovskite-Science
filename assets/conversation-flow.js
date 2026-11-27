@@ -35,9 +35,10 @@
   function busy(session) { return Boolean(active && active.session === session); }
   function prepare(session, message) {
     const plan = spec(message);
-    active = { session, message, phase: plan ? 'planning' : 'streaming', index: 0, completed: 0, chipDone: 0, count: 0, timer: 0, onDone: null };
+    active = { session, message, phase: plan ? message.processKind === 'execution' ? 'running' : 'planning' : 'streaming', index: 0, completed: 0, chipDone: 0, count: 0, timer: 0, onDone: null };
   }
   function workbenchDomain(step) {
+    if (step.workbenchTab === false) return null;
     if (['retrieval', 'composition', 'interface'].includes(step.workbenchTab)) return step.workbenchTab;
     if (/RAG|检索|搜索/i.test(step.title)) return 'retrieval';
     if (/Composition Agent|组分智能体/i.test(step.title)) return 'composition';
@@ -47,7 +48,9 @@
   function stepStates(message, session) {
     const live = active?.message === message ? active : null;
     const cursor = Math.max(0, (session.caseStudy?.cursor || 0) - (busy(session) && active.message !== message ? 1 : 0));
+    const savedRun = !live && message.layerCompositionRunId && session.layerCompositionRuns?.find((run) => run.id === message.layerCompositionRunId);
     return (spec(message) || []).map((step, index) => {
+      if (savedRun && savedRun.status !== 'done') return index < (savedRun.completed || 0) ? 'done' : 'pending';
       if (message.plan && !message.autonomous) {
         if (live && live.phase !== 'streaming') return index === 0 && live.phase === 'running' ? 'doing' : 'pending';
         return cursor >= step.end ? 'done' : 'pending';
@@ -62,9 +65,9 @@
       const states = stepStates(message, session);
       return (spec(message) || []).flatMap((step, index) => {
         const domain = workbenchDomain(step);
-        return domain && (states[index] === 'done' || domain === 'retrieval' && states[index] === 'doing') ? [domain] : [];
+        return domain && domain !== 'retrieval' && states[index] === 'done' ? [domain] : [];
       });
-    }))];
+    }))].filter((domain) => domain !== 'interface' || !window.PVKRecipeConfirmation.pending(session));
   }
   function retrievalState(session) {
     let started = false, running = false, fraction = 0;
@@ -86,13 +89,39 @@
   function delegations(step) {
     if (Array.isArray(step.delegations)) return step.delegations;
     const text = [step.title, ...(step.chips || []).map((chip) => typeof chip === 'string' ? chip : chip.label)].join(' ');
-    return Object.entries({ data: /Data Agent|数据智能体/i, composition: /Composition Agent|组分智能体/i, interface: /Interface Agent|界面智能体/i })
+    return Object.entries({ data: /Data\s*Agent|数据(?:智能体|\s*Agent)/i, composition: /Composition\s*Agent|组分(?:智能体|\s*Agent)/i, interface: /Interface\s*Agent|界面(?:智能体|\s*Agent)/i })
       .filter(([, pattern]) => pattern.test(text)).map(([id]) => ({ id }));
   }
   function delegationHTML(step, state) {
-    const status = { pending: '等待调用', doing: '处理中', done: '已完成' }[state];
-    return delegations(step).filter((entry) => agentNames[entry.id]).map((entry) =>
-      '<div class="agent-dispatch" data-call-state="' + state + '"><button type="button" class="agent-mention" data-open-subagent="' + entry.id + '" aria-controls="subagentPanel"><span aria-hidden="true">@</span>' + agentNames[entry.id] + '</button><span class="agent-dispatch-status">' + status + '</span></div>').join('');
+    const titleAgents = delegations({ title: step.title });
+    return delegations(step).filter((entry) => agentNames[entry.id] && !titleAgents.some((agent) => agent.id === entry.id)).map((entry) =>
+      '<div class="agent-dispatch" data-call-state="' + state + '">' + window.PVKAgentRoute.pill(window.PVKAgentRoute.identities[entry.id], { size: 'small' }) + '</div>').join('');
+  }
+  function retrievalHTML(session, title, stepIndex, fraction, running) {
+    const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const sources = session.caseStudy ? window.PVKRetrievalMetadata.forDemo(session.caseStudy.id)
+      : (session.researchProcess?.evidence || []);
+    const returned = sources.slice(0, Math.floor(sources.length * fraction));
+    const rows = returned.map((source) => {
+      const paper = window.PVKRetrievalMetadata.get(source);
+      const tag = paper.url ? 'a' : 'div';
+      const link = paper.url ? ` href="${escape(paper.url)}" target="_blank" rel="noopener noreferrer"` : '';
+      const label = `${paper.doi || 'DOI 未提供'} (${paper.year || '年份未提供'}), ${paper.journal || '期刊未提供'}`;
+      return `<${tag} class="kb-file-row retrieval-result"${link}><span class="retrieval-paper-icon" aria-hidden="true">${window.REEVisuals.icon('book')}</span><span class="kb-mf-name" title="${escape(label)}"><span class="retrieval-doi">${escape(paper.doi || 'DOI 未提供')}</span> (<span class="retrieval-year">${escape(paper.year || '年份未提供')}</span>), <span class="retrieval-journal">${escape(paper.journal || '期刊未提供')}</span></span>${paper.url ? '<span class="retrieval-go" aria-hidden="true">' + window.REEVisuals.icon('arrow-up-right', 'compact') + '</span>' : ''}</${tag}>`;
+    }).join('');
+    return `<details class="retrieval-results" data-retrieval-step="${stepIndex}"><summary class="retrieval-summary"><span class="pstep-title">${title}</span><span class="retrieval-caret" aria-hidden="true">${window.REEVisuals.icon('chevron-down', 'compact')}</span></summary><div class="retrieval-list" aria-label="检索文献" aria-busy="${running}">${rows || `<p class="type-caption muted" role="status">${running ? '正在检索，等待返回结果…' : '暂无检索结果'}</p>`}</div></details>`;
+  }
+  function flattenOperations(html) {
+    // Unwrap only the tool group; nested input/output disclosures stay intact.
+    const details = [];
+    return html.replace(/<summary class="psub-head">[\s\S]*?<\/summary>|<\/?details\b[^>]*>/g, (tag) => {
+      if (tag.startsWith('<summary')) return '';
+      if (tag.startsWith('</')) return details.pop() ? '' : tag;
+      const group = /^<details class="psub"(?:\s|>)/.test(tag);
+      details.push(group);
+      return group ? '' : tag;
+    }).replaceAll('class="psub-list"', 'class="process-operations"')
+      .replaceAll('class="psub-node ', 'class="psub-node process-operation ');
   }
   function processHTML(message, session) {
     const plan = spec(message);
@@ -103,31 +132,53 @@
     const complete = count === plan.length;
     const phase = live && live.phase !== 'streaming' ? live.phase : complete ? 'done' : 'waiting';
     const task = {
-      plan: plan.map((step) => ({ ...step, chips: (step.chips || []).map((chip) => typeof chip === 'string' ? { label: chip } : chip) })),
+      plan: plan.map((step) => ({ ...step, chips: workbenchDomain(step) === 'retrieval' ? [] : (step.chips || []).map((chip) => typeof chip === 'string' ? { label: chip } : chip) })),
       phase: phase === 'waiting' ? 'running' : phase,
       stepStates: states,
       chipDone: live?.chipDone || 0,
       executed: complete
     };
     let index = 0;
-    return window.REEConversation.process(task).replace('<section class="card chat-card proc-card">',
+    let html = window.REEConversation.process(task).replace('<section class="card chat-card proc-card">',
       '<section class="card chat-card proc-card" data-phase="' + phase + '" aria-label="' + (message.plan ? '研究计划' : '执行过程') + '">')
       .replace(/<div class="pstep is-[^"]+">[\s\S]*?<span class="pstep-title">[\s\S]*?<\/span>/g, (markup) => {
-        const target = workbenchDomain(plan[index]);
-        const domain = (states[index] === 'done' || states[index] === 'doing' && target === 'retrieval') && target;
-        const dispatch = delegationHTML(plan[index], states[index]);
-        index++;
+        const stepIndex = index++;
+        const step = plan[stepIndex];
+        if (workbenchDomain(step) === 'retrieval') {
+          if (states[stepIndex] === 'pending') return markup;
+          const fraction = states[stepIndex] === 'done' ? 1 : (live?.chipDone || 0) / Math.max(1, step.chips?.length || 0);
+          return markup.replace(/<span class="pstep-title">([\s\S]*?)<\/span>$/, (_, title) => retrievalHTML(session, title, stepIndex, fraction, states[stepIndex] === 'doing'));
+        }
+        const target = workbenchDomain(step);
+        const domain = states[stepIndex] === 'done'
+          && (target !== 'interface' || !window.PVKRecipeConfirmation.pending(session)) ? target : null;
+        const dispatch = delegationHTML(step, states[stepIndex]);
         return (domain ? markup.replace('<div class="pstep ', '<div data-workbench-node="' + domain + '" class="pstep ')
           .replace('<span class="pstep-title">', '<span class="pstep-title" role="button" tabindex="0" aria-controls="workbenchShell" title="打开对应工作台">') : markup) + dispatch;
       });
+    if (message.processKind === 'execution') {
+      let chipIndex = 0;
+      const chips = plan.flatMap((step, stepIndex) => workbenchDomain(step) === 'retrieval' ? [] : (step.chips || []).map((chip, localIndex) => ({ chip, stepIndex, localIndex })));
+      html = html.replace(/<span class="psub-tx">([\s\S]*?)<\/span>/g, (markup, label) => {
+        const entry = chips[chipIndex++];
+        const open = entry?.chip?.open;
+        const ready = entry && (states[entry.stepIndex] === 'done' || states[entry.stepIndex] === 'doing' && (open?.agent || open?.file || open?.tab === 'retrieval') && entry.localIndex < (live?.chipDone || 0));
+        if (!open || !ready) return markup;
+        const attrs = open.agent ? 'data-open-agent="' + open.agent + '" data-call-sequence="' + open.sequence + '"' : open.data ? 'data-open-output="output-1-normalized-data"' : open.file ? 'data-device-file="' + open.file + '"' : 'data-process-tab="' + open.tab + '"' + (open.evidence ? ' data-process-evidence="true"' : '');
+        return '<span class="psub-tx"><button type="button" class="text-btn" ' + attrs + '>' + label + '</button></span>';
+      });
+    }
+    return window.PVKAgentRoute.labelHTML(flattenOperations(html));
   }
-  function answerHTML(text) { return window.REEConversation.answer(text); }
+  function answerHTML(text) { return window.PVKAgentRoute.labelHTML(window.REEConversation.answer(text)); }
   function render(message, session, index) {
     const live = active?.message === message;
+    const unfinished = !live && message.layerCompositionRunId && session.layerCompositionRuns?.some((run) => run.id === message.layerCompositionRunId && run.status !== 'done');
     return '<article class="message-row assistant-row chat-msg is-ai" data-message-index="' + index + '" aria-label="AI 回复">'
       + '<div class="flow-process"' + (spec(message) ? '' : ' hidden') + '>' + processHTML(message, session) + '</div>'
       + '<div class="ans-bubble"' + (live && spec(message) ? ' hidden' : '') + '><div class="ans-text"' + (live ? ' aria-busy="true"' : '') + '>'
-      + (live ? '' : answerHTML(message.text)) + '</div></div>'
+      + (live ? '' : answerHTML(unfinished ? '这次组分研究尚未完成，已保留收到的消息。请从吸光层重新发起分析，完成后再由主 Agent 汇总。' : message.text)) + '</div></div>'
+      + '<div class="recipe-confirmation-slot"' + (live ? ' hidden' : '') + '>' + window.PVKRecipeConfirmation.render(message, session, index) + '</div>'
       + '<div class="device-demo-message-artifacts"' + (live ? ' hidden' : '') + '>' + (window.PVKDeviceDemoUI?.messageArtifacts(message, session) || '') + '</div></article>';
   }
   function messageNode(run) {
@@ -135,10 +186,16 @@
     return document.querySelector('#chatStream [data-message-index="' + index + '"]');
   }
   function rememberDetails(host) {
-    return Array.from(host.querySelectorAll('details')).map((el) => el.open);
+    let index = 0;
+    return new Map(Array.from(host.querySelectorAll('details')).map((el) => [el.hasAttribute('data-retrieval-step') ? 'retrieval-' + el.dataset.retrievalStep : index++, el.open]));
   }
-  function restoreDetails(host, states) {
-    host.querySelectorAll('details').forEach((el, index) => { if (states[index] !== undefined) el.open = states[index]; });
+  function restoreDetails(host, states, preserve = true) {
+    let index = 0;
+    host.querySelectorAll('details').forEach((el) => {
+      const retrieval = el.hasAttribute('data-retrieval-step');
+      const key = retrieval ? 'retrieval-' + el.dataset.retrievalStep : index++;
+      if ((preserve || retrieval) && states.has(key)) el.open = states.get(key);
+    });
   }
   function followScroll(update) {
     const flow = document.querySelector('#chatStream')?.closest('.chat-flow');
@@ -149,8 +206,8 @@
   function paintProcess(run, preserve = true) {
     const host = messageNode(run)?.querySelector('.flow-process');
     if (!host) return;
-    const details = preserve ? rememberDetails(host) : [];
-    followScroll(() => { host.innerHTML = processHTML(run.message, run.session); restoreDetails(host, details); });
+    const details = rememberDetails(host);
+    followScroll(() => { host.innerHTML = processHTML(run.message, run.session); restoreDetails(host, details, preserve); });
   }
   function refreshPlan(run) {
     run.session.messages.forEach((message, index) => {
@@ -159,19 +216,24 @@
       if (!host) return;
       const details = rememberDetails(host);
       host.innerHTML = processHTML(message, run.session);
-      if ((run.session.caseStudy?.cursor || 0) < spec(message).at(-1).end) restoreDetails(host, details);
+      restoreDetails(host, details, (run.session.caseStudy?.cursor || 0) < spec(message).at(-1).end);
     });
   }
   function finish(run) {
     if (active !== run) return;
     clearTimeout(run.timer);
+    run.completed = spec(run.message)?.length || 0;
+    run.phase = 'streaming';
+    document.dispatchEvent(new CustomEvent('pvk:execution-progress', { detail: { sessionId: run.session.id } }));
     active = null;
     document.dispatchEvent(new CustomEvent('pvk:execution-progress', { detail: { sessionId: run.session.id } }));
     const el = messageNode(run)?.querySelector('.ans-text');
     followScroll(() => {
       if (el) { el.closest('.ans-bubble').hidden = false; el.innerHTML = answerHTML(run.message.text); el.removeAttribute('aria-busy'); el.classList.remove('is-streaming'); }
       const artifacts = messageNode(run)?.querySelector('.device-demo-message-artifacts');
-      if (artifacts) artifacts.hidden = false;
+      if (artifacts) { artifacts.innerHTML = window.PVKDeviceDemoUI?.messageArtifacts(run.message, run.session) || ''; artifacts.hidden = false; }
+      const recipes = messageNode(run)?.querySelector('.recipe-confirmation-slot');
+      if (recipes) recipes.hidden = false;
       paintProcess(run, false);
       refreshPlan(run);
     });
@@ -222,12 +284,30 @@
       }
       later(chip, 600);
     }
-    later(() => { run.phase = 'planned'; paintProcess(run); later(execute, 1000); }, 1000);
+    if (run.message.processKind === 'execution') execute();
+    else later(() => { run.phase = 'planned'; paintProcess(run); later(execute, 1000); }, 1000);
   }
   reducedMotion.addEventListener('change', () => { if (reducedMotion.matches && active) finish(active); });
-  const progress = (sessionId) => active?.session.id === sessionId && active.message.autonomous ? {
+  const progress = (sessionId) => active && active.session.id === sessionId && active.message.autonomous ? {
     turn: active.message.step, runId: active.message.layerCompositionRunId, completed: active.completed, phase: active.phase,
     executing: active.phase === 'running' && active.completed === active.index ? active.index + 1 : null
   } : undefined;
-  window.PVKConversationFlow = { prepare, play, render, busy, settle, progress, workbenchTabs, retrievalState };
+  document.addEventListener('click', (event) => {
+    // Secondary content entries locate an exchange; graph nodes and agent labels remain display-only.
+    const exchange = event.target.closest('[data-open-agent]');
+    if (exchange) window.PVKSubagents.open(exchange.dataset.openAgent, Number(exchange.dataset.callSequence));
+    const tab = event.target.closest('[data-process-tab]');
+    if (!tab) return;
+    window.PVKWorkbenchContext.setTab(tab.dataset.processTab);
+  });
+  function revealRetrieval() {
+    const details = Array.from(document.querySelectorAll('#chatStream .retrieval-results')).at(-1);
+    if (!details) return;
+    let parent = details.parentElement;
+    while (parent) { if (parent.tagName === 'DETAILS') parent.open = true; parent = parent.parentElement; }
+    details.open = true;
+    details.scrollIntoView({ block: 'nearest' });
+    details.querySelector('summary').focus({ preventScroll: true });
+  }
+  window.PVKConversationFlow = { prepare, play, render, busy, settle, progress, workbenchTabs, retrievalState, revealRetrieval };
 })();

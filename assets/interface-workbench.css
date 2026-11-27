@@ -1,22 +1,29 @@
 /* Fixed SVG faces provide depth without a 3D scene or a physical thickness scale. */
-.work-panel-wrap .workbench-pane:has(> #panel-interface.active) { padding: 0; overflow: hidden; }
-.workbench-pane > #panel-interface.active { display: flex; flex-direction: column; height: 100%; overflow: auto; }
-#researchInterface { display: grid; flex: 1 0 auto; min-width: 0; }
-.iw-workspace { display: grid; gap: var(--space-3); min-width: 0; margin-bottom: 0; }
-.iw-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
-.iw-object-control { position: relative; min-width: 0; }
-.iw-object-control .iw-object-select { width: 100%; min-width: 0; min-height: calc(var(--control-height) + var(--space-2)); padding-inline: var(--space-4) calc(var(--space-8) + var(--space-2)); appearance: none; background: linear-gradient(180deg, var(--card), var(--subtle)); box-shadow: var(--shadow); cursor: pointer; }
-.iw-select-chevron { position: absolute; top: 50%; right: var(--space-4); width: var(--space-4); height: var(--space-4); margin-top: calc(var(--space-2) * -1); color: var(--muted-fg); pointer-events: none; transition: color var(--motion-state) ease, transform var(--motion-state) var(--ease-in-out); }
-.iw-object-control:focus-within .iw-select-chevron { color: var(--primary); transform: translateY(var(--space-half)); }
-.iw-structure { display: grid; align-content: start; min-width: 0; overflow: hidden; padding: var(--space-4); border: 0; border-radius: 0; background: radial-gradient(ellipse at 45% 24%, var(--card), transparent 74%), linear-gradient(145deg, var(--subtle), color-mix(in srgb, var(--info-bg) 40%, var(--subtle))); box-shadow: none; }
-.iw-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
-.iw-scene { min-width: 0; padding: var(--space-2); }
-.iw-details { display: grid; gap: var(--space-3); min-width: 0; }
-.iw-fit { display: contents; }
-.iw-diagram { margin: 0 auto; max-width: 420px; }
-.iw-stack { display: grid; gap: 0; padding: var(--space-4) calc(var(--space-8) + var(--space-4)) var(--space-4) var(--space-2); }
-.iw-layer { position: relative; width: 100%; min-width: 0; display: block; min-height: 84px; padding: 0; border: 0; border-radius: var(--control-radius); background: transparent; color: var(--foreground); text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.iw-layer-body { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--space-6) minmax(0, 1fr); align-items: center; gap: var(--space-2); min-height: inherit; padding: 28px 14% var(--space-3) var(--space-4); transform-origin: 50% 50%; pointer-events: none; }
+.work-panel-wrap .workbench-pane:has(> #panel-interface.active) { overflow: hidden; }
+.workbench-pane > #panel-interface.active { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; container: device-structure / size; }
+#researchInterface { display: grid; flex: 1 1 0; min-width: 0; min-height: 0; }
+.iw-workspace { min-width: 0; min-height: 0; margin-bottom: 0; }
+.iw-card-head { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); align-items: first baseline; gap: var(--gap-inline); min-width: 0; }
+.iw-structure { overflow: hidden; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.workbench-pane:has(> #panel-interface.active),
+.subagent-panel .agent-route { background: radial-gradient(ellipse at 45% 24%, var(--card), transparent 74%), linear-gradient(145deg, var(--subtle), color-mix(in srgb, var(--info-bg) 40%, var(--subtle))); }
+.iw-layout { display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 12fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: var(--space-2); min-width: 0; min-height: 0; }
+.iw-layout[data-iw-layout="stacked"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.iw-scene { position: relative; min-width: 0; min-height: 0; padding: 0; overflow: hidden; }
+.iw-details { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); min-width: 0; min-height: 0; overflow: auto; }
+.iw-details > :first-child { margin-top: auto; }
+.iw-details > :last-child { margin-bottom: auto; }
+.iw-diagram { position: absolute; inset: 50% auto auto 50%; width: 380px; max-width: none; margin: 0; transform-origin: center; }
+/* Keep the original 364px slab width; reserve just 8px for hover motion. */
+.iw-stack { display: grid; gap: 0; padding: var(--space-2); }
+.iw-layer { position: relative; width: 100%; min-width: 0; display: block; height: 84px; min-height: 84px; padding: 0; border: 0; border-radius: var(--control-radius); background: transparent; color: var(--foreground); text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.iw-layer-body { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--space-6) minmax(0, 1fr); align-items: center; gap: var(--space-2); height: 100%; min-height: inherit; padding: 28px 14% calc(var(--space-2) + var(--space-half)) var(--space-4); transform-origin: 50% 50%; pointer-events: none; }
+/* Half the 59px body plus the unchanged 19px cap and 3px outer insets. */
+.iw-thickness-thin { height: 54.5px; min-height: 54.5px; }
+.iw-thickness-thin .iw-layer-body { padding-top: var(--space-6); padding-bottom: var(--space-2); }
+.iw-thickness-thick { min-height: 84px; }
+/* Front-face gap = 19px cap + 6px frame insets + row margin = 8px. */
+.iw-layer + .iw-layer { margin-top: calc(var(--space-2) - 25px); }
 .iw-slab { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 var(--space-1) var(--space-2) color-mix(in srgb, var(--foreground) 9%, transparent)); }
 .iw-slab path { stroke: color-mix(in srgb, var(--muted-fg) 40%, var(--border)); stroke-width: 0.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .iw-face-start, .iw-top-start { stop-color: var(--card); }
@@ -37,44 +44,21 @@
 .iw-light-start { stop-color: var(--card); stop-opacity: 0.9; }
 .iw-light-end { stop-color: var(--card); stop-opacity: 0; }
 .iw-selection-outline { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.iw-stack :is(.iw-slab, .iw-contact-sheet) { opacity: 1; }
-.iw-stack [data-iw-pick][aria-pressed="true"] :is(.iw-slab, .iw-contact-sheet) { filter: drop-shadow(0 var(--space-1) var(--space-3) color-mix(in srgb, var(--foreground) 18%, transparent)); }
+.iw-stack .iw-slab { opacity: 1; }
+.iw-stack [data-iw-pick][aria-pressed="true"] .iw-slab { filter: drop-shadow(0 var(--space-1) var(--space-3) color-mix(in srgb, var(--foreground) 18%, transparent)); }
 .iw-slab .iw-slab-highlight { fill: none; stroke: var(--card); stroke-width: 1; opacity: 0.8; }
-.iw-layer .iw-slab .iw-surface-band { fill: none; stroke: var(--primary); stroke-width: 3; stroke-dasharray: 4 3; }
-.iw-layer-name { display: grid; gap: var(--space-1); min-width: 0; }
-.iw-layer-name > * { overflow-wrap: anywhere; }
-.iw-layer-number { color: var(--muted-fg); align-self: start; padding-top: var(--space-half); }
-/* Keep the sheet thin. A stationary front band and side target own picking,
-   above the slabs, without covering either material's text. */
-.iw-contact { position: relative; display: block; width: 100%; min-width: 0; height: var(--space-6); min-height: var(--space-6); margin-top: calc(var(--space-6) * -1); padding: 0; border: 0; background: transparent; color: var(--muted-fg); cursor: pointer; pointer-events: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.iw-contact + .iw-layer { margin-top: calc(var(--space-3) * -1); }
-.iw-contact-target { position: absolute; inset: 0; pointer-events: none; }
-.iw-contact-target::before { content: ''; position: absolute; top: calc(var(--space-4) * -1); right: calc((var(--space-8) + var(--space-4)) * -1); width: calc(var(--space-8) + var(--space-4)); height: calc(var(--space-8) + var(--space-4)); pointer-events: auto; }
-.iw-contact-target::after { content: ''; position: absolute; top: var(--space-4); left: 0; width: 100%; height: var(--space-6); pointer-events: auto; }
-.iw-contact-sheet { position: absolute; top: 0; left: 0; width: 100%; height: 29px; overflow: visible; opacity: 0.9; pointer-events: none; transform-origin: 50% 70%; filter: drop-shadow(0 var(--space-half) var(--space-1) color-mix(in srgb, var(--foreground) 9%, transparent)); }
-.iw-contact-plane { stroke: currentColor; stroke-width: 0.7; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.iw-sheet-start { stop-color: color-mix(in srgb, var(--muted-fg) 28%, var(--border)); }
-.iw-sheet-end { stop-color: color-mix(in srgb, var(--muted-fg) 55%, var(--border)); }
-.iw-contact-edge { fill: color-mix(in srgb, var(--muted-fg) 75%, var(--border)); stroke: none; }
-.iw-contact-highlight { fill: none; stroke: var(--card); stroke-width: 0.7; opacity: 0.65; vector-effect: non-scaling-stroke; }
-.iw-contact-sheen { opacity: 0; transition: opacity var(--motion-state) ease; }
-.iw-contact.is-hovered .iw-contact-sheen { opacity: 0.34; }
-.iw-workspace .iw-contact:focus-visible { outline: none; }
-.iw-contact:focus-visible .iw-contact-target::before { outline: var(--focus-width) solid var(--focus-color); outline-offset: calc(var(--focus-width) * -1); border-radius: var(--control-radius); }
-#iwInspector { min-width: 0; }
-.iw-inspector { display: grid; align-content: start; gap: var(--space-4); min-width: 0; padding: var(--space-4); }
-.iw-inspector-content { min-width: 0; display: grid; gap: var(--space-4); }
-.iw-inspector-actions { display: flex; justify-content: flex-end; }
-.iw-card-head > span { display: inline-flex; align-items: center; gap: var(--space-2); }
-.iw-card-head > span::before { content: ''; width: var(--space-1); height: var(--space-3); border-radius: var(--corner-pill); background: var(--primary); }
-.iw-inspector h3 { margin: 0; overflow-wrap: anywhere; }
-.iw-properties { display: grid; gap: 0; margin: 0; }
-.iw-properties > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: baseline; gap: var(--space-4); padding-block: var(--space-3); border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
-.iw-properties > div:first-child { padding-top: 0; }
-.iw-properties > div:last-child { padding-bottom: 0; border-bottom: 0; }
-.iw-properties dd { margin: 0; overflow-wrap: anywhere; }
-.iw-modification { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border); }
-.iw-modification > strong { overflow-wrap: anywhere; }
+.iw-layer-name { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); align-items: baseline; gap: var(--space-2); min-width: 0; }
+.iw-layer-name, .iw-layer-number { transform: scale(var(--iw-text-scale, 1)); transform-origin: left center; }
+.iw-layer-name { width: calc(100% * var(--iw-diagram-scale, 1)); }
+.iw-layer-name > .muted { justify-self: end; max-width: 100%; text-align: right; }
+.iw-layer-name > * { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.iw-layer-number { color: var(--muted-fg); align-self: center; }
+.iw-inspector { display: grid; flex: 0 0 auto; width: var(--iw-card-width, 100%); max-width: 100%; min-width: 0; min-height: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--gap-content); padding: var(--card-inset-compact); }
+.iw-inspector-content { min-width: 0; overflow: visible; }
+.iw-inspector-actions { display: flex; justify-content: flex-end; min-width: 0; }
+.iw-card-head > span { display: block; justify-self: end; min-width: 0; max-width: 100%; text-align: right; overflow-wrap: anywhere; }
+.iw-card-head > span::before { content: ''; display: inline-block; vertical-align: middle; width: var(--space-1); height: var(--space-3); margin-inline-end: var(--gap-text); border-radius: var(--corner-pill); background: var(--primary); }
+.iw-inspector h3 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .iw-data-card { padding: var(--space-4); min-width: 0; }
 .iw-data-card summary { cursor: pointer; }
 .iw-data-card details[open] summary { margin-bottom: var(--space-4); }
@@ -84,34 +68,10 @@
 .iw-workspace button:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }
 .iw-workspace .iw-layer:focus-visible { outline: none; }
 .iw-stack [data-iw-pick]:focus-visible .iw-selection-outline { stroke: var(--focus-color); stroke-width: var(--focus-width); }
-@container (min-width: 680px) {
-  .workbench-pane > #panel-interface.active { overflow: hidden; }
-  #researchInterface { flex: 1 1 0; min-height: 0; }
-  .iw-workspace { min-height: 0; grid-template-rows: minmax(0, 1fr); }
-  .iw-structure { min-height: 0; align-content: stretch; grid-template-rows: minmax(0, 1fr); }
-  .iw-layout { min-height: 0; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
-  .iw-scene { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-  .iw-fit { display: block; position: relative; flex: none; margin: auto; overflow: hidden; }
-  .iw-diagram { position: absolute; inset: 0 auto auto 0; width: 420px; max-width: none; margin: 0; transform-origin: top left; }
-  .iw-details { display: flex; flex-direction: column; min-height: 0; }
-  .iw-object-control { flex: none; }
-  #iwInspector { display: flex; flex: 0 1 auto; min-height: 0; }
-  .iw-inspector { flex: 1; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
-  .iw-inspector:has(.iw-inspector-actions) { grid-template-rows: auto auto minmax(0, 1fr) auto; }
-  .iw-inspector-content { min-height: 0; overflow: auto; overscroll-behavior: contain; }
-}
-@container (max-width: 340px) {
-  .iw-structure, .iw-inspector, .iw-data-card { padding: var(--space-3); }
-  .iw-scene { padding-inline: 0; }
-  .iw-layer-body { padding-left: var(--space-3); grid-template-columns: var(--space-5) minmax(0, 1fr); }
-  .iw-properties > div { gap: var(--space-2); }
-}
 @media (hover: hover) and (pointer: fine) {
-  .iw-object-control:hover .iw-select-chevron { color: var(--primary); }
   .iw-layer:hover .iw-slab-light { opacity: 0.4; }
-  .iw-contact:hover .iw-contact-sheen { opacity: 0.34; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .iw-layer-body, .iw-contact-sheet, .iw-inspector, .iw-stack, .iw-select-chevron { transform: none !important; visibility: visible !important; transition: none !important; }
-  .iw-slab-light, .iw-contact-sheen { transition: none !important; }
+  .iw-layer-body, .iw-inspector, .iw-stack { transform: none !important; visibility: visible !important; transition: none !important; }
+  .iw-slab-light { transition: none !important; }
 }

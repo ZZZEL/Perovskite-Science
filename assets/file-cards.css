@@ -1,5 +1,5 @@
 /* One file-card body for pending, sent and generated files. Library rows are separate. */
-.case-files { display: flex; flex-wrap: nowrap; gap: var(--gap-content); width: 100%; max-width: min(100%, calc(var(--space-8) * 12)); min-width: 0; padding-bottom: var(--space-1); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--border) transparent; font: var(--font-prose); }
+.case-files { display: flex; flex-wrap: nowrap; gap: var(--gap-content); width: 100%; max-width: min(100%, calc(var(--space-8) * 12)); min-width: 0; padding-bottom: var(--space-1); overflow-x: auto; overflow-y: hidden; font: var(--font-prose); }
 .chat-flow .case-files { max-width: 100%; }
 .chat-flow .is-user > .case-files > .case-file:first-child { margin-inline-start: auto; }
 .chat-flow .is-user > .case-files:only-child { width: 72%; }

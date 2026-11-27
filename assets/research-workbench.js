@@ -21,10 +21,10 @@
     const input = context.get();
     if (!input.id) return normalize({});
     const data = input.caseStudy ? window.PVKDemoCases.forSession(input).workbench(input.caseStudy.cursor, input.caseStudy.schemeId, window.PVKConversationFlow.progress(input.id)) : input.process;
-    return normalize(window.PVKLayerComposition.mergeProcess(data || {}, input));
+    return normalize(window.PVKRecipeConfirmation.process(window.PVKLayerComposition.mergeProcess(data || {}, input), input));
   }
   function setContext() {
-    renderDomain('composition'); renderDomain('interface'); renderRetrieval();
+    renderDomain('composition'); renderDomain('interface');
   }
   function rowSource(source, object) {
     if (!source || (source.step === object.source?.step && source.role === object.source?.role && source.messageIndex === object.source?.messageIndex)) return '';
@@ -85,9 +85,17 @@
     if (Array.isArray(result?.features) && result.features.length) settings.push(['建模特征', result.features.join(' · ')]);
     if (result?.target) settings.push(['预测目标', result.target_label === 'Stability' ? `稳定性（${result.target}）` : result.target]);
     if (recommendation) settings.push(['推荐配比', recommendation]);
+    if (Number.isInteger(result?.n_samples)) settings.push(['样本数', result.n_samples]);
+    if (result?.feature_transform) settings.push(['特征处理', result.feature_transform]);
+    const metricNames = { r2_train: '训练 R²', mae_train: '训练 MAE', r2_test: '测试 R²', mae_test: '测试 MAE' };
+    const metrics = Object.entries(result?.metrics || {}).map(([key, value]) => [metricNames[key] || key, value]);
+    const records = list(result?.processed_data), columns = [...new Set(records.flatMap((row) => Object.keys(row)))];
+    const modelDetails = (metrics.length ? `<details class="research-history"><summary>查看拟合指标</summary>${fields(metrics)}</details>` : '')
+      + (records.length ? `<details class="research-history"><summary>查看建模数据 · ${records.length} 条</summary>${table(columns, records.map((row) => `<tr>${columns.map((key) => `<td>${escape(row[key])}</td>`).join('')}</tr>`), '实际建模数据')}</details>` : '')
+      + (result?.feature_importance ? `<details class="research-history"><summary>查看特征重要性</summary><pre class="research-file-preview">${escape(JSON.stringify(result.feature_importance, null, 2))}</pre></details>` : '');
     const info = settings.length ? `<section class="composition-info" aria-label="组分分析信息">${fields(settings)}${object.analysisNote ? `<p class="type-caption muted">${escape(object.analysisNote)}</p>` : ''}</section>` : '';
     const figures = images.map((artifact) => `<figure class="composition-output-image"><figcaption class="type-caption muted">${escape(artifact.title)}</figcaption><img src="${escape(artifact.imagePath)}" alt="${escape(artifact.imageAlt || artifact.title)}"${Number.isInteger(artifact.width) && Number.isInteger(artifact.height) ? ` width="${artifact.width}" height="${artifact.height}"` : ''}></figure>`).join('');
-    return `<article class="research-object composition-object" data-research-object="${escape(object.id)}" data-domain="composition" tabindex="-1"><div class="research-object-body">${info}${figures ? `<div class="composition-output-images">${figures}</div>` : ''}</div></article>`;
+    return `<article class="research-object composition-object" data-research-object="${escape(object.id)}" data-domain="composition" tabindex="-1"><div class="research-object-body">${info}${modelDetails}${figures ? `<div class="composition-output-images">${figures}</div>` : ''}</div></article>`;
   }
   function objectHTML(object, domain) {
     const data = processData();
@@ -107,28 +115,6 @@
     const contents = objects.map((object) => objectHTML(object, domain)).join('');
     $(root).innerHTML = contents || empty(domain === 'composition' ? '暂无组分输出' : `暂无${name}研究对象`);
   }
-  function renderRetrieval() {
-    const data = processData();
-    const input = context.get(), demoId = input.caseStudy?.id;
-    const retrieval = input.retrieval || {};
-    // Offline demos return the verified catalog incrementally at retrieval tool
-    // completion; ordinary sessions display their actual incoming evidence.
-    const papers = demoId ? window.PVKRetrievalMetadata.forDemo(demoId) : [];
-    const sources = demoId ? papers.slice(0, data.evidence.length ? papers.length : Math.floor(papers.length * (retrieval.fraction || 0))) : data.evidence;
-    const status = retrieval.running ? `<p class="type-caption muted" role="status">${sources.length ? `检索中，已返回 ${sources.length} 条结果` : '正在检索，等待返回结果…'}</p>` : '';
-    const arrowIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>';
-    $('#researchRetrieval').setAttribute('aria-busy', String(Boolean(retrieval.running)));
-    $('#researchRetrieval').innerHTML = status + (sources.length ? `<div id="researchEvidenceList" class="retrieval-list">${sources.map((source) => {
-      const paper = window.PVKRetrievalMetadata.get(source);
-      const doi = `DOI: ${paper.doi || '未分配'}`;
-      const journal = paper.journal || (source.type === '数据集' ? '项目数据集' : '期刊未提供');
-      const publishedDate = paper.publishedDate || paper.year || '日期未提供';
-      const date = paper.publishedDate || paper.year ? `<time datetime="${escape(publishedDate)}">${escape(publishedDate)}</time>` : `<span>${escape(publishedDate)}</span>`;
-      const tag = paper.url ? 'a' : 'div';
-      const link = paper.url ? ` href="${escape(paper.url)}" target="_blank" rel="noopener noreferrer"` : '';
-      return `<${tag} class="hit-item${paper.url ? ' is-link' : ''} research-paper" data-research-evidence="${escape(source.id)}"${link} title="${escape(`${paper.title}\n${doi}\n${publishedDate} | ${journal}`)}"><span class="hit-content"><span class="hit-l1"><span class="hit-title">${escape(paper.title)}</span>${paper.url ? `<span class="hit-go" aria-hidden="true">${arrowIcon}</span>` : ''}</span><span class="hit-l2 research-paper-doi">${escape(doi)}</span><span class="hit-l2 research-paper-meta">${date}<span aria-hidden="true">|</span><span class="research-paper-publication">${paper.journalIcon ? `<img class="research-paper-journal-icon" src="${escape(paper.journalIcon)}" alt="" aria-hidden="true">` : ''}<span class="research-paper-journal">${escape(journal)}</span></span></span></span></${tag}>`;
-    }).join('')}</div>` : retrieval.running ? '' : empty('暂无检索结果'));
-  }
   function openEvidence(id) {
     const source = processData().evidence.find((entry) => entry.id === id);
     if (!source) return context.toast('本轮没有这条检索证据');
@@ -142,7 +128,7 @@
     if (!target) return;
     const action = target.dataset.researchAction;
     if (action === 'locate-source') { try { context.revealSource(JSON.parse(target.dataset.source)); } catch (_) { context.toast('来源记录不可用'); } return; }
-    if (action === 'view-evidence') { context.setTab('retrieval'); return openEvidence(target.dataset.evidenceId); }
+    if (action === 'view-evidence') return openEvidence(target.dataset.evidenceId);
     if (action === 'download-deliverable') {
       const artifact = processData().deliverables?.find((entry) => entry.id === target.dataset.deliverableId);
       if (!artifact) return;

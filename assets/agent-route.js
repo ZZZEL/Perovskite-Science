@@ -8,22 +8,96 @@
     : agents.some((agent) => agent.state !== 'idle') ? { state: 'queued', label: '等待调度' } : { state: 'idle', label: '待命' };
   const glyph = (body) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   const primaryIcon = '<rect x="8" y="8" width="8" height="8" rx="2"/><path d="M12 3v5m0 8v5M3 12h5m8 0h5M5 5l4 4m6 6 4 4M19 5l-4 4m-6 6-4 4"/>';
-  const statusDots = '<span class="agent-route-status" aria-hidden="true"><span class="agent-route-dot"></span><span class="agent-route-dot"></span><span class="agent-route-dot"></span><svg class="agent-route-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 3 3 7-7"/></svg></span>';
-  const nodeName = (name) => `<strong><span class="agent-route-name-full">${escape(name)}</span><span class="agent-route-name-short" aria-hidden="true">${escape(name.replace('智能体', ''))}</span></strong>`;
+  const identities = {
+    central: { id: 'central', name: '中心智能体', icon: primaryIcon },
+    data: { id: 'data', name: '数据智能体', icon: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>' },
+    composition: { id: 'composition', name: '组分智能体', icon: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/>' },
+    interface: { id: 'interface', name: '界面智能体', icon: '<path d="m3 7 9-4 9 4-9 4-9-4Zm0 5 9 4 9-4M3 17l9 4 9-4"/>' }
+  };
+  const statusDots = '<span class="agent-pill-status agent-route-status" aria-hidden="true"><span class="agent-route-dot"></span><span class="agent-route-dot"></span><span class="agent-route-dot"></span><svg class="agent-route-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 3 3 7-7"/></svg></span>';
+  const statusSpinner = statusDots.replace('<span class="agent-route-dot"></span>'.repeat(3), '<span class="spin agent-route-spinner"></span>');
+  function avatar(agent) {
+    return `<span class="agent-stack-avatar" data-agent-identity="${agent.id}" title="${escape(agent.name)}">${glyph(agent.icon)}</span>`;
+  }
+  function pill(agent, { size = 'large', state = 'idle', name = agent.name, primary = false, showStatus = true, statusPresentation = 'dots' } = {}) {
+    const small = size === 'small';
+    const status = !small && showStatus;
+    const label = status ? `${name}，${statusLabel(state)}` : name;
+    return `<span class="agent-pill agent-pill--${small ? 'small' : 'large'}${small ? '' : ` agent-route-node agent-route-${primary ? 'primary' : 'child'}`}" data-agent-identity="${agent.id}"${small ? '' : ` data-route-agent="${agent.id}"`}${status ? ` data-state="${state}"` : ''} role="img" aria-label="${escape(label)}" title="${escape(label)}"><span class="agent-pill-symbol${small ? ' subagent-avatar' : ' agent-route-symbol'}">${glyph(agent.icon)}</span><strong class="agent-pill-name${small ? ' subagent-sender' : ''}"><span class="agent-route-name-full">${escape(name)}</span>${small ? '' : `<span class="agent-route-name-short" aria-hidden="true">${escape(name.replace('智能体', ''))}</span>`}</strong>${status ? (statusPresentation === 'spinner' ? statusSpinner : statusDots) : ''}</span>`;
+  }
+  function animateEntrance(primary, wires, children) {
+    if (!window.gsap) return null;
+    const intro = window.gsap.timeline({ defaults: { duration: 0.24, ease: 'power2.out' } });
+    intro.fromTo(primary, { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0 });
+    if (children.length) intro
+      .fromTo(wires, { opacity: 0 }, { opacity: 1, duration: 0.24, stagger: 0.04, clearProps: 'opacity' }, 0.08)
+      .fromTo(children, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, stagger: 0.04 }, 0.12);
+    return intro;
+  }
+  function animatePacket(packet, { repeat = true, index = 0, reverse = false } = {}) {
+    if (!window.gsap) return null;
+    const length = packet.getTotalLength();
+    packet.setAttribute('stroke-dasharray', `0.1 ${length + 12}`);
+    const flow = window.gsap.timeline({ repeat: repeat ? -1 : 0, repeatDelay: 0.65, delay: index * 0.12 });
+    flow.set(packet, { opacity: 1, strokeDashoffset: reverse ? -length : 0 })
+      .to(packet, { strokeDashoffset: reverse ? 0 : -length, duration: 1.1, ease: 'none' })
+      .to(packet, { opacity: 0, duration: 0.16 });
+    return flow;
+  }
+  // Decorate text nodes only: links, content-entry actions and source attributes stay intact.
+  function labelHTML(html) {
+    if (!html) return html;
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    const pattern = /\b(?:Central|Data|Composition|Interface)\s*Agent\b|(?:中心|主|数据|组分|界面)(?:智能体|\s*Agent\b)/gi;
+    const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.parentElement?.closest('.agent-pill, code, pre, script, style') && node.textContent.search(pattern) >= 0) nodes.push(node);
+    }
+    nodes.forEach((node) => {
+      const fragment = document.createDocumentFragment();
+      let offset = 0;
+      for (const match of node.textContent.matchAll(pattern)) {
+        fragment.append(node.textContent.slice(offset, match.index));
+        const id = /data|数据/i.test(match[0]) ? 'data' : /composition|组分/i.test(match[0]) ? 'composition' : /interface|界面/i.test(match[0]) ? 'interface' : 'central';
+        const content = document.createElement('template');
+        content.innerHTML = pill(identities[id], { size: 'small' });
+        fragment.append(content.content);
+        offset = match.index + match[0].length;
+      }
+      fragment.append(node.textContent.slice(offset));
+      node.replaceWith(fragment);
+    });
+    return template.innerHTML;
+  }
+  function animateStatuses(scope) {
+    if (!window.gsap) return [];
+    return [...scope.querySelectorAll('.agent-pill[data-state="running"] .agent-pill-status')].filter((status) => status.querySelector('.agent-route-dot')).map((status) => {
+      const dots = window.gsap.timeline({ repeat: -1, repeatDelay: 0.3, defaults: { duration: 0.24, ease: 'sine.inOut' } });
+      const targets = status.querySelectorAll('.agent-route-dot');
+      dots.to(targets, { y: -2, opacity: 1, stagger: 0.12 })
+        .to(targets, { y: 0, opacity: 0.4, stagger: 0.12 }, 0.24);
+      return dots;
+    });
+  }
 
-  function create(host, onSelect) {
-    let agents = [], selected = null, sessionKey, structure = '';
+  function create(host, { direction = 'vertical', statusPresentation = 'dots' } = {}) {
+    const children = Object.values(identities).filter((agent) => agent.id !== 'central');
+    let agents = children.map((agent) => ({ ...agent, state: 'idle' })), sessionKey;
     let reduced = true, inView = false, frame = 0;
-    let animations = [], geometry = '', pendingEntrance = true, selectionChanged = false;
+    let animations = [], geometry = '';
     const returned = new Set();
     const gsap = window.gsap;
-    host.innerHTML = `<div class="agent-route-canvas"><svg class="agent-route-wires" aria-hidden="true"></svg><div class="agent-route-node agent-route-primary" data-route-agent="central" role="img" title="中心智能体" aria-label="中心智能体"><span class="agent-route-node-top"><span class="agent-route-symbol">${glyph(primaryIcon)}</span>${nodeName('中心智能体')}</span></div><div class="agent-route-branches"></div></div>`;
+    host.innerHTML = `<div class="agent-route-canvas"><svg class="agent-route-wires" aria-hidden="true"></svg>${pill(identities.central, { primary: true, statusPresentation })}<div class="agent-route-branches">${agents.map((agent) => pill(agent, { statusPresentation })).join('')}</div></div>`;
     const canvas = host.querySelector('.agent-route-canvas');
     const wires = host.querySelector('.agent-route-wires');
     const primary = host.querySelector('.agent-route-primary');
     const branches = host.querySelector('.agent-route-branches');
 
     function stopMotion() {
+      host.dataset.routeMotion = 'paused';
       animations.forEach((animation) => animation.kill());
       animations = [];
       if (gsap) {
@@ -41,44 +115,19 @@
 
     function animate() {
       stopMotion();
-      if (!gsap || reduced || !inView || document.hidden || !geometry) return;
-      if (pendingEntrance) {
-        const intro = gsap.timeline({ defaults: { duration: 0.32, ease: 'power2.out' } });
-        intro.fromTo(primary, { autoAlpha: 0, y: -5 }, { autoAlpha: 1, y: 0 });
-        if (agents.length) intro
-          .fromTo(wires.querySelectorAll('.agent-route-wire'), { opacity: 0 }, { opacity: 1, duration: 0.42, stagger: 0.05, clearProps: 'opacity' }, 0.12)
-          .fromTo(branches.querySelectorAll('.agent-route-node'), { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, stagger: 0.06 }, 0.18);
-        animations.push(intro);
-        pendingEntrance = false;
-      }
+      if (!gsap || reduced || !inView || document.hidden || !geometry) { returned.clear(); return; }
+      host.dataset.routeMotion = 'running';
       wires.querySelectorAll('.agent-route-packet').forEach((packet, index) => {
         const agent = agents.find((entry) => entry.id === packet.dataset.routeWire);
-        if (agent?.state !== 'running' && !(agent?.state === 'done' && (returned.has(agent.id) || selectionChanged && selected === agent.id))) return;
-        const running = agent.state === 'running';
-        const length = packet.getTotalLength();
-        packet.setAttribute('stroke-dasharray', `0.1 ${length + 12}`);
-        const flow = gsap.timeline({ repeat: running ? -1 : 0, repeatDelay: 0.5, delay: index * 0.08 });
-        flow.set(packet, { opacity: 1, strokeDashoffset: running ? 0 : -length })
-          .to(packet, { strokeDashoffset: running ? -length : 0, duration: 1.2, ease: 'power1.inOut' })
-          .to(packet, { opacity: 0, duration: 0.16 });
+        if (agent?.state !== 'running' && !(agent?.state === 'done' && returned.has(agent.id))) return;
+        const flow = animatePacket(packet, { repeat: agent.state === 'running', index, reverse: agent.state !== 'running' });
         animations.push(flow);
       });
-      host.querySelectorAll('[data-state="running"] .agent-route-status').forEach((status) => {
-        const targets = status.querySelectorAll('.agent-route-dot');
-        const dots = gsap.timeline({ repeat: -1, repeatDelay: 0.3, defaults: { duration: 0.24, ease: 'sine.inOut' } });
-        dots.to(targets, { y: -2, opacity: 1, stagger: 0.12 })
-          .to(targets, { y: 0, opacity: 0.4, stagger: 0.12 }, 0.24);
-        animations.push(dots);
-      });
+      animations.push(...animateStatuses(host));
       returned.forEach((id) => {
         const check = branches.querySelector(`[data-route-agent="${id}"] .agent-route-check path`);
         if (check) animations.push(gsap.fromTo(check, { strokeDasharray: 15, strokeDashoffset: 15 }, { strokeDashoffset: 0, duration: 0.3, ease: 'power2.out', clearProps: 'strokeDashoffset,strokeDasharray' }));
       });
-      if (selectionChanged) {
-        const node = [...host.querySelectorAll('[data-route-agent]')].find((button) => button.dataset.routeAgent === selected);
-        if (node) animations.push(gsap.fromTo(node, { scale: 0.985 }, { scale: 1, duration: 0.2, ease: 'power2.out' }));
-      }
-      selectionChanged = false;
       returned.clear();
     }
 
@@ -87,11 +136,16 @@
       if (!canvas.clientWidth || !canvas.clientHeight) return;
       // Layout offsets stay stable while GSAP transforms the node surfaces.
       const nodes = [...branches.querySelectorAll('[data-route-agent]')];
-      const x = primary.offsetLeft + primary.offsetWidth / 2, y = primary.offsetTop + primary.offsetHeight;
+      const horizontal = direction === 'horizontal';
+      const x = primary.offsetLeft + primary.offsetWidth * (horizontal ? 1 : 0.5);
+      const y = primary.offsetTop + primary.offsetHeight * (horizontal ? 0.5 : 1);
       const paths = nodes.map((node) => {
-        const endX = node.offsetLeft, endY = Math.round(node.offsetTop + node.offsetHeight / 2);
-        const radius = Math.min(8, Math.max(2, endX - x));
-        return { id: node.dataset.routeAgent, state: node.dataset.state, d: `M ${x} ${y} V ${endY - radius} Q ${x} ${endY} ${x + radius} ${endY} H ${endX}` };
+        const endX = node.offsetLeft + (horizontal ? 0 : node.offsetWidth / 2);
+        const endY = node.offsetTop + (horizontal ? node.offsetHeight / 2 : 0);
+        const midX = (x + endX) / 2, midY = (y + endY) / 2;
+        const d = horizontal ? `M ${x} ${y} C ${midX} ${y} ${midX} ${endY} ${endX} ${endY}`
+          : `M ${x} ${y} C ${x} ${midY} ${endX} ${midY} ${endX} ${endY}`;
+        return { id: node.dataset.routeAgent, state: node.dataset.state, d };
       });
       const signature = JSON.stringify([canvas.clientWidth, canvas.clientHeight, paths]);
       if (signature === geometry) return;
@@ -99,7 +153,7 @@
       geometry = signature;
       wires.setAttribute('width', String(canvas.clientWidth));
       wires.setAttribute('height', String(canvas.clientHeight));
-      wires.innerHTML = paths.map((path) => `<path class="agent-route-wire${path.id === selected ? ' is-selected' : ''}" data-state="${path.state}" data-route-wire="${path.id}" d="${path.d}"/><path class="agent-route-packet" data-route-wire="${path.id}" d="${path.d}"/>`).join('');
+      wires.innerHTML = paths.map((path) => `<path class="agent-route-wire" data-state="${path.state}" data-route-wire="${path.id}" d="${path.d}"/><path class="agent-route-packet" data-route-wire="${path.id}" d="${path.d}"/>`).join('');
       animate();
     }
     function scheduleDraw() {
@@ -107,48 +161,29 @@
     }
 
     function update(next) {
-      agents = next.agents;
-      selectionChanged = selected !== next.selected;
-      selected = next.selected;
-      if (sessionKey !== next.sessionKey) { sessionKey = next.sessionKey; pendingEntrance = true; geometry = ''; returned.clear(); }
-      const nextStructure = agents.map((agent) => agent.id).join('|');
-      if (nextStructure !== structure) {
-        stopMotion();
-        structure = nextStructure;
-        branches.innerHTML = agents.map((agent) => `<button type="button" class="agent-route-node agent-route-child" data-route-agent="${agent.id}" aria-pressed="false" aria-controls="subagent-conversation-${agent.id}" title="点击查看${escape(agent.name)}对话"><span class="agent-route-node-top"><span class="agent-route-symbol">${glyph(agent.icon)}</span>${nodeName(agent.name)}</span><span class="agent-route-node-bottom">${statusDots}</span></button>`).join('');
-        pendingEntrance = true;
-        geometry = '';
-      }
+      // The demonstration always shows the same identities, even when a task
+      // has no calls or invokes only a subset. Execution updates state only.
+      const calls = next.agents || [];
+      agents = children.map((identity) => ({ ...identity, state: calls.find((agent) => agent.id === identity.id)?.state || 'idle' }));
+      const changedSession = sessionKey !== next.sessionKey;
+      if (changedSession) { sessionKey = next.sessionKey; geometry = ''; returned.clear(); }
       let stateChanged = false;
+      const coordinator = primaryState(calls);
+      if (primary.dataset.state !== coordinator.state) stateChanged = true;
+      primary.dataset.state = coordinator.state;
+      primary.setAttribute('aria-label', `中心智能体，${coordinator.label}`);
+      primary.title = `中心智能体，${coordinator.label}`;
       branches.querySelectorAll('[data-route-agent]').forEach((node) => {
         const agent = agents.find((entry) => entry.id === node.dataset.routeAgent);
-        if (agent.state === 'done' && ['running', 'queued'].includes(node.dataset.state)) returned.add(agent.id);
+        if (!changedSession && agent.state === 'done' && ['running', 'queued'].includes(node.dataset.state)) returned.add(agent.id);
         if (node.dataset.state !== agent.state) stateChanged = true;
         node.dataset.state = agent.state;
-        node.setAttribute('aria-label', `${agent.name}，${statusLabel(agent.state)}，点击查看对应对话`);
+        node.setAttribute('aria-label', `${agent.name}，${statusLabel(agent.state)}`);
+        node.title = `${agent.name}，${statusLabel(agent.state)}`;
       });
-      branches.querySelectorAll('[data-route-agent]').forEach((node) => node.setAttribute('aria-pressed', String(node.dataset.routeAgent === selected)));
-      wires.querySelectorAll('.agent-route-wire').forEach((wire) => wire.classList.toggle('is-selected', wire.dataset.routeWire === selected));
       if (stateChanged) geometry = '';
-      if (geometry && selectionChanged) animate();
       scheduleDraw();
     }
-
-    host.addEventListener('click', (event) => {
-      const node = event.target.closest('button[data-route-agent]');
-      if (node) onSelect(node.dataset.routeAgent);
-    });
-    host.addEventListener('keydown', (event) => {
-      if (!event.target.matches('button[data-route-agent]') || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
-      const nodes = [...branches.querySelectorAll('[data-route-agent]')];
-      const index = nodes.indexOf(event.target);
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? nodes.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + nodes.length) % nodes.length;
-      event.preventDefault();
-      nodes[next].focus({ preventScroll: true });
-      const bounds = host.getBoundingClientRect(), rect = nodes[next].getBoundingClientRect();
-      if (rect.top < bounds.top + 4) host.scrollTop += rect.top - bounds.top - 4;
-      else if (rect.bottom > bounds.bottom - 4) host.scrollTop += rect.bottom - bounds.bottom + 4;
-    });
     const media = gsap?.matchMedia();
     media?.add({ all: '(min-width: 0px)', reduce: '(prefers-reduced-motion: reduce)' }, (context) => {
       reduced = context.conditions.reduce;
@@ -167,5 +202,5 @@
     document.addEventListener('visibilitychange', onVisibility);
     return { update, destroy() { stopMotion(); media?.revert(); resize.disconnect(); intersection.disconnect(); cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', onVisibility); } };
   }
-  window.PVKAgentRoute = { create, statusLabel, primaryState };
+  window.PVKAgentRoute = { create, pill, avatar, identities, labelHTML, animateStatuses, animateEntrance, animatePacket, statusLabel, primaryState };
 })();

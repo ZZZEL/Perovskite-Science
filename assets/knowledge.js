@@ -80,11 +80,10 @@
       docs.filter((d) => d.sessionId === session.id).forEach((d) => { used.add(d.id); mention({ name: d.title, resourceId: d.id }); });
       const stepIndex = (source) => source ? source.messageIndex ?? session.messages.findIndex((m) => m.role === (source.role || 'assistant') && m.step === source.step) : undefined;
       const addProcess = (process, cursor) => {
-        (process.deliverables || []).forEach((file) => add({ id: 'out:' + file.filename, name: file.filename, origin: 'ai', resourceCategory: file.resourceCategory, content: file.content, mime: file.mime, kinds: ['产出'], messageIndex: stepIndex({ step: cursor }) }));
+        (process.deliverables || []).forEach((file) => add({ id: 'out:' + file.filename, name: file.filename, origin: 'ai', resourceCategory: file.resourceCategory, content: file.columns?.length && file.rows?.length ? csv(file.columns, file.rows) : file.content, mime: file.mime, kinds: ['产出'], messageIndex: stepIndex({ step: cursor }) }));
         [...(process.composition || []), ...(process.interfaces || [])].forEach((object) => (object.artifacts || []).forEach((artifact) => {
           const messageIndex = stepIndex(artifact.source || object.source || (cursor ? { step: cursor } : null));
           const resourceCategory = artifact.resourceCategory || object.resourceCategory || (object.analysisResult?.model_used ? 'training' : undefined);
-          if (localPath(artifact.imagePath)) add({ id: 'out:' + artifact.imagePath, name: artifact.imagePath.split('/').pop().replace(/\.[^.]+$/, '.pdf'), label: artifact.title, origin: 'ai', resourceCategory, kinds: ['产出'], messageIndex });
           if (artifact.columns?.length && artifact.rows?.length) add({ id: 'table:' + artifact.id, name: artifact.filename || (artifact.title || artifact.id) + '.xlsx', content: csv(artifact.columns, artifact.rows), origin: 'ai', resourceCategory, kinds: ['产出'], messageIndex });
           (artifact.files || []).forEach((file) => add({ ...file, id: 'out:' + (file.id || file.name || file.path), name: file.name || file.filename || file.path?.split('/').pop(), origin: file.origin || 'ai', resourceCategory: file.resourceCategory || resourceCategory, kinds: ['产出'], messageIndex }));
         }));
@@ -93,8 +92,8 @@
         const cursor = session.caseStudy.cursor, progress = window.PVKConversationFlow.progress(session.id);
         for (let turn = 1; turn <= cursor; turn++) addProcess(script.workbench(turn, session.caseStudy.schemeId, turn === cursor ? progress : undefined), turn);
         if (script.id === 'stability') {
-          const available = window.PVKDeviceDemo.availableReport(cursor, progress);
-          [2, 3].filter((turn) => turn <= available).forEach((turn) => {
+          const available = window.PVKDeviceDemo.availableReport(cursor, progress, session);
+          window.PVKDeviceDemo.reportTurns.filter((turn) => turn <= available).forEach((turn) => {
             const report = window.PVKDeviceDemo.report(turn);
             add({ id: `report:${report.version}:pdf`, name: `器件设计报告-v${report.version}.pdf`, origin: 'ai', kinds: ['产出'], messageIndex: stepIndex({ step: turn }) });
           });
@@ -246,10 +245,11 @@
       panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', tab.id);
       const header = document.createElement('header'); header.className = 'report-preview-header';
       const title = document.createElement('span'); title.className = 'report-preview-name'; title.title = file.name; title.textContent = file.name;
-      const ext = document.createElement('span'); ext.className = 'report-preview-format'; ext.textContent = format(file.name);
-      const downloadButton = document.createElement('button'); downloadButton.type = 'button'; downloadButton.className = 'text-btn';
-      downloadButton.dataset.kbAction = 'download'; downloadButton.dataset.id = file.id; downloadButton.dataset.session = session.id; downloadButton.textContent = '下载';
-      header.append(title, ext, downloadButton);
+      const downloadButton = document.createElement('button'); downloadButton.type = 'button'; downloadButton.className = 'btn btn-ghost btn-sm';
+      downloadButton.dataset.kbAction = 'download'; downloadButton.dataset.id = file.id; downloadButton.dataset.session = session.id;
+      downloadButton.innerHTML = window.REEVisuals.icon('download') + '<span>下载</span>';
+      downloadButton.setAttribute('aria-label', `下载 ${file.name}`);
+      header.append(title, downloadButton);
       const body = document.createElement('div'); body.className = 'resource-preview-body'; body.tabIndex = 0; body.setAttribute('role', 'region'); body.setAttribute('aria-label', `${file.name}预览`);
       const extName = format(file.name);
       if (extName === 'PDF' && (file.blob instanceof Blob || localPath(file.path))) {
