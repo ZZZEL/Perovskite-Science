@@ -20,6 +20,7 @@
 .sidebar-toggle-arrow { transform-box: fill-box; transform-origin: center; }
 .sidebar-collapsed .sidebar-toggle-arrow { transform: scaleX(-1); }
 .sidebar-brand-icon { display: none; }
+#taskActionsMenu .pl-mi:not(.session-delete) { color: var(--muted-fg); }
 .sidebar .sb-account { padding-inline-start: calc(var(--space-2) - var(--sidebar-inset)); }
 .sidebar .sb-avatar { width: var(--sidebar-row-height); height: var(--sidebar-row-height); border: 0; padding: 0; border-radius: var(--corner-circle); color: inherit; }
 .app-shell.sidebar-collapsed {
@@ -56,7 +57,6 @@
 }
 .sidebar-collapsed .sidebar .sb-nav { align-items: center; }
 @media (min-width: 801px) {
-  .view-knowledge .ui-page-heading { padding-inline-start: var(--space-6); }
   .view-conversation .conversation-main > .chat-flow { padding-block-start: var(--sidebar-header-height); }
 }
 @media (max-width: 800px) {

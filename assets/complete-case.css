@@ -3,7 +3,6 @@
 .complete-case-entry span { display: grid; gap: var(--space-1); }
 .complete-case-entry strong { font: var(--font-control); font-weight: var(--weight-emphasis); }
 .complete-case-entry small { font: var(--font-caption); color: var(--muted-fg); }
-.device-demo-message-artifacts:has(.case-file) { margin-top: var(--space-3); }
 .device-demo-message-artifacts { min-width: 0; }
 .device-demo-message-artifacts[hidden] { display: none; }
 .research-document { min-width: 0; overflow-wrap: anywhere; }

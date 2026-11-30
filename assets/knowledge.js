@@ -99,7 +99,8 @@
           });
         }
       } else addProcess(session.researchProcess || {});
-      return { id: session.id, title: session.title, files: [...files.values()] };
+      const idTime = /^chat-([a-z0-9]+)-/.exec(session.id)?.[1];
+      return { id: session.id, title: session.title, time: session.updatedAt || session.createdAt || (idTime ? parseInt(idTime, 36) : null), updated: Boolean(session.updatedAt), files: [...files.values()] };
     });
     const index = new Map(result.flatMap((group) => group.files.map((file) => [hiddenKey(group.id, file.id), file])));
     references.forEach(({ sessionId, reference, messageIndex }) => {
@@ -125,6 +126,12 @@
     return result.filter((group) => group.id !== 'unassigned' || group.files.length);
   }
   function routeSelection() { try { return location.hash.startsWith('#resources/') ? decodeURIComponent(location.hash.slice(11)) : null; } catch (_) { return null; } }
+  function sessionTime(group) {
+    const date = group.time ? new Date(group.time) : null;
+    if (!date || !Number.isFinite(date.getTime())) return '<span class="kb-session-time">时间未记录</span>';
+    const text = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(date).replaceAll('/', '-');
+    return `<time class="kb-session-time" datetime="${date.toISOString()}" title="${group.updated ? '更新于' : '创建于'} ${text}">${text}</time>`;
+  }
   function fileRow(file, group, hidden = false) {
     const attrs = `data-id="${esc(file.id)}" data-session="${esc(group.id)}"`;
     return `<article class="kb-file-row" role="listitem" data-doc-id="${esc(file.id)}" data-origin="${file.origin === 'ai' ? 'ai' : 'user'}" aria-label="${esc(file.name)}"${hidden ? ' hidden' : ''}>
@@ -174,7 +181,7 @@
     const visible = groups.map((group) => ({ ...group, files: normalize(group.title).includes(term) ? group.files : group.files.filter((file) => normalize(`${file.name} ${file.label || ''} ${file.content || ''}`).includes(term)) })).filter((group) => group.files.length);
     const list = document.getElementById('kbMineList');
     list.innerHTML = visible.map((group, index) => `<section class="ui-section kb-session" data-resource-session="${esc(group.id)}" aria-labelledby="kbSessionTitle${index}">
-      <div class="ui-section-head"><h2 class="ui-section-title type-title kb-session-title" id="kbSessionTitle${index}">${group.id === 'unassigned' ? `<span class="kb-session-label">${esc(group.title)}</span>` : `<a class="kb-session-link" href="#conversation/${encodeURIComponent(group.id)}">${window.REEVisuals.icon('chat')}<span>${esc(group.title)}</span></a>`}</h2></div>
+      <div class="ui-section-head"><h2 class="ui-section-title type-title kb-session-title" id="kbSessionTitle${index}">${group.id === 'unassigned' ? `<span class="kb-session-label">${esc(group.title)}</span>` : `<a class="kb-session-link" href="#conversation/${encodeURIComponent(group.id)}">${window.REEVisuals.icon('chat')}<span>${esc(group.title)}</span></a>`}</h2>${sessionTime(group)}</div>
       <div class="kb-session-body">${fileCategories.map((category) => categorySection(group, category, index)).join('')}</div>
     </section>`).join('') || '<p class="kb-empty type-body muted" role="status">' + (query ? '没有匹配的会话或文件' : '暂无会话资料') + '</p>';
     document.getElementById('kbMatches').textContent = visible.length ? '资料列表已更新' : query ? '没有匹配的会话或文件' : '暂无会话资料';

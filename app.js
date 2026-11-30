@@ -173,6 +173,7 @@
       }
       item.hidden = tab.hidden;
       const close = item.querySelector('.workbench-tab-close');
+      close.hidden = tab.hasAttribute('data-workbench-placeholder');
       close.setAttribute('aria-label', `关闭${tab.textContent}`);
       close.title = `关闭${tab.textContent}`;
     });
@@ -207,7 +208,10 @@
     if (added.length) session.tab = added.includes(session.tab) ? session.tab : added.at(-1);
     if (!visible.includes(session.tab)) session.tab = visible[0] || null;
     $$('.workbench-tab').forEach((tab) => {
-      tab.hidden = !visible.includes(tab.dataset.workbenchTab);
+      const placeholder = !visible.length && workbenchDomains.includes(tab.dataset.workbenchTab);
+      tab.toggleAttribute('data-workbench-placeholder', placeholder);
+      if (workbenchDomains.includes(tab.dataset.workbenchTab)) tab.setAttribute('aria-controls', placeholder ? 'workbenchEmpty' : `panel-${tab.dataset.workbenchTab}`);
+      tab.hidden = !placeholder && !visible.includes(tab.dataset.workbenchTab);
     });
     syncWorkbenchTabControls();
     window.PVKSubagents.setSections(Boolean(visible.length), hasAgents);
@@ -257,8 +261,13 @@
   }
   function setWorkbenchTab(tabName) {
     const session = sessions.find((item) => item.id === selectedTask);
-    const panelName = (session?.workbench?.tabs || workbenchDomains).includes(tabName) ? tabName : null;
-    if (session) session.tab = panelName;
+    const empty = Boolean(session?.workbench && !session.workbench.tabs.length);
+    const panelName = empty ? (workbenchDomains.includes(tabName) ? tabName : session.workbench.emptyTab || 'interface')
+      : (session?.workbench?.tabs || workbenchDomains).includes(tabName) ? tabName : null;
+    if (session) {
+      session.tab = empty ? null : panelName;
+      if (empty) session.workbench.emptyTab = panelName;
+    }
     $$('.workbench-tab').forEach((tab) => {
       const active = !tab.hidden && tab.dataset.workbenchTab === panelName;
       tab.classList.toggle('active', active);
@@ -268,10 +277,13 @@
       if (close) close.tabIndex = active ? 0 : -1;
     });
     $$('.workbench-pane > [data-workbench-panel]').forEach((panel) => {
-      const active = panel.dataset.workbenchPanel === panelName;
+      const active = panel.dataset.workbenchPanel === (empty ? 'empty' : panelName);
       panel.classList.toggle('active', active);
       panel.setAttribute('aria-hidden', String(!active));
     });
+    const emptyPanel = $('#workbenchEmpty');
+    emptyPanel.setAttribute('aria-labelledby', `tab-${empty ? panelName : 'interface'}`);
+    emptyPanel.querySelector('p').textContent = panelName === 'composition' ? '暂无组分分析' : '暂无器件结构';
     window.PVKWorkbenchShell.syncPreviewHeader();
     window.PVKSubagents.syncView();
     if (selectedTask) saveSessions();
@@ -676,7 +688,7 @@
       session.selectedLayer = selectedId;
       session.draft = $('#chatInput').value;
       session.draftParts = window.PVKComposer.get('chatInput').parts();
-      session.tab = $('.workbench-tab.active')?.dataset.workbenchTab || session.tab || null;
+      session.tab = $('.workbench-tab.active:not([data-workbench-placeholder])')?.dataset.workbenchTab || session.tab || null;
       session.workbenchVersion = 4;
     }
     try { localStorage.setItem(sessionStorageKey, JSON.stringify({ version: 1, demoCatalogVersion, sessions, homeDraft: $('#homeInput').value, homeDraftParts: window.PVKComposer.get('homeInput').parts(), homeFiles })); }
@@ -695,16 +707,19 @@
       if (files?.classList.contains('case-files')) files.style.width = target.getBoundingClientRect().width + 'px';
     });
   });
+  function messageFilesHTML(message, session) {
+      const fileNames = [...new Set([...(message.files || []), ...(message.references || []).filter((reference) => ['file', 'document'].includes(reference.cat)).map((reference) => reference.cat === 'file' ? reference.id : reference.text)])].filter(window.PVKFiles.allowed);
+      return fileNames.length ? `<div class="case-files" role="list" tabindex="0" aria-label="本条消息的资料，可横向滚动">${fileNames.map((name) => {
+        const nameHTML = window.PVKDeviceDemoUI?.fileNameHTML(name, message, session) || window.PVKResources?.fileNameHTML(name, session.id) || `<div class="kb-mf-open" title="${escapeAttr(name)}"><span class="kb-mf-name">${escapeHtml(name)}</span></div>`;
+        return window.PVKFiles.card(name, nameHTML, { preview: true });
+      }).join('')}</div>` : '';
+  }
   function renderMessages(session) {
     messageFileWidths.disconnect();
     $('#chatStream').innerHTML = session.messages.map((message, messageIndex) => {
       const text = escapeHtml(message.text).replace(/\n/g, '<br>');
-      const fileNames = [...new Set([...(message.files || []), ...(message.references || []).filter((reference) => ['file', 'document'].includes(reference.cat)).map((reference) => reference.cat === 'file' ? reference.id : reference.text)])].filter(window.PVKFiles.allowed);
-      const files = fileNames.length ? `<div class="case-files" role="list" tabindex="0" aria-label="本条消息的资料，可横向滚动">${fileNames.map((name) => {
-        const nameHTML = window.PVKDeviceDemoUI?.fileNameHTML(name, message, session) || window.PVKResources?.fileNameHTML(name, session.id) || `<div class="kb-mf-open" title="${escapeAttr(name)}"><span class="kb-mf-name">${escapeHtml(name)}</span></div>`;
-        return window.PVKFiles.card(name, nameHTML, { preview: true });
-      }).join('')}</div>` : '';
-      return message.role === 'user' ? `<article class="message-row user-row chat-msg is-user" data-message-index="${messageIndex}" aria-label="你的消息">${files}${text || !files ? `<div class="chat-bubble-user">${text}</div>` : ''}</article>` : window.PVKConversationFlow.render(message, session, messageIndex);
+      const files = messageFilesHTML(message, session);
+      return message.role === 'user' ? `<article class="message-row user-row chat-msg is-user" data-message-index="${messageIndex}" aria-label="你的消息">${files}${text || !files ? `<div class="chat-bubble-user">${text}</div>` : ''}</article>` : window.PVKConversationFlow.render(message, session, messageIndex, files);
     }).join('');
     $$('#chatStream .case-files + .chat-bubble-user').forEach((bubble) => messageFileWidths.observe(bubble));
   }
@@ -790,6 +805,7 @@
     const script = window.PVKDemoCases.cases.find((item) => promptText.replace(/\s/g, '') === item.steps[0].user.replace(/\s/g, '')
       && (item.steps[0].files || []).every((name) => homeFiles.some((file) => file.name === name)));
     const session = script ? window.PVKDemoCases.seed(script.id, id) : { id, title: Array.from(text.split('\n')[0]).slice(0, 24).join(''), messages: [], layers: [], draft: '', files: [] };
+    session.createdAt = new Date().toISOString();
     session.files = homeFiles.slice();
     sessions.unshift(session);
     renderSessionList();
@@ -803,7 +819,7 @@
   function restoreRoute() {
     let hash;
     try { hash = decodeURIComponent(location.hash); } catch (_) { hash = '#home'; }
-    if (!hash || hash === '#intro' || hash === '#home-v2') {
+    if (hash === '#intro' || hash === '#home-v2') {
       showView('home', false);
       window.PVKIntro?.show();
       return;

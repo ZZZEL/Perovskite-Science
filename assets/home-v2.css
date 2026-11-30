@@ -1,6 +1,6 @@
 /* Compact-window first; both homepages share the real composer and cases. */
 .home-v2 { overflow: hidden; overscroll-behavior-y: auto; background: var(--background); padding-inline: var(--space-6); }
-.home-v2-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; width: 100%; max-width: 800px; height: 100%; min-height: 0; margin-inline: auto; }
+.home-v2-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; width: 100%; max-width: 720px; height: 100%; min-height: 0; margin-inline: auto; }
 .home-v2-overview { display: flex; flex-direction: column; justify-content: safe center; gap: var(--space-6); min-height: 0; padding-block: var(--space-6); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-width: none; }
 .home-v2-overview > * { flex: none; }
 .home-v2 .hero-brand { width: 100%; align-self: center; margin-top: 0; gap: 0; }
@@ -10,7 +10,7 @@
 .home-v2-card h3 { margin: 0 0 var(--space-2); color: var(--muted-fg); white-space: nowrap; }
 
 /* Descriptions belong to their capsules; keep the graph a compact group. */
-.home-v2 .intro-agent-team { isolation: isolate; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(3, auto); gap: var(--space-1) var(--space-5); width: min(100%, 320px); align-self: center; margin-block: auto; }
+.home-v2 .intro-agent-team { isolation: isolate; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: repeat(3, auto); gap: var(--space-1) var(--space-5); width: calc(100% - var(--space-6)); align-self: center; margin-block: auto; }
 .home-v2 .intro-agent { grid-column: 2; align-items: flex-start; justify-content: start; flex-direction: column; gap: 0; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
 .home-v2 .intro-agent--central { grid-column: 1; grid-row: 2; justify-self: stretch; }
 .home-v2 .intro-agent[data-agent-identity="data"] { grid-row: 1; }
@@ -25,19 +25,21 @@
 
 /* Center the five-layer diagram and its names as one compact group. */
 .home-v2 .intro-device { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; margin: 0; }
-.home-v2 .intro-device-body { width: max-content; max-width: 100%; grid-template-columns: 80px max-content; gap: var(--space-3); }
+.home-v2 .intro-device-body { position: relative; isolation: isolate; width: max-content; max-width: 100%; grid-template-columns: 80px max-content; gap: var(--space-8); }
 .home-v2 .intro-device-drawing { min-height: 0; height: 140px; max-height: none; overflow: visible; }
+.home-v2 .intro-device-link { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.home-v2 .intro-device-link path { fill: none; stroke: var(--muted-fg); stroke-width: 1; opacity: .55; vector-effect: non-scaling-stroke; }
 .home-v2 .intro-layer-grid { fill: url(#v2-introDeviceGrid); }
 .home-v2 .intro-layer-labels { flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: 0; padding: 0; }
-.home-v2 .intro-layer-labels li { position: relative; display: grid; grid-template-columns: var(--space-2) minmax(0, 1fr); height: var(--control-compact); column-gap: var(--space-2); row-gap: 0; white-space: nowrap; text-align: left; }
-.home-v2 .intro-layer-labels i { grid-column: 1; grid-row: 1; width: var(--space-1); height: var(--space-1); border-radius: var(--corner-circle); background: var(--border); }
-.home-v2 .intro-layer-labels span { grid-column: 2; }
+.home-v2 .intro-layer-labels li { position: relative; display: flex; height: var(--control-compact); gap: 0; white-space: nowrap; text-align: left; }
+.home-v2 .intro-layer-labels i { display: none; }
 .home-v2 .intro-layer-labels li > span:first-of-type { color: var(--foreground); }
 .home-v2 .intro-layer-labels .is-active > span:first-of-type { color: var(--primary); }
 
 .home-v2-bottom { width: 100%; min-width: 0; justify-self: center; }
 .home-v2-cases .case-grid { margin: 0; gap: var(--space-2); }
-.home-v2 .case-card { background: var(--card); }
+.home-v2 .case-card { min-height: var(--control-compact); padding: var(--space-half) var(--space-3); gap: var(--space-2); background: var(--card); }
+.home-v2 .case-go { width: var(--space-3); height: var(--space-3); }
 .home-v2-composer { position: relative; z-index: 2; width: 100%; margin-inline: auto; }
 .home-v2 .composer.is-hero { margin-top: 0; }
 .home-v2 .composer.is-hero .cmdbox .cmd-input { height: auto; min-height: 2lh; max-height: 4lh; }

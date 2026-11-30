@@ -2,6 +2,29 @@
    so workbench resizing and viewport resizing use the same layout rules. */
 :root { --pvk-chat-max-width: 48rem; }
 
+/* One spacing scale for reading: related content 8, groups 16, turns 32. */
+#chatStream { gap: 0; padding-bottom: 0; }
+#chatStream > .message-row { gap: var(--space-2); }
+#chatStream > .message-row + .message-row { margin-top: var(--space-4); }
+#chatStream > .assistant-row + .user-row { margin-top: var(--space-8); }
+#chatStream > .message-row > :is(.recipe-confirmation-slot, .device-demo-message-artifacts):empty { display: none; }
+#chatStream > .message-row > .conversation-answer { margin: 0; padding: 0; }
+#chatStream > .message-row > .conversation-answer:has(> .conversation-prose:empty:not([aria-busy])) { display: none; }
+#chatStream .device-demo-message-artifacts { margin: 0; }
+#chatStream .case-files { gap: var(--space-2); padding-bottom: 0; }
+
+/* Reuse the same reading blocks in the main and agent conversations. */
+.conversation-prose { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.conversation-prose > :is(p, h3, ul, ol, div) { margin: 0; min-width: 0; }
+.conversation-prose > .conversation-heading:not(:first-child) { margin-top: var(--space-2); }
+.conversation-prose > :is(ul, ol) { display: flex; flex-direction: column; gap: var(--space-2); padding-inline-start: var(--space-6); }
+.conversation-prose li { padding-inline-start: var(--space-1); }
+.conversation-prose .conversation-table { overflow-x: auto; }
+.conversation-prose .conversation-table > table { width: 100%; }
+.conversation-prose .conversation-table :is(th, td) { overflow-wrap: anywhere; }
+.conversation-prose :is(.conversation-table, .ui-code-scroll):focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }
+.conversation-prose .ui-code-pre { overflow-wrap: normal; }
+
 /* Execution entries sit directly beneath their step, without a tool group. */
 .flow-process .process-operations {
   display: flex;

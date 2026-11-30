@@ -7,10 +7,27 @@ const { chromium } = require('playwright-core');
   const browser = await chromium.launch({ executablePath: process.env.PVK_CHROME_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true });
   const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
   const errors = [];
+  const verifyDeviceLink = async page => {
+    assert.equal(await page.locator('.intro-device-link path').count(), 1, 'Only the active layer has a leader');
+    assert.ok(await page.locator('.intro-device-link').evaluate(svg => {
+      const key = svg.dataset.layer;
+      const face = document.querySelector(`[data-intro-layer="${key}"].is-selected .intro-layer-face`);
+      const label = document.querySelector(`[data-intro-topic="${key}"].is-active span`);
+      if (!face || !label) return false;
+      const path = svg.querySelector('path'), matrix = path.getScreenCTM();
+      const start = path.getPointAtLength(0).matrixTransform(matrix);
+      const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(matrix);
+      const box = face.getBBox(), text = label.getBoundingClientRect();
+      const tip = new DOMPoint(box.x + box.width, box.y + box.height / 2).matrixTransform(face.getScreenCTM());
+      return Math.abs(start.x - tip.x) < 1 && Math.abs(start.y - tip.y) < 1
+        && Math.abs(end.x - text.left + 6) < 1 && Math.abs(end.y - text.top - text.height / 2) < 1
+        && getComputedStyle(path).stroke === getComputedStyle(document.querySelector('.home-v2-agent-description')).color;
+    }), 'Neutral leader joins the highlighted slab to its matching label');
+  };
   try {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     page.on('pageerror', error => errors.push(error.message));
-    for (const [width, height] of [[989, 533], [989, 600], [1280, 720], [1440, 900], [1920, 1080], [1920, 900], [1920, 720], [1920, 580], [1920, 480], [2560, 1440]]) {
+    for (const [width, height] of [[1920, 1080], [1920, 900], [1920, 720], [1920, 580], [1920, 480], [2560, 1440], [3440, 900]]) {
       await page.setViewportSize({ width, height });
       await page.goto(url + '#home-v2', { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => document.querySelector('#intro-home-v2 #homeForm'));
@@ -41,7 +58,7 @@ const { chromium } = require('playwright-core');
       assert.ok(box.composer.top - box.cases.bottom <= 16, 'Cases sit directly above the input');
       assert.equal(await page.locator('#intro-home-v2 [data-home-example]').count(), 3, 'V2 hosts the three original cases');
       assert.equal(await page.locator('.case-grid').count(), 1, 'Cases use one shared DOM without duplicate buttons');
-      assert.equal(box.composer.width, Math.min(800, box.cards.width), 'V2 composer retains its 800px cap and fits compact windows');
+      assert.equal(box.composer.width, 720, 'V2 composer uses the narrower 720px surface');
       assert.equal(box.cards.width, box.composer.width, 'Combined introduction cards match the composer width');
       assert.ok(box.cards.height <= 210, 'Demonstration cards stay compact vertically');
       assert.ok(Math.abs((box.brand.top + box.cards.bottom) / 2 - (box.overview.top + box.overview.bottom) / 2) < 1, 'Brand and cards are centered above the bottom cases and input');
@@ -67,6 +84,17 @@ const { chromium } = require('playwright-core');
         return style.fontSize === '12px' && style.fontWeight === '400' && style.color === description.color;
       })), 'Module titles use the compact auxiliary text style');
       assert.equal(await page.locator('#intro-home-v2 .home-v2-device-caption').count(), 0);
+      assert.ok(await page.locator('#intro-home-v2 .case-card').evaluateAll(nodes => nodes.every(node => {
+        const style = getComputedStyle(node);
+        return style.font === getComputedStyle(document.querySelector('.home-v2-agent-description')).font
+          && node.getBoundingClientRect().height === 28;
+      })), 'Case buttons share the 12px type role and 28px capsule geometry');
+      assert.ok(await page.locator('.intro-agent-team').evaluate(team => {
+        const graph = team.getBoundingClientRect(), card = team.closest('article').getBoundingClientRect();
+        const first = team.querySelector('.intro-agent--central .agent-pill').getBoundingClientRect();
+        const last = team.querySelector('[data-agent-identity="data"] .agent-pill').getBoundingClientRect();
+        return graph.width > card.width * .8 && last.left - first.right > 100;
+      }), 'Agent columns use the card width instead of clustering in the center');
       assert.ok(await page.locator('#intro-home-v2 .home-v2-agent-description, #intro-home-v2 .intro-layer-labels span').evaluateAll(nodes => {
         const input = getComputedStyle(document.querySelector('#homeInput'));
         const properties = ['fontFamily', 'fontWeight', 'lineHeight', 'letterSpacing'];
@@ -95,11 +123,11 @@ const { chromium } = require('playwright-core');
         return Math.abs(group.left + group.width / 2 - box.left - box.width / 2) < 1
           && Math.abs(group.top + group.height / 2 - (top + bottom) / 2) < 1;
       })), 'Both diagram groups center within the content area below their labels');
-      assert.ok(await page.locator('#intro-home-v2 .intro-layer-labels li').evaluateAll(rows => rows.every(row => {
-        const layer = document.querySelector(`#intro-home-v2 [data-intro-layer="${row.dataset.introTopic}"]`).getBoundingClientRect();
-        const label = row.getBoundingClientRect();
-        return layer.right < label.left && Math.abs(layer.top + layer.height / 2 - label.top - label.height / 2) < 12;
-      })), 'Each illustrated layer aligns with its own explanation without overlapping text');
+      await verifyDeviceLink(page);
+      assert.ok(await page.locator('[data-intro-layer]').evaluateAll(layers => {
+        const boxes = layers.map(layer => layer.getBoundingClientRect());
+        return Math.max(...boxes.map(box => box.bottom)) - Math.min(...boxes.map(box => box.top)) < 105;
+      }), 'Five slabs form a compact stack');
       assert.equal(await page.locator('#intro-home-v2 .agent-pill--large').count(), 4);
       assert.ok(await page.locator('#intro-home-v2 .intro-agent').evaluateAll(nodes => {
         const rects = nodes.map(node => node.querySelector('.agent-pill').getBoundingClientRect());
@@ -127,7 +155,7 @@ const { chromium } = require('playwright-core');
       await page.locator('#homeV2Title').evaluate(el => el.blur());
       if ((width === 989 && height === 533) || (width === 1280 && height === 720) || (width === 1920 && height === 1080)) await page.screenshot({ path: path.resolve(__dirname, `../previews/home-v2-${width}-${height}.png`) });
     }
-    for (const width of [989, 1280]) {
+    for (const width of [1920, 2560]) {
       await page.setViewportSize({ width, height: 600 });
       await page.locator('#sidebarToggle').click();
       await page.waitForFunction(() => document.querySelector('#appShell').classList.contains('sidebar-collapsed'));
@@ -241,7 +269,7 @@ const { chromium } = require('playwright-core');
     assert.equal(await casesPage.locator('#discoveryIntro').isVisible(), false);
     assert.equal(await casesPage.locator('.view-home .case-grid [data-home-example]').count(), 3, 'Navigation restores original case buttons');
     await casesPage.close();
-    const playback = await browser.newPage({ viewport: { width: 1920, height: 900 }, reducedMotion: 'reduce' });
+    const playback = await browser.newPage({ viewport: { width: 1920, height: 900 }, reducedMotion: 'no-preference' });
     playback.on('pageerror', error => errors.push(error.message));
     await playback.clock.install();
     await playback.goto(url + '#home-v2');
@@ -276,8 +304,19 @@ const { chromium } = require('playwright-core');
     await playback.clock.runFor(5000);
     assert.equal(await identity(), 'data');
     assert.equal(await layer(), 'electron');
+    await verifyDeviceLink(playback);
     await verifyDescriptions();
-    await playback.clock.runFor(15000);
+    for (const key of ['perovskite', 'hole', 'transparent']) {
+      await playback.clock.runFor(5000);
+      assert.equal(await layer(), key);
+      await verifyDeviceLink(playback);
+    }
+    const stoppedLayer = await layer();
+    await playback.emulateMedia({ reducedMotion: 'reduce' });
+    await playback.clock.runFor(10000);
+    assert.equal(await layer(), stoppedLayer, 'Reduced motion pauses automatic layer changes');
+    await verifyDeviceLink(playback);
+    await playback.emulateMedia({ reducedMotion: 'no-preference' });
     await verifyDescriptions();
     await playback.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); });
     await playback.clock.runFor(10000);
@@ -325,6 +364,6 @@ const { chromium } = require('playwright-core');
     assert.equal(await motion.locator('#composerAgentPanel .agent-pill-status').count(), 4, 'Actual conversation capsules preserve their execution statuses');
     assert.equal(await motion.locator('#composerAgentPanel .agent-route-packet').count(), 3);
     assert.deepEqual(errors, []);
-    console.log('PASS: input-width V2, 12px text, 28px capsules, aligned layers, sidebar, shared composer and visible-only autoplay.');
+    console.log('PASS: 720px V2, compact slabs and active grey leader, wide agent graph, matching case capsules, sidebar, composer and motion lifecycle.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -15,6 +15,9 @@
   padding: var(--workbench-inset);
 }
 
+.workbench-pane > .workbench-panel.workbench-empty-panel.active { display: grid; place-items: center; height: 100%; min-height: 0; }
+.workbench-empty-panel > p { margin: 0; text-align: center; }
+
 /* Keep the existing label height with uniform insets and gaps. */
 .workbench-results > .workbench-header {
   height: auto; min-height: calc(var(--space-8) + var(--space-1) * 2 + var(--tabbar-divider-width)); max-height: none;

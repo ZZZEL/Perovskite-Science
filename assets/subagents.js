@@ -86,6 +86,8 @@
     card.removeAttribute('id');
     card.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
     card.querySelectorAll('[style]').forEach(node => node.removeAttribute('style'));
+    card.toggleAttribute('data-expanded-graph', expanded);
+    card.querySelector('.agent-route').style.height = `${target.querySelector('.agent-route').getBoundingClientRect().height}px`;
     layer.append(surface, card);
     document.body.append(layer);
     const css = getComputedStyle(panel);
@@ -94,8 +96,8 @@
     const move = (element, start, end = 'translate(0px, 0px)') => {
       animations.push(element.animate([{ transform: start }, { transform: end }], timing));
     };
-    // The surface changes width; text and capsules only translate, never scale.
-    move(surface, `scaleX(${from.rect.width / rect.width})`, 'scaleX(1)');
+    // Only the surface changes size; text and capsules translate without scaling.
+    move(surface, `scale(${from.rect.width / rect.width}, ${from.rect.height / rect.height})`, 'scale(1, 1)');
     const positions = new Map();
     card.querySelectorAll('.agent-route-node').forEach(node => {
       const next = node.getBoundingClientRect(), previous = from.nodes.get(node.dataset.routeAgent);
@@ -121,7 +123,10 @@
       const scale = (previousChild.left - previousRoot.right) / (child.left - root.right);
       const shift = previousRoot.right - from.rect.left - (canvas.left - rect.left) - scale * x;
       const shiftY = previousRoot.top + previousRoot.height / 2 - from.rect.top - (root.top + root.height / 2 - rect.top);
-      move(wire, `matrix(${scale}, 0, 0, 1, ${shift}, ${shiftY})`, 'matrix(1, 0, 0, 1, 0, 0)');
+      const spread = endY - y;
+      const previousSpread = previousChild.top + previousChild.height / 2 - previousRoot.top - previousRoot.height / 2;
+      const scaleY = Math.abs(spread) > 0.1 ? previousSpread / spread : 1;
+      move(wire, `matrix(${scale}, 0, 0, ${scaleY}, ${shift}, ${shiftY + (1 - scaleY) * y})`, 'matrix(1, 0, 0, 1, 0, 0)');
     });
     move(layer, `translate(${from.rect.left - rect.left}px, ${from.rect.top - rect.top}px)`);
     animations.push(content.animate([{ opacity: from.opacity }, { opacity: expanded ? 1 : 0 }], timing));
@@ -390,7 +395,8 @@
     const sender = request ? central : agent;
     const name = sender.name;
     const identity = window.PVKAgentRoute.pill(sender, { size: 'small', name });
-    return `<article class="subagent-message chat-msg ${request ? 'is-user is-request' : 'is-ai'}" data-message-key="${key}" data-sequence="${Number.isFinite(message.sequence) ? message.sequence : ''}" data-subagent="${agent.id}" aria-label="${escape(name)}"><header class="subagent-message-meta" data-sender="${sender.id}">${identity}</header><div class="subagent-message-bubble${request ? ' chat-bubble-user' : ''}"><p>${escape(message.text)}</p></div></article>`;
+    const content = window.PVKConversationFlow?.answerHTML(message.text) || '<p>' + escape(message.text) + '</p>';
+    return `<article class="subagent-message chat-msg ${request ? 'is-user is-request' : 'is-ai'}" data-message-key="${key}" data-sequence="${Number.isFinite(message.sequence) ? message.sequence : ''}" data-subagent="${agent.id}" aria-label="${escape(name)}"><header class="subagent-message-meta" data-sender="${sender.id}">${identity}</header><div class="subagent-message-bubble${request ? ' chat-bubble-user' : ''}"><div class="conversation-prose">${content}</div></div></article>`;
   }
 
   function mergedMessages(agents) {

@@ -24,6 +24,7 @@
     17: [{ title: '更新候选方案', chips: ['结合组分与界面反馈核对候选路线', '保留待补充参数并整理下一轮验证建议'] }]
   };
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const messageFiles = new WeakMap();
   let active = null;
 
   function spec(message) {
@@ -170,16 +171,92 @@
     }
     return window.PVKAgentRoute.labelHTML(flattenOperations(html));
   }
-  function answerHTML(text) { return window.PVKAgentRoute.labelHTML(window.REEConversation.answer(text)); }
-  function render(message, session, index) {
+  // Keep REE's escaped inline text/citations; add only semantic reading blocks.
+  function answerHTML(text) {
+    const inline = (text) => window.REEConversation.answer(text);
+    const lines = String(text ?? '').replace(/\r\n?/g, '\n').split('\n');
+    const blocks = [];
+    const heading = (line) => line.match(/^\s{0,3}#{1,6}\s+(.+?)\s*#*$/)
+      || line.match(/^\s*\*\*([^*\n]+)\*\*\s*$/);
+    const item = (line) => line.match(/^\s*([-+*•]|\d+[.)、])\s+(.+)$/);
+    const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, '|'));
+    const tableAt = (index) => lines[index]?.includes('|') && lines[index + 1]?.includes('|')
+      && cells(lines[index + 1]).every(cell => /^:?-{3,}:?$/.test(cell));
+    const escape = (value) => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    for (let index = 0; index < lines.length;) {
+      if (!lines[index].trim()) { index++; continue; }
+      const fence = lines[index].match(/^\s*(`{3,}|~{3,})(.*)$/);
+      if (fence) {
+        const code = [];
+        index++;
+        while (index < lines.length && !new RegExp('^\\s*' + fence[1][0] + '{' + fence[1].length + ',}\\s*$').test(lines[index])) code.push(lines[index++]);
+        if (index < lines.length) index++;
+        blocks.push('<div class="ui-code-block"><div class="ui-code-scroll" tabindex="0" role="region" aria-label="代码"><pre class="ui-code-pre"><code>' + escape(code.join('\n')) + '</code></pre></div></div>');
+        continue;
+      }
+      const title = heading(lines[index]);
+      if (title) {
+        blocks.push('<h3 class="conversation-heading">' + inline(/^\s*\*\*/.test(lines[index]) ? lines[index].trim() : title[1]) + '</h3>');
+        index++;
+        continue;
+      }
+      if (tableAt(index)) {
+        const headers = cells(lines[index]);
+        index += 2;
+        const rows = [];
+        while (index < lines.length && lines[index].trim() && lines[index].includes('|')) rows.push(cells(lines[index++]));
+        blocks.push('<div class="conversation-table" tabindex="0" role="region" aria-label="数据表格"><table class="tbl"><thead><tr>'
+          + headers.map(cell => '<th scope="col">' + inline(cell) + '</th>').join('') + '</tr></thead><tbody>'
+          + rows.map(row => '<tr>' + Array.from({ length: headers.length }, (_, column) => '<td>' + inline(row[column] || '') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>');
+        continue;
+      }
+      const firstItem = item(lines[index]);
+      if (firstItem) {
+        const ordered = /^\d/.test(firstItem[1]);
+        const tag = ordered ? 'ol' : 'ul';
+        const items = [];
+        while (index < lines.length) {
+          const entry = item(lines[index]);
+          if (!entry || /^\d/.test(entry[1]) !== ordered) break;
+          items.push('<li' + (ordered ? ' value="' + parseInt(entry[1], 10) + '"' : '') + '>' + inline(entry[2]) + '</li>');
+          index++;
+        }
+        blocks.push('<' + tag + '>' + items.join('') + '</' + tag + '>');
+        continue;
+      }
+      const paragraph = [lines[index++]];
+      while (index < lines.length && lines[index].trim() && !heading(lines[index]) && !item(lines[index])
+        && !/^\s*(`{3,}|~{3,})/.test(lines[index]) && !tableAt(index)) paragraph.push(lines[index++]);
+      blocks.push('<p>' + inline(paragraph.join('\n')) + '</p>');
+    }
+    return blocks.join('');
+  }
+  function artifactHTML(message, session) {
+    const generated = window.PVKDeviceDemoUI?.messageArtifacts(message, session) || '';
+    const attached = messageFiles.get(message) || '';
+    if (!generated || !attached) return generated || attached;
+    const template = document.createElement('template');
+    template.innerHTML = generated;
+    const strip = template.content.querySelector('.case-files');
+    if (!strip) return generated + attached;
+    const names = new Set([...strip.querySelectorAll('.case-file')].map(card => card.getAttribute('aria-label')));
+    const extra = document.createElement('template');
+    extra.innerHTML = attached;
+    extra.content.querySelectorAll('.case-file').forEach(card => {
+      if (!names.has(card.getAttribute('aria-label'))) strip.append(card);
+    });
+    return template.innerHTML;
+  }
+  function render(message, session, index, files = '') {
+    messageFiles.set(message, files);
     const live = active?.message === message;
     const unfinished = !live && message.layerCompositionRunId && session.layerCompositionRuns?.some((run) => run.id === message.layerCompositionRunId && run.status !== 'done');
     return '<article class="message-row assistant-row chat-msg is-ai" data-message-index="' + index + '" aria-label="AI 回复">'
       + '<div class="flow-process"' + (spec(message) ? '' : ' hidden') + '>' + processHTML(message, session) + '</div>'
-      + '<div class="ans-bubble"' + (live && spec(message) ? ' hidden' : '') + '><div class="ans-text"' + (live ? ' aria-busy="true"' : '') + '>'
+      + '<div class="ans-bubble conversation-answer"' + (live && spec(message) ? ' hidden' : '') + '><div class="ans-text conversation-prose"' + (live ? ' aria-busy="true"' : '') + '>'
       + (live ? '' : answerHTML(unfinished ? '这次组分研究尚未完成，已保留收到的消息。请从吸光层重新发起分析，完成后再由主 Agent 汇总。' : message.text)) + '</div></div>'
       + '<div class="recipe-confirmation-slot"' + (live ? ' hidden' : '') + '>' + window.PVKRecipeConfirmation.render(message, session, index) + '</div>'
-      + '<div class="device-demo-message-artifacts"' + (live ? ' hidden' : '') + '>' + (window.PVKDeviceDemoUI?.messageArtifacts(message, session) || '') + '</div></article>';
+      + '<div class="device-demo-message-artifacts"' + (live ? ' hidden' : '') + '>' + artifactHTML(message, session) + '</div></article>';
   }
   function messageNode(run) {
     const index = run.session.messages.indexOf(run.message);
@@ -231,7 +308,7 @@
     followScroll(() => {
       if (el) { el.closest('.ans-bubble').hidden = false; el.innerHTML = answerHTML(run.message.text); el.removeAttribute('aria-busy'); el.classList.remove('is-streaming'); }
       const artifacts = messageNode(run)?.querySelector('.device-demo-message-artifacts');
-      if (artifacts) { artifacts.innerHTML = window.PVKDeviceDemoUI?.messageArtifacts(run.message, run.session) || ''; artifacts.hidden = false; }
+      if (artifacts) { artifacts.innerHTML = artifactHTML(run.message, run.session); artifacts.hidden = false; }
       const recipes = messageNode(run)?.querySelector('.recipe-confirmation-slot');
       if (recipes) recipes.hidden = false;
       paintProcess(run, false);
@@ -309,5 +386,5 @@
     details.scrollIntoView({ block: 'nearest' });
     details.querySelector('summary').focus({ preventScroll: true });
   }
-  window.PVKConversationFlow = { prepare, play, render, busy, settle, progress, workbenchTabs, retrievalState, revealRetrieval };
+  window.PVKConversationFlow = { answerHTML, prepare, play, render, busy, settle, progress, workbenchTabs, retrievalState, revealRetrieval };
 })();

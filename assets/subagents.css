@@ -41,6 +41,7 @@
 /* One full-height surface contains the demonstration and transcript. */
 .workbench-column > .subagent-overlay { position: absolute; inset: var(--space-1) 0; z-index: 3; box-sizing: border-box; width: 100%; gap: var(--space-1); padding: var(--space-1); overflow: hidden; border: 1px solid var(--card-border); border-radius: var(--card-radius); background: var(--card-bg); box-shadow: var(--shadow); }
 .subagent-overlay > .subagent-body { background: var(--card-bg); }
+.subagent-overlay { container-type: size; }
 .subagent-panel > .subagent-toolbar { position: absolute; top: var(--space-1); right: var(--space-2); z-index: 1; }
 .conversation-columns { order: 2; }
 .subagent-panel > .subagent-body[hidden] { display: none; }
@@ -59,8 +60,9 @@
 .subagent-conversations { display: flex; flex: 1; min-height: 0; overflow: hidden; }
 .subagent-conversation { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--workbench-inset); }
 .subagent-conversation[hidden] { display: none; }
-.subagent-stream { display: flex; flex-direction: column; gap: var(--space-6); overflow-wrap: anywhere; }
-.subagent-message { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.subagent-stream { display: flex; flex-direction: column; gap: var(--space-4); overflow-wrap: anywhere; }
+.subagent-stream > .is-ai + .is-request { margin-top: var(--space-4); }
+.subagent-message { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .subagent-message-meta { display: flex; align-items: center; min-width: 0; max-width: 100%; font: var(--font-caption); }
 .subagent-message.is-request .subagent-message-meta { align-self: flex-end; }
 .subagent-message-bubble { min-width: 0; }
@@ -68,6 +70,7 @@
 .subagent-message:not(.is-request) .subagent-message-bubble { width: 100%; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--subtle); }
 .subagent-message-bubble p { margin: 0; font: var(--font-workbench-body); white-space: pre-wrap; }
 .subagent-message.is-request .subagent-message-bubble p { color: inherit; }
+.subagent-message.is-request .subagent-message-bubble .conversation-prose { color: inherit; }
 .subagent-empty { margin: 0; padding-block: var(--workbench-section-gap); color: var(--workbench-muted-fg); font: var(--font-workbench-note); text-align: center; }
 
 /* The overlay uses the complete remaining height for its single message stream. */
@@ -157,9 +160,15 @@
 /* Include the card border in the input-aligned 12px horizontal inset. */
 .subagent-composer-panel > .subagent-toolbar { right: calc(var(--space-3) - 1px); }
 .subagent-composer-panel > .subagent-toolbar .subagent-view-toggle { width: var(--composer-toolbar-height); height: var(--composer-toolbar-height); min-height: var(--composer-toolbar-height); }
-.subagent-composer-panel .agent-route-canvas { flex: none; flex-direction: row; justify-content: center; align-items: center; gap: clamp(var(--space-6), 6%, calc(var(--space-6) * 2)); max-height: none; }
+.subagent-composer-panel .agent-route-canvas { flex: none; flex-direction: row; justify-content: center; align-items: center; gap: clamp(var(--space-6), calc(60% - var(--space-8) * 7), calc(var(--space-8) * 5)); max-height: none; }
 .subagent-composer-panel .agent-route-primary { margin-inline: 0; }
 .subagent-composer-panel .agent-route-branches { flex-direction: column; gap: var(--space-2); margin-top: 0; }
+/* Keep the route group centered; surplus card height becomes outer whitespace. */
+.subagent-overlay > .subagent-composer-panel > .agent-route { height: clamp(calc(var(--composer-toolbar-height) * 3 + var(--space-2) * 4), 20cqh, calc(var(--space-8) * 7)); }
+.subagent-overlay .agent-route-canvas,
+.subagent-transfer-content[data-expanded-graph] .agent-route-canvas { height: min(100%, calc(var(--composer-toolbar-height) * 3 + var(--space-6) * 2)); }
+.subagent-overlay .agent-route-branches,
+.subagent-transfer-content[data-expanded-graph] .agent-route-branches { height: 100%; justify-content: space-between; }
 @media (prefers-reduced-motion: reduce) {
   .agent-pill, .agent-pill::before { transition: none; }
   .subagent-composer-panel .agent-route-spinner { animation: none !important; }

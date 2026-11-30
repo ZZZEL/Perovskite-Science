@@ -46,6 +46,8 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: var
 .session-search-dialog .session-search-result { min-height: var(--sidebar-touch-row-height); padding: var(--space-2) calc(var(--inset-control-x) + var(--dialog-border-width)); }
 .session-search-dialog .session-search-result:last-child { border-bottom: 0; }
 .session-search-result:hover .case-go { color: var(--primary); }
+.session-search-dialog .session-search-result,
+.session-search-dialog .session-search-result .hit-title { font: var(--font-control); }
 
 @media (max-width: 800px) {
   .sidebar .sb-nav { flex-direction: column; flex-wrap: nowrap; }

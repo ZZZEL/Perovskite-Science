@@ -35,13 +35,22 @@
     agent.append(description);
   });
   const pills = agents.map(agent => agent.querySelector('.agent-pill'));
-  // Each exploded layer aligns with one permanently visible layer name.
-  page.querySelector('.intro-device-drawing').setAttribute('viewBox', '0 0 180 440');
+  // Keep the five slabs close together; the leader identifies the active layer.
+  const device = page.querySelector('.intro-device-body');
+  const drawing = page.querySelector('.intro-device-drawing');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const deviceLink = document.createElementNS(svgNS, 'svg');
+  deviceLink.setAttribute('class', 'intro-device-link');
+  deviceLink.setAttribute('aria-hidden', 'true');
+  const leader = document.createElementNS(svgNS, 'path');
+  deviceLink.append(leader);
+  device.prepend(deviceLink);
+  drawing.setAttribute('viewBox', '0 0 180 320');
   ['metal', 'electron', 'perovskite', 'hole', 'transparent'].forEach((key, index) => {
     const top = [111, 157, 204, 252, 296][index] - 105;
     const layer = page.querySelector(`[data-intro-layer="${key}"]`);
     const placement = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    placement.setAttribute('transform', `translate(-31.8 ${16 + index * 88 - top * .3}) scale(.38 .3)`);
+    placement.setAttribute('transform', `translate(-31.8 ${50 + index * 44 - top * .22}) scale(.38 .22)`);
     layer.before(placement);
     placement.append(layer);
   });
@@ -87,9 +96,30 @@
       layer.classList.toggle('is-selected', selected);
       layer.style.opacity = selected ? '1' : '.75';
     });
+    measureDevice();
+  }
+  function measureDevice() {
+    const bounds = device.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const layer = layers.find(node => node.classList.contains('is-selected'));
+    const label = labels.find(node => node.classList.contains('is-active'));
+    if (!layer || !label) return;
+    const face = layer.querySelector('.intro-layer-face');
+    const box = face.getBBox();
+    const matrix = face.getScreenCTM();
+    if (!matrix) return;
+    const tip = new DOMPoint(box.x + box.width, box.y + box.height / 2).matrixTransform(matrix);
+    const text = label.querySelector('span').getBoundingClientRect();
+    const x = tip.x - bounds.left, y = tip.y - bounds.top;
+    const endX = text.left - bounds.left - 6, endY = text.top + text.height / 2 - bounds.top;
+    const mid = (x + endX) / 2;
+    deviceLink.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+    deviceLink.dataset.layer = layer.dataset.introLayer;
+    leader.setAttribute('d', `M ${x} ${y} C ${mid} ${y}, ${mid} ${endY}, ${endX} ${endY}`);
   }
   function measure() {
     if (form.parentElement !== dock) return;
+    measureDevice();
     const box = team.getBoundingClientRect();
     if (!box.width) return;
     // Offsets stay stable while the capsule entrance animates its transform.
@@ -115,7 +145,7 @@
   function sync() {
     clearTimeout(timer);
     timer = 0;
-    if (!visible || document.hidden) { stopMotion(); return; }
+    if (!visible || document.hidden || reduced.matches) { stopMotion(); return; }
     timer = setTimeout(() => { step++; paint(); playMotion(); sync(); }, 5000);
   }
   function setVisible(value, { animate = true } = {}) {
@@ -152,8 +182,10 @@
   }
   const resize = new ResizeObserver(measure);
   resize.observe(team);
+  resize.observe(device);
   document.addEventListener('visibilitychange', () => { sync(); playMotion(); });
-  reduced.addEventListener('change', () => playMotion());
+  reduced.addEventListener('change', () => { sync(); playMotion(); });
+  document.fonts.ready.then(measure);
   // Editing and scrolling a draft should never turn the presentation page.
   dock.addEventListener('wheel', event => event.stopPropagation());
   dock.addEventListener('touchstart', event => event.stopPropagation(), { passive: true });

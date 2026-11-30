@@ -98,7 +98,8 @@
 .home-v2-card h3 { font: var(--pvk-font-home-v2-title); }
 .home-v2 .agent-pill { font: var(--pvk-font-home-v2-body); }
 .home-v2-agent-description,
-.home-v2 .intro-layer-labels { font: var(--pvk-font-home-v2-body); }
+.home-v2 .intro-layer-labels,
+.home-v2 .case-card { font: var(--pvk-font-home-v2-body); }
 
 /* Chart labels keep their role when the workbench container is resized. */
 .em-analysis-card .em-plot text { font: var(--font-title); }
@@ -114,16 +115,19 @@
 }
 .chat-stream .ans-text,
 .chat-stream .chat-bubble-user,
+.subagent-message-bubble .conversation-prose,
 .subagent-message-bubble p {
   font: var(--pvk-font-chat);
   overflow-wrap: anywhere;
 }
 .chat-stream .ans-text,
+.subagent-message-bubble .conversation-prose,
 .subagent-message-bubble p { color: var(--pvk-chat-text); }
 .chat-stream .ans-text :is(b, strong) {
   color: inherit;
   font-weight: var(--weight-emphasis);
 }
+.conversation-prose .conversation-heading { font: inherit; font-weight: var(--weight-emphasis); }
 
 .chat-stream .pc-head .pc-summary,
 .chat-stream .pstep .pstep-title,
@@ -150,6 +154,9 @@
 .ui-input, input[type="text"], input[type="search"], input[type="email"], input[type="number"], textarea,
 .kb-search, .kb-files-toggle, .ov-filter, .ov-rename, .sim-ver-sel,
 .recipe-role { font: var(--font-control); }
+
+/* Conversation actions are secondary to the sidebar's conversation names. */
+#taskActionsMenu .pl-mi { font: var(--font-caption); }
 
 .case-file { font: var(--pvk-font-file-card); }
 .case-file .kb-mf-name, .kb-file-row > .kb-mf-name,

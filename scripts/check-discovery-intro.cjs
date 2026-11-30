@@ -12,7 +12,7 @@ const { chromium } = require('playwright-core');
     page.on('pageerror', error => errors.push(error.message));
     for (const route of ['', '#intro', '#home-v2', '#home']) {
       await page.goto(url + route, { waitUntil: 'domcontentloaded' });
-      const original = route === '#home';
+      const original = !route || route === '#home';
       await page.waitForFunction(original => !!document.querySelector(original ? '.view-home #homeForm' : '#intro-home-v2 #homeForm'), original);
       assert.equal(await page.locator('.intro-stage').count(), 1);
       assert.equal(await page.locator('#intro-collaboration, #intro-research').count(), 0);

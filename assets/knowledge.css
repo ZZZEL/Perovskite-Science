@@ -24,7 +24,8 @@ html:has(.view-knowledge.active) { scrollbar-gutter: stable; }
 .kb-session-link:hover, .kb-session-link:focus-visible { color: var(--link-hover-fg); text-decoration: underline; }
 .kb-session-link:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); border-radius: var(--control-radius); }
 .kb-session > .ui-section-head { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: var(--gap-icon); margin: 0; padding-block-end: var(--gap-inline); border-block-end: 1px solid var(--border); }
-.kb-session .ui-section-title { flex: 1; }
+.kb-session .ui-section-title { flex: 1; min-width: 0; }
+.kb-session-time { flex: none; margin-inline-start: auto; color: var(--muted-fg); font: var(--font-caption); white-space: nowrap; text-align: right; }
 .kb-session-files { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .kb-file-row { display: grid; grid-template-columns: var(--space-6) minmax(0, 1fr) var(--icon-button-compact); align-items: center; gap: var(--gap-icon); min-width: 0; margin-inline: calc(0px - var(--space-2)); padding: var(--space-2); transition: background-color var(--motion-state) ease; }
 .kb-file-row:hover, .kb-file-row:focus-within { background: var(--table-row-hover-bg); }
