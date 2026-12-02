@@ -1,0 +1,20 @@
+{
+  "started_at_utc": "20261124T064854",
+  "dataset": "C:\\Users\\huangchenghao\\Desktop\\钙钛矿\\perovskite-agents_v207.12_Intern_S2_Colleague_Prompts\\data\\json\\psc_data_literature.json",
+  "raw_rows": 50,
+  "input_features": [
+    "Cs",
+    "FA",
+    "MA",
+    "Other"
+  ],
+  "input_target": "F_4",
+  "input_model": "gaussian_process",
+  "llm_model": "intern-s2",
+  "llm_timeout_seconds": 60,
+  "llm_retries": 0,
+  "scope": "Original CompositionAgent fit and summary; CentralAgent routing and automatic model selection bypassed.",
+  "fit_elapsed_seconds": 0.902,
+  "summary_elapsed_seconds": 60.279,
+  "summary_succeeded": false
+}

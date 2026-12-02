@@ -1,0 +1,10 @@
+[Composition Agent] ML fit completed.
+- Model: gaussian_process
+- Features: Cs, MA, Other
+- Target: F_4
+- Samples used: 15
+- Metrics: {'r2_train': 0.9960468350475153, 'mae_train': 0.015835755235764113, 'r2_test': -1.0315060494855692, 'mae_test': 0.3805915801074162}
+- Data saved: results\composition_fit_20261124T064854.csv
+- Processed rows returned: 15
+- Fit plot: results\composition_fit_20261124T064854.png
+- Feature curve: results\composition_feature_20261124T064854.png

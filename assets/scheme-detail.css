@@ -1,0 +1,91 @@
+/* Scheme layout only. Type, surfaces, controls and navigation consume shared roles. */
+.scheme-global-view { padding: 0 var(--page-gutter) var(--space-8); animation: none; }
+.scheme-global-view :is(h2, h3, h4, p, dl) { margin-block: 0; }
+.scheme-global-view button, .scheme-global-view input, .scheme-global-view select { letter-spacing: var(--tracking-normal); }
+.scheme-global-view [hidden], .ui-dialog [hidden] { display: none !important; }
+.scheme-global-view .ui-page-stack { width: 100%; max-width: 1440px; margin-inline: auto; }
+.scheme-global-view .ui-page-title { flex: 1; }
+.scheme-global-view .ui-page-title h1 { flex: 0 1 auto; }
+.scheme-global-view .ui-page-title .ui-preview-action { flex: none; }
+.scheme-search { width: var(--search-width); }
+.scheme-library .ui-page-actions > .btn { flex: none; white-space: nowrap; }
+/* Column layout only; density, type, borders, hover and empty states stay with the shared Table. */
+#schemeList > .ui-table-card > .table-region { scrollbar-gutter: auto; }
+.scheme-list-table col:nth-child(3) { width: calc(var(--table-cell-inset-x) * 4); }
+.scheme-list-table col:last-child { width: calc(var(--icon-button-compact) * 4 + var(--gap-icon) * 3 + var(--table-cell-inset-x) * 2); }
+.scheme-list-table tbody tr { cursor: pointer; }
+.scheme-description-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.scheme-description-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-inline); }
+.scheme-summary-row { display: grid; grid-template-columns: calc(var(--space-4) * 4) minmax(0, 1fr); gap: var(--gap-content); align-items: baseline; }
+.scheme-summary-description { display: flex; align-items: start; gap: var(--gap-inline); }
+.scheme-summary-description > p { flex: 1; min-width: 0; }
+.scheme-summary-description > button { flex: none; }
+.scheme-icon { width: var(--icon-default); height: var(--icon-default); flex: none; fill: none; stroke: currentColor; stroke-width: var(--icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
+.scheme-performance-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-card-min)), 1fr)); }
+.scheme-metric-note { display: block; margin-block-start: var(--gap-text); }
+.scheme-result[data-selected="true"] { border-color: var(--card-selected-border); box-shadow: var(--card-selected-ring); }
+.scheme-result .card-h > .ui-text-stack { flex: 1; }
+.scheme-result .card-h h4 { overflow-wrap: anywhere; }
+.scheme-result .card-foot .ui-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.scheme-citations { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--gap-icon) var(--gap-content); }
+.scheme-artifact-table { min-width: var(--table-comparison-min-width); }
+.scheme-artifact-table col:last-child { width: calc(var(--icon-button-compact) + var(--table-cell-inset-x) * 2); }
+.scheme-artifact-image { display: block; max-width: 100%; max-height: 60vh; object-fit: contain; }
+.scheme-reference-content { margin: 0; padding: var(--card-inset); border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--subtle); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow-y: auto; }
+.scheme-reference-content mark { color: var(--foreground); background: var(--info-bg); }
+.scheme-result-chart { margin: 0; }
+.scheme-result-chart svg { display: block; width: 100%; max-height: 280px; color: var(--primary); overflow: visible; }
+.scheme-result-chart text { fill: var(--muted-fg); font: var(--font-caption); }
+.scheme-result-chart circle { fill: currentColor; }
+.scheme-chart-axis { fill: none; stroke: var(--border); }
+.scheme-chart-line { fill: none; stroke: currentColor; stroke-width: 2; }
+.scheme-result-chart summary { cursor: pointer; }
+.scheme-result:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }
+.scheme-stack { list-style: none; margin: 0; padding: 0; }
+.scheme-structure-card { container: scheme-structure / inline-size; }
+.scheme-structure-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); }
+.scheme-layer-list { min-width: 0; container: scheme-layer-list / inline-size; }
+.scheme-stack > li { min-width: 0; }
+.scheme-stack-end { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-inline); }
+.scheme-layer-columns, .scheme-layer { display: grid; grid-template-columns: calc(var(--table-cell-inset-x) * 3) minmax(0, 1fr) var(--table-col-category-width); align-items: center; gap: var(--gap-content); padding: var(--table-cell-inset-y) var(--card-inset); }
+.scheme-layer-columns { background: var(--table-header-bg, var(--subtle)); border-block: 1px solid var(--border); }
+.scheme-layer { width: 100%; min-height: calc(var(--control-height) + var(--space-2)); border: 0; border-radius: 0; background: transparent; color: var(--foreground); text-align: left; transition: background-color var(--motion-state); }
+.scheme-layer-material, .scheme-layer-role { min-width: 0; overflow-wrap: anywhere; }
+.scheme-layer:hover { background: var(--subtle); }
+.scheme-layer[aria-pressed="true"] { background: var(--card-selected-bg); }
+.scheme-local-detail { min-width: 0; align-content: start; padding: var(--card-inset); border-inline-start: 1px solid var(--border); }
+.scheme-stack > li:last-child { padding-block-end: var(--space-2); }
+.scheme-interface { display: flex; align-items: center; justify-content: center; gap: var(--gap-icon); width: 100%; min-height: var(--icon-button-compact); border: 0; padding: 0 var(--space-4); color: var(--muted-fg); background: transparent; border-radius: var(--control-radius); }
+.scheme-interface > span:not(.type-caption) { flex: 1; height: 1px; background: var(--border); }
+.scheme-interface:hover, .scheme-interface[aria-pressed="true"] { color: var(--primary); background: var(--info-bg); }
+.scheme-object-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-content); }
+.scheme-object-heading > .ui-text-stack { flex: 1; }
+.scheme-object-heading h3 { overflow-wrap: anywhere; }
+.scheme-detail .ui-page-title h1 { white-space: normal; overflow-wrap: anywhere; }
+.scheme-link { padding: 0; border: 0; background: transparent; color: var(--link-fg); text-align: left; overflow-wrap: anywhere; }
+.scheme-link:hover { text-decoration: underline; color: var(--link-hover-fg); }
+.scheme-dialog-actions { justify-content: flex-end; }
+.scheme-actions { display: flex; align-items: center; gap: var(--gap-icon); }
+.scheme-actions > button { flex: none; }
+.scheme-object-heading .scheme-actions { justify-content: flex-end; flex-wrap: wrap; }
+.scheme-undo .ui-row { flex-wrap: wrap; }
+.scheme-undo .ui-row > span { flex: 1; }
+.scheme-page-open .agent-drawer { display: none; }
+.scheme-global-view :is(button, select, input, textarea, [tabindex="0"]):focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }
+@media (max-width: 760px) { .scheme-global-view { padding-inline: var(--space-4); } .scheme-global-view .ui-page-actions { margin-inline-start: 0; width: 100%; } .scheme-search { flex: 1; } .scheme-global-view .ui-page-header { position: static; } .scheme-global-view .ui-page-header::before { display: none; } }
+@media (max-width: 560px) { .scheme-result .card-foot .ui-card-grid { grid-template-columns: minmax(0, 1fr); } .scheme-result .card-h > .scheme-actions { flex-wrap: wrap; } }
+@container scheme-layer-list (max-width: 520px) {
+  .scheme-layer-columns, .scheme-layer { grid-template-columns: var(--space-6) minmax(0, 1fr); gap: var(--gap-icon); }
+  .scheme-layer-columns > :nth-child(3) { display: none; }
+  .scheme-layer-role { grid-column: 2; grid-row: 2; }
+  .scheme-layer > .type-code { grid-row: 1 / 3; }
+}
+@container scheme-structure (max-width: 700px) {
+  .scheme-structure-layout { grid-template-columns: minmax(0, 1fr); }
+  .scheme-local-detail { border-inline-start: 0; border-top: 1px solid var(--border); }
+}
+@media (max-width: 560px) {
+  .scheme-object-heading { align-items: start; }
+  .scheme-object-heading > .scheme-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { .scheme-layer { transition: none; } }

@@ -1,0 +1,118 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright-core');
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.PVK_CHROME_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 900 }, reducedMotion: 'no-preference' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href + '#conversation/stability');
+    await page.waitForSelector('#subagentPanel.is-overview');
+    const rects = () => page.evaluate(() => {
+      const rect = selector => {
+        const node = document.querySelector(selector);
+        const box = (node.querySelector(':scope > .workbench-motion-frame') || node).getBoundingClientRect();
+        return { x: box.x, y: box.y, width: box.width, height: box.height, bottom: box.bottom };
+      };
+      const graph = document.querySelector('#subagentPanel .agent-route').getBoundingClientRect();
+      return { agent: rect('#subagentPanel'), result: rect('#workbenchShell'), graph: { width: graph.width, height: graph.height } };
+    });
+    const toggle = () => page.evaluate(() => {
+      document.querySelector('#subagentViewToggle').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      window.cardMotion = gsap.globalTimeline.getChildren(false, false, true).find(timeline => timeline.vars.onComplete?.name === 'stopReveal');
+      if (!cardMotion) throw new Error('Expected an animated pointer transition');
+      cardMotion.pause(0);
+    });
+    const seek = fraction => page.evaluate(fraction => { cardMotion.progress(fraction); }, fraction);
+    const close = (a, b) => Math.abs(a - b) < 1;
+    await page.evaluate(() => {
+      window.originalGraph = document.querySelector('#subagentPanel .agent-route-canvas');
+      window.originalStream = document.querySelector('.subagent-stream');
+      window.originalTab = document.querySelector('.workbench-tab.active')?.id;
+    });
+    const overview = await rects();
+    await toggle();
+    const start = await rects();
+    assert.ok(close(start.agent.x, overview.agent.x) && close(start.agent.width, overview.agent.width) && close(start.agent.height, overview.agent.height), 'The initial animated surface matches the overview without teleporting');
+    await seek(0.25);
+    const left = await rects();
+    assert.ok(left.agent.x < start.agent.x && close(left.agent.height, start.agent.height), 'The card moves left before extending downward');
+    assert.ok(close(left.agent.width, overview.agent.width) && close(left.graph.width, overview.graph.width) && close(left.graph.height, overview.graph.height), 'The demonstration translates left without changing its dimensions');
+    assert.ok(close(left.result.y, overview.result.y), 'Results wait for the vertical fill');
+    await seek(0.7);
+    const filling = await rects();
+    assert.ok(filling.agent.height > left.agent.height && filling.result.y < left.result.y, 'Agents fill downward while results fill upward');
+    assert.ok(close(filling.result.bottom, overview.result.bottom), 'The result card keeps its bottom edge fixed');
+    assert.equal(await page.locator('#subagentPanel').evaluate(node => {
+      const matrix = new DOMMatrix(getComputedStyle(node).transform);
+      return matrix.a === 1 && matrix.d === 1;
+    }), true, 'Live text and graph are translated and clipped without scaling');
+    await page.screenshot({ path: path.resolve(__dirname, '../previews/agents-expanding-1920.png') });
+    await seek(1);
+    const expanded = await rects();
+    assert.deepEqual(expanded.graph, overview.graph, 'Disclosing the transcript preserves the exact graph viewport');
+    assert.ok(close(expanded.agent.y, expanded.result.y) && close(expanded.agent.height, expanded.result.height));
+    assert.equal(await page.locator('.workbench-motion-frame, .is-layout-moving').count(), 0);
+    await toggle();
+    await seek(0.3);
+    const shrinking = await rects();
+    assert.ok(shrinking.agent.height < expanded.agent.height && close(shrinking.agent.x, expanded.agent.x), 'Return shrinks vertically before moving right');
+    // Reverse a running transition; the next animation starts at its visible bounds.
+    await toggle();
+    const reversed = await rects();
+    assert.ok(close(reversed.agent.x, shrinking.agent.x) && close(reversed.agent.height, shrinking.agent.height), 'Rapid reversal preserves the current visual bounds');
+    await seek(1);
+    await page.locator('#subagentViewToggle').press('Escape');
+    assert.equal(await page.locator('#subagentPanel').getAttribute('data-mode'), 'overview');
+    assert.equal(await page.locator('.workbench-motion-frame').count(), 0, 'Keyboard switches settle immediately');
+    await toggle();
+    await seek(0.5);
+    await page.setViewportSize({ width: 2560, height: 720 });
+    await page.waitForFunction(() => !document.querySelector('.is-layout-moving'));
+    assert.equal(await page.locator('#subagentPanel').getAttribute('data-mode'), 'expanded');
+    await page.locator('#subagentViewToggle').press('Escape');
+    await toggle();
+    await seek(0.5);
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    assert.equal(await page.locator('.workbench-motion-frame').count(), 0, 'Backgrounding cleans up temporary surfaces');
+    await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
+    await page.locator('#subagentViewToggle').press('Escape');
+    await toggle();
+    await seek(0.5);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForFunction(() => !document.querySelector('.is-layout-moving'));
+    await page.locator('#subagentViewToggle').click();
+    assert.equal(await page.locator('#subagentPanel').getAttribute('data-mode'), 'overview');
+    assert.equal(await page.locator('.workbench-motion-frame').count(), 0, 'Reduced motion skips spatial movement');
+    assert.equal(await page.evaluate(() => originalGraph === document.querySelector('#subagentPanel .agent-route-canvas') && originalStream === document.querySelector('.subagent-stream') && originalTab === document.querySelector('.workbench-tab.active')?.id), true, 'The graph, messages and selected result survive transitions');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => document.querySelector('#subagentViewToggle').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })));
+    await page.waitForFunction(() => !document.querySelector('.is-layout-moving'));
+    await page.locator('#subagentViewToggle').press('Escape');
+    await toggle();
+    await seek(0.5);
+    await page.evaluate(() => document.querySelectorAll('.workbench-tab-item:not([hidden]) .workbench-tab-close').forEach(button => button.click()));
+    assert.equal(await page.locator('#workbenchShell').isVisible(), true, 'Closing the final tab retains the result card during disclosure');
+    await seek(1);
+    assert.equal(await page.locator('.workbench-motion-frame').count(), 0, 'The transition cleans up with empty results');
+    await page.locator('#subagentViewToggle').press('Escape');
+    await toggle();
+    await seek(0.5);
+    await page.evaluate(() => PVKSubagents.setConversation({ id: 'animation-conversation-change', workbench: { open: true }, subagentWorkbench: { opened: [] }, subagents: [] }));
+    assert.equal(await page.locator('.workbench-motion-frame').count(), 0, 'Conversation changes remove the previous transition');
+    assert.equal(await page.locator('#subagentPanel').getAttribute('data-mode'), 'overview');
+    await toggle();
+    await seek(0.25);
+    await page.evaluate(() => PVKSubagents.refreshLayout());
+    assert.equal(await page.locator('.workbench-motion-frame').count(), 2, 'An idle demonstration retains its spatial transition during layout refresh');
+    await seek(1);
+    assert.equal(await page.locator('#subagentPanel').getAttribute('data-mode'), 'expanded');
+    assert.equal(await page.locator('.subagent-panel-empty').isVisible(), true);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(errors, []);
+    console.log('PASS: left-then-down expansion, coordinated upward result fill, reverse path, rapid reversal, keyboard, resize, background and reduced-motion cleanup; preserved live content.');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

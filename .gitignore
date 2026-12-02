@@ -1,4 +1,4 @@
-# Track only the static demo and its runtime dependencies.
+# Track the demo source, assets, documentation and maintenance scripts.
 *
 !/assets/recipe-confirmation.js
 !/assets/recipe-confirmation.css
@@ -118,3 +118,15 @@
 !/assets/layer-colors.css
 !/assets/layer-types.js
 !/scripts/check-home-v2.cjs
+
+# Keep the complete project snapshot, including new assets and checks.
+!/*.md
+!/assets/**
+!/scripts/*.cjs
+!/scripts/*.mjs
+!/scripts/*.py
+
+# Generated output, local dependencies and temporary release copies stay local.
+**/node_modules/
+/previews/
+/tmp/
