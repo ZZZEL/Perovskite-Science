@@ -1,15 +1,12 @@
-# Track the demo source, assets, documentation and maintenance scripts.
+# Publish only the standalone demo and its runtime dependencies.
+# Development notes, scripts, temporary output and unused assets stay local.
 *
-!/assets/recipe-confirmation.js
-!/assets/recipe-confirmation.css
-!/assets/case-data/recipe-structure-20261126.json
-!/scripts/
-!/scripts/check-recipe-confirmation.cjs
 !/assets/
 !/assets/brand/
 !/assets/case-data/
 !/assets/case-data/composition-run/
 !/assets/case-data/device-demo/
+!/assets/case-data/interface-run/
 !/assets/case-data/research-demo/
 !/assets/icons/
 !/assets/icons/file-types/
@@ -32,10 +29,10 @@
 !/assets/case-data/device-demo/perovskite_devices.xlsx
 !/assets/case-data/device-demo/reports.js
 !/assets/case-data/device-demo/science_aef1620_sm_excerpts.pdf
-!/assets/case-data/device-demo/稳定性测试要求.docx
-!/assets/case-data/research-demo/组分整理数据.xlsx
 !/assets/case-data/device-demo/器件设计报告-v1.pdf
+!/assets/case-data/device-demo/稳定性测试要求.docx
 !/assets/case-data/interface-run.js
+!/assets/case-data/interface-run/answer.md
 !/assets/case-data/research-demo/F4教学示例核算表.xlsx
 !/assets/case-data/research-demo/SAM 原始记录对照 · 跨条件不可直接排名.xlsx
 !/assets/case-data/research-demo/SAM.xlsx
@@ -46,6 +43,7 @@
 !/assets/case-data/research-demo/stability_reading_examples.xlsx
 !/assets/case-data/research-demo/稳定性文献阅读清单.docx
 !/assets/case-data/research-demo/第二轮 SAM 复测矩阵.xlsx
+!/assets/case-data/research-demo/组分整理数据.xlsx
 !/assets/case-data/research-demo/首轮 SAM 同条件验证矩阵.xlsx
 !/assets/case-data/sam-records.js
 !/assets/codex-typography.css
@@ -62,11 +60,14 @@
 !/assets/device-demo-dialogue.js
 !/assets/device-demo-ui.js
 !/assets/device-design-demo.js
-!/assets/file-cards.css
-!/assets/file-preview.js
-!/assets/home.css
 !/assets/discovery-intro.css
 !/assets/discovery-intro.js
+!/assets/file-cards.css
+!/assets/file-preview.js
+!/assets/home-layout.js
+!/assets/home-v2.css
+!/assets/home-v2.js
+!/assets/home.css
 !/assets/icons/file-types/README.md
 !/assets/icons/file-types/docx.svg
 !/assets/icons/file-types/pdf.svg
@@ -80,10 +81,14 @@
 !/assets/interface-workbench.js
 !/assets/knowledge.css
 !/assets/knowledge.js
+!/assets/layer-colors.css
 !/assets/layer-composition.js
+!/assets/layer-types.js
 !/assets/layout.css
 !/assets/message-files.js
 !/assets/pvk-theme.css
+!/assets/recipe-confirmation.css
+!/assets/recipe-confirmation.js
 !/assets/ree-conversation.js
 !/assets/ree-dropdown.js
 !/assets/ree-workbench.js
@@ -93,9 +98,9 @@
 !/assets/research.css
 !/assets/responsive.css
 !/assets/retrieval-metadata.js
-!/assets/sidebar.css
 !/assets/scrollbars.css
 !/assets/scrollbars.js
+!/assets/sidebar.css
 !/assets/style.css
 !/assets/subagents.css
 !/assets/subagents.js
@@ -107,26 +112,3 @@
 !/assets/workbench-layout.css
 !/index.html
 !/styles.css
-
-!/scripts/check-stability-process.cjs
-!/scripts/read-test-download.cjs
-!/scripts/check-discovery-intro.cjs
-
-!/assets/home-v2.css
-!/assets/home-v2.js
-!/assets/home-layout.js
-!/assets/layer-colors.css
-!/assets/layer-types.js
-!/scripts/check-home-v2.cjs
-
-# Keep the complete project snapshot, including new assets and checks.
-!/*.md
-!/assets/**
-!/scripts/*.cjs
-!/scripts/*.mjs
-!/scripts/*.py
-
-# Generated output, local dependencies and temporary release copies stay local.
-**/node_modules/
-/previews/
-/tmp/

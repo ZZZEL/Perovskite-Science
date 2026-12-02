@@ -1,8 +1,0 @@
-{
-  "model": "intern-s2",
-  "started_at": "2026-11-24T15:21:26.001564",
-  "finished_at": "2026-11-24T15:25:50.582298",
-  "first_answer_seconds": 214.22,
-  "model_seconds": 264.58,
-  "finish_reason": "stop"
-}
