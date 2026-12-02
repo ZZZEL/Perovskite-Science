@@ -93,6 +93,40 @@
     return Object.entries({ data: /Data\s*Agent|数据(?:智能体|\s*Agent)/i, composition: /Composition\s*Agent|组分(?:智能体|\s*Agent)/i, interface: /Interface\s*Agent|界面(?:智能体|\s*Agent)/i })
       .filter(([, pattern]) => pattern.test(text)).map(([id]) => ({ id }));
   }
+  // Read the same execution steps that drive the process UI, including ordinary turns.
+  function executingAgents(session) {
+    if (!busy(session)) return [];
+    const states = stepStates(active.message, session);
+    return [...new Set((spec(active.message) || []).flatMap((step, index) => states[index] === 'doing'
+      ? [...delegations(step).map(entry => entry.id), ...(step.chips || []).map(chip => chip.open?.agent).filter(Boolean)] : []))];
+  }
+  function agentExchanges(message, id) {
+    return (spec(message) || []).flatMap((step) => [
+      ...delegations(step).filter((entry) => entry.id === id),
+      ...(step.chips || []).filter((chip) => chip.open?.agent === id).map((chip) => ({ id, sequence: chip.open.sequence }))
+    ]).filter((entry) => Number.isFinite(entry.sequence) || entry.request);
+  }
+  function interactiveAgentHTML(html, plan, states) {
+    const template = document.createElement('template');
+    template.innerHTML = window.PVKAgentRoute.labelHTML(html);
+    template.content.querySelectorAll('.agent-pill[data-agent-identity]').forEach((pill) => {
+      const id = pill.dataset.agentIdentity;
+      const stepIndex = Number(pill.closest('[data-process-step]')?.dataset.processStep);
+      if (!agentNames[id] || !Number.isInteger(stepIndex) || !delegations(plan[stepIndex]).some((entry) => entry.id === id)) return;
+      const button = document.createElement('button');
+      for (const attr of pill.attributes) button.setAttribute(attr.name, attr.value);
+      button.type = 'button';
+      button.removeAttribute('role');
+      button.dataset.openAgent = id;
+      button.setAttribute('aria-controls', 'subagentPanel');
+      button.setAttribute('aria-label', agentNames[id] + '，查看本轮全部智能体对话');
+      button.title = button.getAttribute('aria-label');
+      button.disabled = states[stepIndex] === 'pending';
+      button.innerHTML = pill.innerHTML;
+      pill.replaceWith(button);
+    });
+    return template.innerHTML;
+  }
   function delegationHTML(step, state) {
     const titleAgents = delegations({ title: step.title });
     return delegations(step).filter((entry) => agentNames[entry.id] && !titleAgents.some((agent) => agent.id === entry.id)).map((entry) =>
@@ -145,6 +179,7 @@
       .replace(/<div class="pstep is-[^"]+">[\s\S]*?<span class="pstep-title">[\s\S]*?<\/span>/g, (markup) => {
         const stepIndex = index++;
         const step = plan[stepIndex];
+        markup = markup.replace('<div class="pstep ', '<div data-process-step="' + stepIndex + '" class="pstep ');
         if (workbenchDomain(step) === 'retrieval') {
           if (states[stepIndex] === 'pending') return markup;
           const fraction = states[stepIndex] === 'done' ? 1 : (live?.chipDone || 0) / Math.max(1, step.chips?.length || 0);
@@ -154,7 +189,7 @@
         const domain = states[stepIndex] === 'done'
           && (target !== 'interface' || !window.PVKRecipeConfirmation.pending(session)) ? target : null;
         const dispatch = delegationHTML(step, states[stepIndex]);
-        return (domain ? markup.replace('<div class="pstep ', '<div data-workbench-node="' + domain + '" class="pstep ')
+        return (domain ? markup.replace('<div ', '<div data-workbench-node="' + domain + '" ')
           .replace('<span class="pstep-title">', '<span class="pstep-title" role="button" tabindex="0" aria-controls="workbenchShell" title="打开对应工作台">') : markup) + dispatch;
       });
     if (message.processKind === 'execution') {
@@ -169,7 +204,7 @@
         return '<span class="psub-tx"><button type="button" class="text-btn" ' + attrs + '>' + label + '</button></span>';
       });
     }
-    return window.PVKAgentRoute.labelHTML(flattenOperations(html));
+    return interactiveAgentHTML(flattenOperations(html), plan, states);
   }
   // Keep REE's escaped inline text/citations; add only semantic reading blocks.
   function answerHTML(text) {
@@ -247,6 +282,21 @@
     });
     return template.innerHTML;
   }
+  function feedbackHTML(message, hidden) {
+    // Match the reference's thin 16px outlines and separate selected silhouettes.
+    const activeThumb = 'M4 13.949H2.5q-.621 0-1.06-.44Q1 13.07 1 12.45V6.45q0-.621.44-1.06.439-.44 1.06-.44H4zm1 0h6.27q1.002 0 1.766-.647t.93-1.634l.832-4.97q.115-.686-.335-1.217-.45-.53-1.145-.53h-2.522q.015-.148.12-.755.264-1.51.264-2.052 0-.945-1.172-1.543Q8.848.009 7.92.52q-.5.274-1.046 1.808-.783 2.202-1.663 2.622H5z';
+    const icons = {
+      up: '<path class="feedback-outline" d="M2.5 14.049h8.77q1.002 0 1.766-.647t.93-1.634l.832-4.97q.115-.686-.335-1.217-.45-.53-1.145-.53h-2.522q.015-.148.12-.755.264-1.51.264-2.052 0-.945-1.172-1.543Q8.848.109 7.92.62q-.5.274-1.046 1.808-.783 2.202-1.663 2.622l-.736-.001H2.5q-.621 0-1.06.44Q1 5.928 1 6.55v5.999q0 .621.44 1.06.439.44 1.06.44m9.89-1.41q-.485.41-1.12.41H5V6.05h.314a.5.5 0 0 0 .18-.034q.916-.353 1.544-1.433.34-.583.78-1.82.418-1.176.585-1.268.464-.255 1.15.095.627.32.627.653 0 .456-.249 1.88-.137.79-.137.963 0 .523.32.827a.5.5 0 0 0 .344.137h2.86q.232 0 .382.176.15.177.112.406l-.833 4.97q-.105.626-.59 1.036M4 6.05H2.5q-.5 0-.5.5v5.999q0 .5.5.5H4z"/><path class="feedback-filled" d="' + activeThumb + '"/>',
+      down: '<path class="feedback-outline" d="M2.5 2h8.77q1.002 0 1.766.647.764.646.93 1.634l.832 4.97q.115.687-.335 1.218t-1.145.53h-2.522q.015.148.12.755.264 1.508.264 2.051 0 .945-1.172 1.543-1.16.592-2.087.08-.5-.275-1.046-1.808Q6.092 11.42 5.212 11H2.5q-.621 0-1.06-.44Q1 10.122 1 9.5v-6q0-.621.44-1.06Q1.878 2 2.5 2M4 3H2.5Q2 3 2 3.5v6q0 .5.5.5H4zm1 7V3h6.27q.635 0 1.12.41.484.41.589 1.036l.833 4.971q.038.229-.112.406t-.382.177l-2.86-.001a.5.5 0 0 0-.344.137q-.32.304-.32.827 0 .174.137.963.25 1.423.25 1.88 0 .331-.628.651-.686.35-1.15.096-.167-.092-.586-1.268-.44-1.236-.779-1.82-.628-1.08-1.544-1.432a.5.5 0 0 0-.18-.034z"/><path class="feedback-filled" transform="translate(0 16) scale(1 -1)" d="' + activeThumb + '"/>'
+    };
+    return '<div class="message-feedback" role="group" aria-label="回复操作"' + (hidden ? ' hidden' : '') + '>'
+      + '<button type="button" class="ui-icon-button message-feedback-button" data-message-copy aria-label="复制回复" title="复制回复"><svg class="ui-icon icon-default" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true" focusable="false"><path d="M832 64a96 96 0 0 1 96 96v480a96 96 0 0 1-96 96H704v128a96 96 0 0 1-96 96H192a96 96 0 0 1-96-96V384a96 96 0 0 1 96-96h128V160a96 96 0 0 1 96-96zM192 352a32 32 0 0 0-32 32v480a32 32 0 0 0 32 32h416a32 32 0 0 0 32-32V384a32 32 0 0 0-32-32zm224-224a32 32 0 0 0-32 32v128h224a96 96 0 0 1 96 96v288h128a32 32 0 0 0 32-32V160a32 32 0 0 0-32-32z"/></svg></button>'
+      + Object.entries(icons).map(([value, path]) => {
+        const label = value === 'up' ? '点赞' : '点踩';
+        const selected = message.feedback === value;
+        return '<button type="button" class="ui-icon-button message-feedback-button" data-message-feedback="' + value + '" aria-label="' + label + '" aria-pressed="' + selected + '" title="' + (selected ? '取消' : '') + label + '"><svg class="ui-icon icon-default" viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">' + path + '</svg></button>';
+      }).join('') + '</div>';
+  }
   function render(message, session, index, files = '') {
     messageFiles.set(message, files);
     const live = active?.message === message;
@@ -256,7 +306,8 @@
       + '<div class="ans-bubble conversation-answer"' + (live && spec(message) ? ' hidden' : '') + '><div class="ans-text conversation-prose"' + (live ? ' aria-busy="true"' : '') + '>'
       + (live ? '' : answerHTML(unfinished ? '这次组分研究尚未完成，已保留收到的消息。请从吸光层重新发起分析，完成后再由主 Agent 汇总。' : message.text)) + '</div></div>'
       + '<div class="recipe-confirmation-slot"' + (live ? ' hidden' : '') + '>' + window.PVKRecipeConfirmation.render(message, session, index) + '</div>'
-      + '<div class="device-demo-message-artifacts"' + (live ? ' hidden' : '') + '>' + artifactHTML(message, session) + '</div></article>';
+      + '<div class="device-demo-message-artifacts"' + (live ? ' hidden' : '') + '>' + artifactHTML(message, session) + '</div>'
+      + feedbackHTML(message, live || unfinished) + '</article>';
   }
   function messageNode(run) {
     const index = run.session.messages.indexOf(run.message);
@@ -311,6 +362,8 @@
       if (artifacts) { artifacts.innerHTML = artifactHTML(run.message, run.session); artifacts.hidden = false; }
       const recipes = messageNode(run)?.querySelector('.recipe-confirmation-slot');
       if (recipes) recipes.hidden = false;
+      const feedback = messageNode(run)?.querySelector('.message-feedback');
+      if (feedback) feedback.hidden = false;
       paintProcess(run, false);
       refreshPlan(run);
     });
@@ -370,9 +423,13 @@
     executing: active.phase === 'running' && active.completed === active.index ? active.index + 1 : null
   } : undefined;
   document.addEventListener('click', (event) => {
-    // Secondary content entries locate an exchange; graph nodes and agent labels remain display-only.
+    // Any process capsule opens the complete agent dialogue for this assistant turn.
     const exchange = event.target.closest('[data-open-agent]');
-    if (exchange) window.PVKSubagents.open(exchange.dataset.openAgent, Number(exchange.dataset.callSequence));
+    if (exchange) {
+      const row = exchange.closest('[data-message-index]');
+      const sequence = exchange.hasAttribute('data-call-sequence') ? Number(exchange.dataset.callSequence) : undefined;
+      window.PVKSubagents.open(exchange.dataset.openAgent, sequence, row ? Number(row.dataset.messageIndex) : undefined);
+    }
     const tab = event.target.closest('[data-process-tab]');
     if (!tab) return;
     window.PVKWorkbenchContext.setTab(tab.dataset.processTab);
@@ -386,5 +443,5 @@
     details.scrollIntoView({ block: 'nearest' });
     details.querySelector('summary').focus({ preventScroll: true });
   }
-  window.PVKConversationFlow = { answerHTML, prepare, play, render, busy, settle, progress, workbenchTabs, retrievalState, revealRetrieval };
+  window.PVKConversationFlow = { agentExchanges, executingAgents, answerHTML, prepare, play, render, busy, settle, progress, workbenchTabs, retrievalState, revealRetrieval };
 })();

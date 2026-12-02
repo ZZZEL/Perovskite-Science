@@ -1,62 +1,72 @@
-/* Compact-window first; both homepages share the real composer and cases. */
-.home-v2 { overflow: hidden; overscroll-behavior-y: auto; background: var(--background); padding-inline: var(--space-6); }
-.home-v2-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; width: 100%; max-width: 720px; height: 100%; min-height: 0; margin-inline: auto; }
-.home-v2-overview { display: flex; flex-direction: column; justify-content: safe center; gap: var(--space-6); min-height: 0; padding-block: var(--space-6); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-width: none; }
+/* V2 keeps the entry dock at the bottom and reserves the canvas for introduction. */
+.home-v2 { overflow: hidden; overscroll-behavior-y: auto; background: var(--background); padding-inline: var(--space-8); }
+.home-v2-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; width: 100%; max-width: 1040px; height: 100%; min-height: 0; margin-inline: auto; }
+.home-v2-overview { display: flex; flex-direction: column; justify-content: safe center; gap: var(--space-8); min-height: 0; padding-block: var(--space-8); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-width: thin; }
 .home-v2-overview > * { flex: none; }
-.home-v2 .hero-brand { width: 100%; align-self: center; margin-top: 0; gap: 0; }
-.home-v2 .hero-title { white-space: nowrap; }
-.home-v2-cards { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-3); width: 100%; }
-.home-v2-card { display: flex; flex-direction: column; min-width: 0; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--corner-3); background: var(--subtle); }
-.home-v2-card h3 { margin: 0 0 var(--space-2); color: var(--muted-fg); white-space: nowrap; }
+.home-v2 .hero-brand { width: 100%; align-self: center; margin-top: 0; gap: var(--space-2); }
+.home-v2 .hero-title { white-space: nowrap; color: var(--pvk-chat-text); }
+.home-v2-subtitle { margin: 0; color: var(--muted-fg); text-align: center; }
+.home-v2-cards { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-2); width: 100%; }
+.home-v2-card { position: relative; display: grid; place-items: center; min-width: 0; min-height: 264px; padding: var(--space-4); border: 1px solid color-mix(in srgb, var(--primary) 12%, var(--border)); border-radius: var(--corner-3); background: color-mix(in srgb, var(--primary) 3%, var(--background)); }
+.home-v2-device { background: color-mix(in srgb, var(--primary) 5%, var(--background)); }
+.home-v2-card-heading { position: absolute; inset: var(--space-4) auto auto var(--space-4); margin: 0; }
+.home-v2-card h3 { margin: 0; color: var(--pvk-chat-text); white-space: nowrap; }
 
-/* Descriptions belong to their capsules; keep the graph a compact group. */
-.home-v2 .intro-agent-team { isolation: isolate; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: repeat(3, auto); gap: var(--space-1) var(--space-5); width: calc(100% - var(--space-6)); align-self: center; margin-block: auto; }
-.home-v2 .intro-agent { grid-column: 2; align-items: flex-start; justify-content: start; flex-direction: column; gap: 0; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
-.home-v2 .intro-agent--central { grid-column: 1; grid-row: 2; justify-self: stretch; }
+/* Full descriptions remain readable while the connectors explain the handoff. */
+.home-v2 .intro-agent-team { isolation: isolate; grid-template-columns: max-content max-content; grid-template-rows: repeat(3, auto); gap: var(--space-2) var(--space-8); width: max-content; max-width: 100%; align-self: center; margin: 0; }
+.home-v2 .intro-agent { grid-column: 2; align-items: flex-start; justify-content: start; flex-direction: column; gap: var(--space-half); min-width: 0; min-height: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.home-v2 .intro-agent--central { position: relative; grid-column: 1; grid-row: 2; align-self: start; }
 .home-v2 .intro-agent[data-agent-identity="data"] { grid-row: 1; }
 .home-v2 .intro-agent[data-agent-identity="composition"] { grid-row: 2; }
 .home-v2 .intro-agent[data-agent-identity="interface"] { grid-row: 3; }
 .home-v2 .agent-pill { flex: none; width: max-content; min-width: 0; max-width: 100%; height: var(--control-compact); min-height: var(--control-compact); padding: 0 var(--space-2); gap: var(--space-1); background: var(--card); }
 .home-v2 .agent-route-primary { margin-inline: 0; }
-.home-v2 .agent-pill-name { flex: none; overflow: visible; text-overflow: clip; }
-.home-v2 .agent-pill-symbol { width: calc(var(--space-3) + var(--space-half)); height: calc(var(--space-3) + var(--space-half)); }
+.home-v2 .agent-pill-name { flex: none; overflow: visible; text-overflow: clip; color: var(--pvk-chat-text); }
+.home-v2 .agent-pill-symbol { width: var(--space-4); height: var(--space-4); }
 .home-v2 .agent-pill.is-emphasized { background: color-mix(in srgb, currentColor 6%, var(--card)); }
-.home-v2-agent-description { margin: 0; color: var(--muted-fg); text-align: left; overflow-wrap: anywhere; }
+.home-v2-agent-description { margin: 0; color: var(--muted-fg); text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
 
-/* Center the five-layer diagram and its names as one compact group. */
-.home-v2 .intro-device { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; margin: 0; }
-.home-v2 .intro-device-body { position: relative; isolation: isolate; width: max-content; max-width: 100%; grid-template-columns: 80px max-content; gap: var(--space-8); }
-.home-v2 .intro-device-drawing { min-height: 0; height: 140px; max-height: none; overflow: visible; }
+/* The stack remains an illustration, with one quiet leader indicating the layer. */
+.home-v2 .intro-device { display: flex; align-items: center; justify-content: center; min-width: 0; margin: 0; }
+.home-v2 .intro-device-body { position: relative; isolation: isolate; width: max-content; max-width: 100%; grid-template-columns: 150px max-content; gap: var(--space-6); }
+.home-v2 .intro-device-drawing { min-height: 0; height: 180px; max-height: none; overflow: visible; }
 .home-v2 .intro-device-link { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.home-v2 .intro-device-link path { fill: none; stroke: var(--muted-fg); stroke-width: 1; opacity: .55; vector-effect: non-scaling-stroke; }
+.home-v2 .intro-device-link path { fill: none; stroke: var(--muted-fg); stroke-width: 1; opacity: .28; vector-effect: non-scaling-stroke; }
 .home-v2 .intro-layer-grid { fill: url(#v2-introDeviceGrid); }
 .home-v2 .intro-layer-labels { flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: 0; padding: 0; }
 .home-v2 .intro-layer-labels li { position: relative; display: flex; height: var(--control-compact); gap: 0; white-space: nowrap; text-align: left; }
 .home-v2 .intro-layer-labels i { display: none; }
-.home-v2 .intro-layer-labels li > span:first-of-type { color: var(--foreground); }
-.home-v2 .intro-layer-labels .is-active > span:first-of-type { color: var(--primary); }
+.home-v2 .intro-layer-labels li > span:first-of-type { color: var(--pvk-chat-text); }
+.home-v2 .intro-layer-labels .is-active > span:first-of-type { color: var(--reference-blue-action-hover); }
 
-.home-v2-bottom { width: 100%; min-width: 0; justify-self: center; }
+.home-v2-bottom { width: 100%; max-width: 720px; min-width: 0; justify-self: center; }
 .home-v2-cases .case-grid { margin: 0; gap: var(--space-2); }
-.home-v2 .case-card { min-height: var(--control-compact); padding: var(--space-half) var(--space-3); gap: var(--space-2); background: var(--card); }
-.home-v2 .case-go { width: var(--space-3); height: var(--space-3); }
+.home-v2 .case-card { min-height: var(--control-compact); gap: var(--space-2); background: var(--card); }
+.home-v2 .case-go { width: var(--space-4); height: var(--space-4); }
 .home-v2-composer { position: relative; z-index: 2; width: 100%; margin-inline: auto; }
 .home-v2 .composer.is-hero { margin-top: 0; }
 .home-v2 .composer.is-hero .cmdbox .cmd-input { height: auto; min-height: 2lh; max-height: 4lh; }
-.home-v2 .composer > .chat-col { padding: var(--space-3) 0; }
+.home-v2 .composer > .chat-col { padding: var(--space-2) 0 var(--space-3); }
 .home-v2 .composer.is-hero .cmdbox > .composer-files { padding-bottom: 0; }
-
-@media (min-width: 1441px) {
-  .home-v2 { padding-inline: var(--space-8); }
-  .home-v2-overview { gap: var(--space-8); padding-block: var(--space-8); }
-  .home-v2-cards { gap: var(--space-4); }
+@media (max-width: 1250px) {
+  .home-v2 { padding-inline: var(--space-4); }
+  .home-v2 .intro-device-body { grid-template-columns: 128px max-content; gap: var(--space-4); }
 }
-@media (max-width: 1100px) {
-  .home-v2-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .home-v2-cards { grid-template-columns: minmax(0, 1fr); }
+  .home-v2 .hero-title { white-space: normal; }
 }
 @media (max-height: 740px) {
-  .home-v2-overview { gap: var(--space-4); padding-block: var(--space-3); }
+  .home-v2-overview { gap: var(--space-4); padding-block: var(--space-4); }
 }
-@media (max-height: 560px) {
-  .home-v2-overview { gap: var(--space-2); padding-block: var(--space-1); }
+@media (max-height: 640px) {
+  .home-v2-overview { padding-block: var(--space-2); }
+}
+
+
+/* Introductory emphasis is brief; the reading surface itself never moves. */
+.home-v2 .intro-device-layer { transition: opacity var(--motion-state) ease-out; }
+.home-v2 .agent-pill { transition: background-color var(--motion-state) ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .home-v2 .intro-device-layer, .home-v2 .agent-pill { transition: none; }
 }

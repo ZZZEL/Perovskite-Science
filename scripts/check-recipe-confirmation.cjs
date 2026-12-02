@@ -20,9 +20,33 @@ const sample = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/cas
     assert.equal(await page.locator('#tab-interface').isHidden(), true);
     assert.equal(await page.locator('[data-iw-pick]').count(), 0);
     assert.equal(await page.locator('.recipe-option').count(), 2);
+    const selectionFiles = () => page.locator('.assistant-row:has(.recipe-confirmation) .device-demo-message-artifacts .case-file');
+    assert.equal(await selectionFiles().count(), 0, 'The demo recipe-selection reply has no document outputs');
+    assert.equal(await page.locator('#chatStream .user-row .case-file').count(), 3, 'The original user attachments remain available');
     assert.equal(await page.locator('.recipe-option.is-selected').count(), 0);
     assert.equal(await page.locator('[data-adopt-recipe]:not(:disabled)').count(), 2);
     assert.deepEqual(await page.locator('[data-adopt-recipe]').allTextContents(), ['使用配方A', '使用配方B']);
+    const borders = () => page.locator('.recipe-option').evaluateAll(cards => cards.map(card => getComputedStyle(card).borderColor));
+    const neutralBorders = await borders();
+    const primary = await page.evaluate(() => {
+      const probe = document.createElement('span'); probe.style.color = 'var(--primary)'; document.body.append(probe);
+      const color = getComputedStyle(probe).color; probe.remove(); return color;
+    });
+    const sizes = () => page.locator('.recipe-option').evaluateAll(cards => cards.map(card => ({ width: card.getBoundingClientRect().width, height: card.getBoundingClientRect().height })));
+    const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const neutralSizes = await sizes();
+    await page.locator('[data-adopt-recipe]').first().hover();
+    await settle();
+    assert.deepEqual(await borders(), [primary, neutralBorders[1]], 'Only the corresponding button highlights its card');
+    assert.deepEqual(await sizes(), neutralSizes, 'Border feedback never changes card geometry');
+    await page.mouse.move(0, 0);
+    await settle();
+    assert.deepEqual(await borders(), neutralBorders, 'Unselected border returns to neutral on pointer exit');
+    await page.locator('[data-adopt-recipe]').first().focus();
+    await page.keyboard.press('Tab');
+    await settle();
+    assert.deepEqual(await borders(), [neutralBorders[0], primary], 'Keyboard focus highlights the corresponding card');
+    await page.locator('[data-adopt-recipe]').last().blur();
     const id = (await state()).id;
     const legacyDemo = await page.evaluate((id) => {
       const saved = JSON.parse(localStorage.getItem('pvk.conversations.v1'));
@@ -54,6 +78,7 @@ const sample = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/cas
     await page.reload({ waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('.recipe-option.is-selected').count(), 0);
     assert.equal((await state()).layers.length, 0, 'Reload must not adopt a recipe');
+    assert.equal(await selectionFiles().count(), 0, 'Saved pending demo selections also omit document outputs');
     await page.locator('[data-task="knowledge"]').click();
     assert.equal((await state()).recipeSelection, null);
     await page.locator(`[data-task="${id}"]`).click();
@@ -72,6 +97,8 @@ const sample = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/cas
     assert.match(await page.locator('.recipe-candidate').nth(1).locator('.recipe-adopted').getAttribute('aria-label'), /^已使用配方B：/);
     assert.equal(await page.locator('.recipe-adopted [data-icon="check"]').count(), 1);
     assert.equal(await page.locator('.recipe-option.is-selected').count(), 0);
+    await page.mouse.move(0, 0);
+    assert.deepEqual(await borders(), [neutralBorders[0], primary], 'The confirmed card retains the primary border after pointer exit');
     const users = await page.locator('#chatStream .is-user').count();
     await page.locator('.recipe-confirmation').evaluate((form) => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
     assert.equal(await page.locator('#chatStream .is-user').count(), users, 'Confirmation is committed once');
@@ -86,6 +113,8 @@ const sample = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/cas
     assert.equal(await page.locator('#researchInterface .iw-layer').count(), 7);
     assert.match(await page.locator('.recipe-adopted').getAttribute('aria-label'), /^已使用配方B：/);
     assert.equal(await page.locator('[data-adopt-recipe]').count(), 0, 'Reload preserves the confirmed icon state');
+    assert.deepEqual(await borders(), [neutralBorders[0], primary], 'Reload preserves the confirmed card border');
+    assert.equal(await selectionFiles().count(), 0, 'Confirmation and reload do not restore a document under the selection step');
 
     // Actual agent snapshot: explicit first/second pairing, not a Cartesian product.
     assert.equal(await receive(sample, true), true);

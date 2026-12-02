@@ -58,7 +58,7 @@
       { material: '2PACz', role: '界面修饰层', kind: 'interlayer' },
       { material: 'FA₀.₉₂Cs₀.₀₈PbI₃', role: '吸光层', composition: 'FA / Cs', ratio: '0.92 / 0.08', ratioBasis: 'A 位摩尔分数' },
       { material: 'C₆₀', role: '电子传输层' }, { material: 'SnO₂', role: '电子传输层' }, { material: 'Au', role: '金属电极' }
-    ],
+    ].map(PVKLayerTypes.normalize),
       source: source(2, '筛选范围确认', 'user'), evidenceIds: cursor >= 3 ? interfaceEvidence.map((e) => e.id) : [],
       fields: [{ name: '固定范围', value: '器件层序、Cs8、NiOx、电子传输侧与电极', status: '已确认' },
         { name: '变量', value: 'SAM 材料；不增加额外插层', status: '已确认' },

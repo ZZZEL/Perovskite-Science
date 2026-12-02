@@ -17,7 +17,7 @@
   const localPath = (path) => typeof path === 'string' && /^\.\/assets\/case-data\/[\w\u0080-\uffff/ .()-]+$/.test(path) && !path.includes('..');
   const textFormats = new Set(['TXT', 'MD', 'CSV', 'TSV', 'JSON']);
   const allowed = new Set(['PDF', 'DOC', 'DOCX', 'XLS', 'XLSX']);
-  let docs = [], removed = new Set(), categories = {}, db = null, pending = [], busy = false, initialized = false;
+  let docs = [], removed = new Set(), db = null, pending = [], busy = false, initialized = false;
   let groups = [], selected = null, query = '';
   let fileMenu = null, fileMenuTrigger = null;
   const expandedGroups = new Set();
@@ -25,13 +25,9 @@
   const hiddenKey = (sessionId, id) => JSON.stringify([sessionId, id]);
   const fileCategories = [
     { id: 'user', title: '我的上传', empty: '暂无' },
-    { id: 'ai', title: '对话输出', empty: '暂无' },
-    { id: 'training', title: '模型训练', empty: '暂无' }
+    { id: 'ai', title: '对话输出', empty: '暂无' }
   ];
-  const categoryOf = (file) => {
-    const purpose = categories[hiddenKey(file.sessionId, file.id)] ?? categories[file.referenceId] ?? file.resourceCategory;
-    return purpose === 'training' ? 'training' : file.origin === 'ai' ? 'ai' : 'user';
-  };
+  const categoryOf = (file) => file.origin === 'ai' ? 'ai' : 'user';
   const canDownload = (file) => file.blob instanceof Blob || typeof file.content === 'string' || localPath(file.path);
   const action = (name, label, symbol, attrs = '', disabled = false) => `<button type="button" class="ui-preview-action" data-kb-action="${name}" title="${esc(label)}" aria-label="${esc(label)}" ${attrs}${disabled ? ' disabled' : ''}>${icon(symbol)}</button>`;
   const csv = (columns, rows) => [columns.map((c) => typeof c === 'object' ? c.label || c.key : c), ...rows].map((row) => row.map((v) => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
@@ -117,7 +113,7 @@
       const group = result.find((g) => g.id === sessionId);
       const existing = group.files.find((f) => hiddenKey(sessionId, f.id) === reference.id || f.referenceId === reference.id);
       if (existing) { existing.kinds = [...new Set([...existing.kinds, '提及'])]; existing.messageIndex ??= messageIndex; }
-      else group.files.push({ ...file, resourceCategory: categoryOf(file) === 'training' ? 'training' : 'regular', id: 'ref:' + reference.id, referenceId: reference.id, sessionId, kinds: ['提及'], messageIndex });
+      else group.files.push({ ...file, id: 'ref:' + reference.id, referenceId: reference.id, sessionId, kinds: ['提及'], messageIndex });
     });
     if (!includeHidden) result.forEach((group) => { group.files = group.files.filter((file) => !removed.has(hiddenKey(group.id, file.id))); });
     const unassigned = docs.filter((d) => !d.demo && !used.has(d.id) && !sessions.some((s) => s.id === d.sessionId)).map((d) => ({ id: 'doc:' + d.id, documentId: d.id, name: d.title, origin: d.origin || 'user', resourceCategory: d.resourceCategory, content: d.text || undefined, blob: d.blob, size: d.size, kinds: ['提及'], sessionId: 'unassigned' })).filter((d) => includeHidden || !removed.has(hiddenKey('unassigned', d.id)));
@@ -298,7 +294,7 @@
         request.onupgradeneeded = () => { request.result.createObjectStore('documents', { keyPath: 'id' }); request.result.createObjectStore('settings'); };
         request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); request.onblocked = () => reject(new Error('存储被占用'));
       });
-      [docs, removed, categories] = await Promise.all([requestResult(db.transaction('documents').objectStore('documents').getAll()), requestResult(db.transaction('settings').objectStore('settings').get('resource-hidden-v1')).then((value) => new Set(value || [])), requestResult(db.transaction('settings').objectStore('settings').get('resource-categories-v1')).then((value) => value && typeof value === 'object' && !Array.isArray(value) ? value : {})]);
+      [docs, removed] = await Promise.all([requestResult(db.transaction('documents').objectStore('documents').getAll()), requestResult(db.transaction('settings').objectStore('settings').get('resource-hidden-v1')).then((value) => new Set(value || []))]);
       db.onversionchange = () => { db.close(); db = null; toast('本地存储连接已关闭，本次文件修改仅在当前页面有效'); };
     } catch (_) { db?.close(); db = null; toast('当前浏览器无法保存本地资料，本次修改仅在当前页面有效'); }
   }

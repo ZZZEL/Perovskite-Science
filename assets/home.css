@@ -1,13 +1,18 @@
 /* REE-Science hero, composer and compact scenario buttons; perovskite branding. */
 .view.view-home.active { display: flex; padding: 0; flex: 1; min-width: 0; }
-.view-home .chat-page.is-empty { width: 100%; min-height: 100dvh; height: auto; }
-.view-home .hero, .home-v2 .hero-brand, .home-v2-bottom { max-width: 800px; }
-.view-home .hero-partners { max-width: none; gap: var(--space-6); }
-.view-home .hero-logo { width: calc((100% - 49px) / 2); max-height: 80px; object-fit: contain; }
-.view-home .composer.is-hero { margin-top: var(--space-8); }
+.view-home .chat-page.is-empty { width: 100%; min-height: 0; height: 100dvh; justify-content: flex-start; padding: 0 var(--space-6); }
+.home-v2 .hero-brand, .home-v2-bottom { max-width: 800px; }
+.view-home .hero { position: relative; width: 100%; max-width: 720px; height: 100%; min-height: 0; }
+.view-home .hero-brand { position: absolute; inset-inline: 0; top: 25%; transform: translateY(-50%); }
+.view-home .home-entry { position: absolute; inset-inline: 0; top: 50%; padding-bottom: var(--space-6); }
+.view-home .hero-partners { max-width: none; justify-content: space-between; gap: 3%; }
+.view-home .hero-logo-frame { position: relative; display: block; flex: none; overflow: hidden; }
+.view-home .hero-logo { display: block; width: auto; max-height: none; object-fit: contain; }
+.view-home .home-entry .composer.is-hero { max-width: 720px; margin: 0 auto; }
 .view-home .composer > .chat-col { padding: 0; }
 .view-home .composer.is-hero .cmdbox > .composer-files { padding-bottom: 0; }
-.view-home .case-card, .home-v2 .case-card { border-radius: var(--corner-pill); }
+.view-home .case-grid { margin-top: var(--space-2); }
+.view-home .case-card, .home-v2 .case-card { padding: var(--space-2) var(--space-3); gap: var(--space-2); border-radius: var(--corner-pill); }
 .view-home .case-go, .home-v2 .case-go { flex: none; }
 .view-home .case-card:focus-visible, .home-v2 .case-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .workbench-empty { padding: var(--space-5); }

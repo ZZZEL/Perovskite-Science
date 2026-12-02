@@ -25,8 +25,9 @@
   const route = window.PVKAgentRoute;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const layers = [...page.querySelectorAll('[data-intro-layer]')];
+  layers.forEach(layer => { layer.dataset.layerCategory = layer.dataset.introLayer; });
   const labels = [...page.querySelectorAll('[data-intro-topic]')];
-  const agentText = ['规划目标与研究任务。', '整理文献与实验数据。', '探索组分与性能关系。', '筛选材料与优化界面。'];
+  const agentText = ['拆解问题，安排研究步骤', '从文献中找到可用证据', '找出更值得尝试的配方', '定位界面处的性能瓶颈'];
   agents.forEach((agent, index) => {
     agent.innerHTML = route.pill(route.identities[agent.dataset.agentIdentity], { primary: index === 0, showStatus: false });
     const description = document.createElement('p');
@@ -45,12 +46,12 @@
   const leader = document.createElementNS(svgNS, 'path');
   deviceLink.append(leader);
   device.prepend(deviceLink);
-  drawing.setAttribute('viewBox', '0 0 180 320');
+  drawing.setAttribute('viewBox', '0 0 210 256');
   ['metal', 'electron', 'perovskite', 'hole', 'transparent'].forEach((key, index) => {
     const top = [111, 157, 204, 252, 296][index] - 105;
     const layer = page.querySelector(`[data-intro-layer="${key}"]`);
     const placement = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    placement.setAttribute('transform', `translate(-31.8 ${50 + index * 44 - top * .22}) scale(.38 .22)`);
+    placement.setAttribute('transform', `translate(-48 ${12 + index * 36 - top * .4}) scale(.48 .4)`);
     layer.before(placement);
     placement.append(layer);
   });
@@ -65,7 +66,7 @@
     }
   }
   page.querySelector('.intro-lattice').innerHTML = points.join('');
-  let visible = false, timer = 0, step = 0, entrance = null, flows = [], geometry = '';
+  let visible = false, timer = 0, step = 0, entrance = null, flows = [], geometry = '', played = false;
   function stopMotion() {
     entrance?.kill(); entrance = null;
     flows.forEach(animation => animation.kill()); flows = [];
@@ -77,19 +78,19 @@
   }
   function playMotion(enter = false) {
     stopMotion();
-    if (!visible || document.hidden || reduced.matches || !window.gsap) return;
-    if (enter) entrance = route.animateEntrance(pills[0], paths.querySelectorAll('.agent-route-wire'), pills.slice(1));
+    if (!enter || !visible || document.hidden || reduced.matches || !window.gsap) return;
+    const duration = parseFloat(getComputedStyle(page).getPropertyValue('--motion-state')) / 1000;
+    entrance = window.gsap.fromTo(pills, { opacity: 0 }, { opacity: 1, duration, ease: 'power2.out', clearProps: 'opacity' });
     const identity = agents[step % agents.length].dataset.agentIdentity;
     paths.querySelectorAll('.agent-route-packet').forEach((packet, index) => {
-      if (identity === 'central' || packet.dataset.routeWire === identity) flows.push(route.animatePacket(packet, { index }));
+      if (identity === 'central' || packet.dataset.routeWire === identity) flows.push(route.animatePacket(packet, { index, repeat: false }));
     });
   }
   function paint() {
-    const index = step % agents.length;
-    const identity = agents[index].dataset.agentIdentity;
+    const index = step >= 5 ? 0 : step % agents.length;
     agents.forEach((agent, i) => agent.classList.toggle('is-active', i === index));
     pills.forEach((pill, i) => pill.classList.toggle('is-emphasized', i === index));
-    const key = labels[step % labels.length].dataset.introTopic;
+    const key = step >= 5 ? 'perovskite' : labels[step % labels.length].dataset.introTopic;
     labels.forEach(label => label.classList.toggle('is-active', label.dataset.introTopic === key));
     layers.forEach(layer => {
       const selected = layer.dataset.introLayer === key;
@@ -145,14 +146,16 @@
   function sync() {
     clearTimeout(timer);
     timer = 0;
-    if (!visible || document.hidden || reduced.matches) { stopMotion(); return; }
-    timer = setTimeout(() => { step++; paint(); playMotion(); sync(); }, 5000);
+    if (!visible || document.hidden || reduced.matches || step >= 5) { stopMotion(); return; }
+    timer = setTimeout(() => { step++; paint(); sync(); }, 900);
   }
   function setVisible(value, { animate = true } = {}) {
     if (visible === value) return;
     visible = value;
+    const firstEntry = visible && animate && !played && !reduced.matches;
+    if (visible) { step = firstEntry ? 0 : 5; played = true; paint(); }
     sync();
-    playMotion(visible && animate);
+    playMotion(firstEntry);
   }
   function restore() {
     if (form.parentElement !== dock) return;
@@ -176,19 +179,21 @@
     }
     dock.style.minHeight = '';
     casesDock.style.minHeight = '';
-    step = 0;
+    step = played || reduced.matches ? 5 : 0;
     paint();
     measure();
   }
   const resize = new ResizeObserver(measure);
   resize.observe(team);
   resize.observe(device);
-  document.addEventListener('visibilitychange', () => { sync(); playMotion(); });
-  reduced.addEventListener('change', () => { sync(); playMotion(); });
+  function settle() { step = 5; paint(); sync(); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) settle(); });
+  reduced.addEventListener('change', () => { if (reduced.matches) settle(); });
   document.fonts.ready.then(measure);
   // Editing and scrolling a draft should never turn the presentation page.
   dock.addEventListener('wheel', event => event.stopPropagation());
   dock.addEventListener('touchstart', event => event.stopPropagation(), { passive: true });
+  dock.addEventListener('focusin', settle);
   paint();
   window.PVKHomeV2 = { setVisible, prepare, restore, measure };
 })();

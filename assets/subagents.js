@@ -4,12 +4,15 @@
   let center;
   let session;
   let state = { opened: [], active: null };
-  let viewToggle, layout, revealMotion, overlayHost;
-  let composerPanel, composerRoute, composerToggle, overlayDemo, overlayRoute;
-  let transitionActive = false, restoringScroll = false, resizeFrame = 0;
+  let layout, revealMotion, overlayHost, workbenchAgentToggle;
+  let overlayDemo, overlayRoute;
+  let restoringScroll = false, resizeFrame = 0, avatarsInView = false;
   const panel = document.createElement('aside');
   panel.id = 'subagentPanel';
-  panel.className = 'subagent-panel subagent-overlay';
+  panel.className = 'subagent-panel subagent-workbench workbench-panel';
+  panel.dataset.workbenchPanel = 'agents';
+  panel.setAttribute('role', 'tabpanel');
+  panel.setAttribute('aria-labelledby', 'workbenchAgentToggle');
   panel.hidden = true;
   panel.inert = true;
   panel.setAttribute('aria-label', '智能体对话');
@@ -48,103 +51,53 @@
     const messages = stream.querySelectorAll('.subagent-message');
     if (messages.length) window.gsap?.set(messages, { clearProps: 'transform,opacity' });
   }
+  function syncAvatarMotion() {
+    if (!workbenchAgentToggle) return;
+    const shell = document.getElementById('workbenchShell');
+    workbenchAgentToggle.dataset.avatarMotion = avatarsInView && !document.hidden
+      && !reducedMotion.matches && !shell.hidden && !shell.inert ? 'running' : 'paused';
+  }
+
+  function syncWorkbenchAvatars() {
+    if (!workbenchAgentToggle) return;
+    const running = [];
+    const executing = new Set(window.PVKConversationFlow.executingAgents(session));
+    workbenchAgentToggle.querySelectorAll('.agent-stack-avatar').forEach((avatar) => {
+      const id = avatar.dataset.agentIdentity;
+      const agent = identities.find((item) => item.id === id);
+      const status = executing.has(id) ? 'running' : calls.find((call) => call.id === id)?.state || 'idle';
+      avatar.dataset.state = states.has(status) ? status : 'idle';
+      avatar.title = `${agent.name}，${window.PVKAgentRoute.statusLabel(avatar.dataset.state)}`;
+      if (avatar.dataset.state === 'running') running.push(agent.name);
+    });
+    workbenchAgentToggle.setAttribute('aria-label', `智能体${running.length ? `，${running.join('、')}正在运行` : ''}`);
+    syncAvatarMotion();
+  }
+
   function stopReveal() {
-    if (revealMotion) {
-      revealMotion.animations.forEach((animation) => animation.cancel());
-      revealMotion.layer.remove();
-      revealMotion.target.removeAttribute('data-transfer-hidden');
-    }
+    revealMotion?.animations.forEach((animation) => animation.cancel());
+    panel.removeAttribute('data-disclosure-transition');
     revealMotion = null;
-    transitionActive = false;
   }
 
-  function transferSnapshot() {
-    const card = revealMotion?.card || (isExpanded(session) ? overlayDemo : composerPanel);
-    const surface = revealMotion?.surface || card;
-    return {
-      rect: surface.getBoundingClientRect(),
-      nodes: new Map([...card.querySelectorAll('.agent-route-node')].map(node => [node.dataset.routeAgent, node.getBoundingClientRect()])),
-      toggle: card.querySelector('.subagent-view-toggle').getBoundingClientRect(),
-      opacity: panel.hidden ? 0 : Number(getComputedStyle(content).opacity)
-    };
-  }
-
-  function transferCard(from, expanded) {
-    const target = expanded ? overlayDemo : composerPanel;
-    const rect = target.getBoundingClientRect();
-    const layer = document.createElement('div');
-    layer.className = 'subagent-transfer';
-    layer.setAttribute('aria-hidden', 'true');
-    layer.inert = true;
-    Object.assign(layer.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
-    const surface = document.createElement('div');
-    surface.className = 'subagent-panel is-overview subagent-transfer-surface';
-    surface.style.background = getComputedStyle(target.querySelector('.agent-route')).background;
-    const card = target.cloneNode(true);
-    card.classList.add('subagent-transfer-content');
-    card.hidden = false;
-    card.removeAttribute('id');
-    card.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-    card.querySelectorAll('[style]').forEach(node => node.removeAttribute('style'));
-    card.toggleAttribute('data-expanded-graph', expanded);
-    card.querySelector('.agent-route').style.height = `${target.querySelector('.agent-route').getBoundingClientRect().height}px`;
-    layer.append(surface, card);
-    document.body.append(layer);
+  function reveal(animate = false) {
+    stopReveal();
+    if (!animate || document.hidden || reducedMotion.matches || panel.hidden) return;
     const css = getComputedStyle(panel);
-    const timing = { duration: parseFloat(css.getPropertyValue('--motion-dialog')), easing: css.getPropertyValue('--ease-in-out').trim(), fill: 'both' };
-    const animations = [];
-    const move = (element, start, end = 'translate(0px, 0px)') => {
-      animations.push(element.animate([{ transform: start }, { transform: end }], timing));
-    };
-    // Only the surface changes size; text and capsules translate without scaling.
-    move(surface, `scale(${from.rect.width / rect.width}, ${from.rect.height / rect.height})`, 'scale(1, 1)');
-    const positions = new Map();
-    card.querySelectorAll('.agent-route-node').forEach(node => {
-      const next = node.getBoundingClientRect(), previous = from.nodes.get(node.dataset.routeAgent);
-      positions.set(node.dataset.routeAgent, next);
-      move(node, `translate(${previous.left - from.rect.left - (next.left - rect.left)}px, ${previous.top - from.rect.top - (next.top - rect.top)}px)`);
+    panel.setAttribute('data-disclosure-transition', '');
+    const animation = panel.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: parseFloat(css.getPropertyValue('--motion-state')),
+      easing: 'cubic-bezier(0.23, 1, 0.32, 1)'
     });
-    const button = card.querySelector('.subagent-view-toggle'), nextButton = button.getBoundingClientRect();
-    move(button, `translate(${from.toggle.left - from.rect.left - (nextButton.left - rect.left)}px, ${from.toggle.top - from.rect.top - (nextButton.top - rect.top)}px)`);
-    const canvas = card.querySelector('.agent-route-canvas').getBoundingClientRect();
-    const root = positions.get('central'), previousRoot = from.nodes.get('central');
-    // A newly revealed destination may not have completed its observer draw yet.
-    // Construct this transient SVG from measured nodes rather than stale paths.
-    const wires = card.querySelector('.agent-route-wires');
-    wires.setAttribute('width', String(canvas.width));
-    wires.setAttribute('height', String(canvas.height));
-    wires.innerHTML = [...positions.keys()].filter(id => id !== 'central').map(id =>
-      `<path class="agent-route-wire" data-route-wire="${id}"/>`).join('');
-    card.querySelectorAll('.agent-route-wire').forEach(wire => {
-      const child = positions.get(wire.dataset.routeWire), previousChild = from.nodes.get(wire.dataset.routeWire);
-      const x = root.right - canvas.left, y = root.top + root.height / 2 - canvas.top;
-      const endX = child.left - canvas.left, endY = child.top + child.height / 2 - canvas.top, midX = (x + endX) / 2;
-      wire.setAttribute('d', `M ${x} ${y} C ${midX} ${y} ${midX} ${endY} ${endX} ${endY}`);
-      const scale = (previousChild.left - previousRoot.right) / (child.left - root.right);
-      const shift = previousRoot.right - from.rect.left - (canvas.left - rect.left) - scale * x;
-      const shiftY = previousRoot.top + previousRoot.height / 2 - from.rect.top - (root.top + root.height / 2 - rect.top);
-      const spread = endY - y;
-      const previousSpread = previousChild.top + previousChild.height / 2 - previousRoot.top - previousRoot.height / 2;
-      const scaleY = Math.abs(spread) > 0.1 ? previousSpread / spread : 1;
-      move(wire, `matrix(${scale}, 0, 0, ${scaleY}, ${shift}, ${shiftY + (1 - scaleY) * y})`, 'matrix(1, 0, 0, 1, 0, 0)');
-    });
-    move(layer, `translate(${from.rect.left - rect.left}px, ${from.rect.top - rect.top}px)`);
-    animations.push(content.animate([{ opacity: from.opacity }, { opacity: expanded ? 1 : 0 }], timing));
-    target.setAttribute('data-transfer-hidden', '');
-    revealMotion = { animations, layer, card, surface, target };
-    const current = revealMotion;
-    animations.at(-1).onfinish = () => {
-      if (revealMotion !== current) return;
-      stopReveal();
-      syncToggle();
-    };
+    const current = revealMotion = { animations: [animation] };
+    animation.onfinish = () => { if (revealMotion === current) stopReveal(); };
   }
   new IntersectionObserver(([entry]) => {
     messagesInView = entry.isIntersecting;
     if (!messagesInView) stopMessageMotion();
   }).observe(conversation);
-  reducedMotion.addEventListener('change', () => { stopMessageMotion(); stopReveal(); syncToggle(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { stopMessageMotion(); stopReveal(); syncToggle(); } });
+  reducedMotion.addEventListener('change', () => { stopMessageMotion(); stopReveal(); syncToggle(); syncAvatarMotion(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { stopMessageMotion(); stopReveal(); syncToggle(); } syncAvatarMotion(); });
   conversation.addEventListener('scroll', () => {
     if (!conversation.clientHeight || restoringScroll || !isExpanded(session)) return;
     state.scrollTop = conversation.scrollTop;
@@ -155,35 +108,17 @@
     conversation.scrollTop = state.followLatest !== false ? conversation.scrollHeight : state.scrollTop || 0;
   }).observe(conversation);
 
-  function createToolbar(id) {
-    const toolbar = document.createElement('div');
-    toolbar.className = 'subagent-toolbar';
-    toolbar.hidden = true;
-    toolbar.setAttribute('role', 'group');
-    toolbar.setAttribute('aria-label', '智能体显示控件');
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.id = id;
-    toggle.className = 'subagent-view-toggle';
-    toggle.setAttribute('aria-controls', 'subagentPanel');
-    toggle.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="subagent-view-expand" d="M14 3h7v7m0-7-7 7M10 21H3v-7m0 7 7-7"/><path class="subagent-view-overview" d="M21 10h-7V3m0 7 7-7M3 14h7v7m0-7-7 7"/></svg>';
-    toggle.addEventListener('click', (event) => setMode(isExpanded(session) ? 'overview' : 'expanded', { animate: event.detail > 0 }));
-    toolbar.append(toggle);
-    return { toolbar, toggle };
-  }
-
-  function createDemo(id, label, toggleId) {
+  function createDemo(id, label) {
     const card = document.createElement('aside');
     card.id = id;
     card.className = 'subagent-panel is-overview subagent-composer-panel';
     card.setAttribute('aria-label', label);
-    const controls = createToolbar(toggleId);
     const graph = document.createElement('div');
     graph.className = 'agent-route';
     graph.setAttribute('role', 'group');
     graph.setAttribute('aria-label', '智能体执行状态');
-    card.append(controls.toolbar, graph);
-    return { card, toggle: controls.toggle,
+    card.append(graph);
+    return { card,
       route: window.PVKAgentRoute.create(graph, { direction: 'horizontal', statusPresentation: 'spinner' }) };
   }
 
@@ -201,18 +136,15 @@
       if (event.key === 'Escape' && isExpanded(session)) { event.preventDefault(); setMode('overview'); }
     };
     panel.addEventListener('keydown', collapseOnEscape);
-    // Both presentations share the same renderer, geometry and call snapshot.
-    const composerColumn = main.querySelector('.composer > .chat-col');
-    ({ card: composerPanel, route: composerRoute, toggle: composerToggle } = createDemo(
-      'composerAgentPanel', '智能体演示（输入框版）', 'composerAgentViewToggle'));
-    composerPanel.hidden = true;
-    composerColumn.insertBefore(composerPanel, composerColumn.querySelector('.cmdbox'));
-    composerPanel.addEventListener('keydown', collapseOnEscape);
-    ({ card: overlayDemo, route: overlayRoute, toggle: viewToggle } = createDemo(
-      'overlayAgentPanel', '智能体演示（完整对话版）', 'subagentClose'));
+    // The workbench owns the only execution diagram; the composer stays compact.
+    ({ card: overlayDemo, route: overlayRoute } = createDemo(
+      'overlayAgentPanel', '智能体演示（完整对话版）'));
     panel.insertBefore(overlayDemo, content);
     const shell = document.getElementById('workbenchShell');
     const header = shell.querySelector('.workbench-header');
+    header.setAttribute('role', 'tablist');
+    header.setAttribute('aria-label', '任务工作台');
+    header.addEventListener('keydown', collapseOnEscape);
     const makeWorkbenchControl = (id, label, arrow) => {
       const button = document.createElement('button');
       button.id = id;
@@ -229,6 +161,8 @@
     reopen.hidden = true;
     center.append(reopen);
     const tabs = header.querySelector('.workbench-tabs');
+    tabs.setAttribute('role', 'presentation');
+    tabs.removeAttribute('aria-label');
     const navigation = document.createElement('div');
     navigation.className = 'workbench-navigation';
     navigation.addEventListener('wheel', (event) => {
@@ -241,6 +175,28 @@
     }, { passive: false });
     header.insertBefore(navigation, tabs);
     navigation.append(tabs);
+    const agentEntry = document.createElement('div');
+    agentEntry.className = 'workbench-agent-entry';
+    workbenchAgentToggle = document.createElement('button');
+    workbenchAgentToggle.id = 'workbenchAgentToggle';
+    workbenchAgentToggle.type = 'button';
+    workbenchAgentToggle.className = 'workbench-agent-button workbench-tab tab wp-tab';
+    workbenchAgentToggle.dataset.workbenchTab = 'agents';
+    workbenchAgentToggle.setAttribute('role', 'tab');
+    workbenchAgentToggle.setAttribute('aria-controls', 'subagentPanel');
+    workbenchAgentToggle.setAttribute('aria-label', '智能体');
+    workbenchAgentToggle.title = '智能体';
+    workbenchAgentToggle.innerHTML = `<span>智能体</span><span class="workbench-agent-avatars" aria-hidden="true">${identities.map(window.PVKAgentRoute.avatar).join('')}</span>`;
+    agentEntry.append(workbenchAgentToggle);
+    new IntersectionObserver(([entry]) => {
+      avatarsInView = entry.isIntersecting;
+      syncAvatarMotion();
+    }).observe(workbenchAgentToggle);
+    const divider = document.createElement('span');
+    divider.className = 'workbench-agent-divider';
+    divider.setAttribute('aria-hidden', 'true');
+    header.insertBefore(agentEntry, navigation);
+    header.insertBefore(divider, navigation);
     const results = document.createElement('section');
     results.id = 'workbenchResults';
     results.className = 'workbench-results';
@@ -248,7 +204,7 @@
     results.append(...shell.childNodes);
     shell.append(results);
     overlayHost = shell.parentElement;
-    overlayHost.append(panel);
+    document.getElementById('workbenchPane').append(panel);
     const observer = new ResizeObserver(() => {
       revealNavigation(tabs.querySelector('.tab.active'));
     });
@@ -268,11 +224,10 @@
     const shell = document.getElementById('workbenchShell');
     const available = Boolean(session);
     const workbenchOpen = available && session.workbench?.open !== false;
-    const rightVisible = workbenchOpen || isExpanded(session) || transitionActive;
+    const rightVisible = workbenchOpen;
     layout.classList.add('has-agent-layout');
     layout.classList.remove('agents-expanded', 'agents-overview');
-    // Keep the covered workbench mounted and measured during agent transfers.
-    // Opening the transcript temporarily reveals this host without changing its preference.
+    // All workbench tabs share the same independently sized host.
     shell.hidden = !rightVisible;
     overlayHost.hidden = !rightVisible;
     layout.classList.toggle('workbench-collapsed', !rightVisible);
@@ -282,7 +237,7 @@
     reopen.hidden = !available || rightVisible;
     reopen.setAttribute('aria-expanded', String(workbenchOpen));
     const sizes = window.PVKWorkbenchShell.resolveWidths(layout, { expanded: false, rightVisible, resized });
-    const gap = parseFloat(getComputedStyle(layout).getPropertyValue('--space-1'));
+    const gap = parseFloat(getComputedStyle(layout).getPropertyValue('--workbench-divider-width'));
     shell.style.width = `${sizes.result}px`;
     layout.style.gridTemplateColumns = rightVisible ? `minmax(${sizes.flowMin}px, 1fr) ${gap}px ${sizes.result}px` : 'minmax(0, 1fr)';
     layout.style.gridTemplateRows = 'minmax(0, 1fr)';
@@ -302,37 +257,30 @@
   }
 
   function modeFor(next) {
-    const preference = next?.subagentWorkbench;
-    return preference?.mode === 'expanded' || !preference?.mode && preference?.expanded === true ? 'expanded' : 'overview';
+    return next?.tab === 'agents' && next.workbench?.open !== false ? 'expanded' : 'overview';
   }
   function isExpanded(next) { return modeFor(next) === 'expanded'; }
 
   function syncToggle() {
-    if (!viewToggle) return;
+    if (!workbenchAgentToggle) return;
     const available = Boolean(session);
+    const selected = available && session.tab === 'agents';
     const expanded = available && isExpanded(session);
     const wasHidden = panel.hidden;
-    panel.hidden = !available || (!expanded && !transitionActive);
+    if (!expanded) { stopReveal(); stopMessageMotion(); }
+    panel.hidden = !expanded;
     panel.inert = !expanded;
     panel.dataset.mode = expanded ? 'expanded' : 'overview';
-    panel.classList.toggle('is-expanded', expanded);
-    content.hidden = panel.hidden;
-    detail.hidden = panel.hidden;
-    viewToggle.parentElement.hidden = false;
-    viewToggle.hidden = false;
-    viewToggle.setAttribute('aria-label', '收起智能体对话');
-    viewToggle.title = '收起智能体对话';
-    viewToggle.setAttribute('aria-expanded', String(expanded));
-    const shell = document.getElementById('workbenchShell');
-    shell.inert = expanded || transitionActive;
-    composerPanel.hidden = !available || expanded;
-    composerPanel.dataset.mode = panel.dataset.mode;
-    composerToggle.parentElement.hidden = !available;
-    composerToggle.setAttribute('aria-expanded', String(expanded));
-    composerToggle.setAttribute('aria-label', expanded ? '关闭智能体对话' : '展开智能体对话');
-    composerToggle.title = composerToggle.getAttribute('aria-label');
+    content.hidden = !expanded;
+    detail.hidden = !expanded;
+    state.mode = panel.dataset.mode;
+    state.expanded = expanded;
+    document.getElementById('workbenchShell').inert = false;
+    workbenchAgentToggle?.removeAttribute('aria-expanded');
+    workbenchAgentToggle?.setAttribute('aria-selected', String(selected));
     refreshLayout();
-    if (wasHidden && !panel.hidden) {
+    syncAvatarMotion();
+    if (wasHidden && expanded) {
       restoringScroll = true;
       conversation.scrollTop = state.followLatest !== false ? conversation.scrollHeight : state.scrollTop || 0;
       requestAnimationFrame(() => { restoringScroll = false; });
@@ -341,25 +289,14 @@
 
   function setMode(mode, { animate = false } = {}) {
     if (!session || !center || !['overview', 'expanded'].includes(mode)) return;
-    const expanded = mode === 'expanded';
-    if (expanded === isExpanded(session)) return;
-    const restoreFocus = !expanded && (panel.contains(document.activeElement) || composerPanel.contains(document.activeElement));
-    const shouldAnimate = animate && !document.hidden && !reducedMotion.matches;
-    const from = shouldAnimate ? transferSnapshot() : null;
-    if (!expanded && conversation.clientHeight) {
-      state.scrollTop = conversation.scrollTop;
-      state.followLatest = conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight <= 24;
+    if (mode === 'expanded') {
+      window.PVKWorkbenchContext?.selectTab('agents', { animate });
+      workbenchAgentToggle.focus({ preventScroll: true });
+    } else {
+      const previous = session.workbench?.agentReturnTab;
+      window.PVKWorkbenchContext?.selectTab(previous || 'interface');
+      (document.querySelector('.workbench-tab.active') || workbenchAgentToggle).focus({ preventScroll: true });
     }
-    stopReveal();
-    transitionActive = shouldAnimate;
-    if (!expanded) stopMessageMotion();
-    state.mode = mode;
-    state.expanded = expanded;
-    syncToggle();
-    window.PVKWorkbenchContext?.save();
-    if (expanded) viewToggle.focus({ preventScroll: true });
-    else if (restoreFocus) composerToggle.focus({ preventScroll: true });
-    if (shouldAnimate) transferCard(from, expanded);
   }
 
   function setSections(hasResults, hasAgents) {
@@ -370,17 +307,18 @@
   }
 
   function syncView() {
-    // This is a live demonstration: execution drives emphasis, never a selection.
+    syncWorkbenchAvatars();
+    // The transcript is scoped; the demonstration still reflects live execution.
     const latest = mergedMessages(renderedAgents).at(-1)?.agent.id;
     const active = renderedAgents.find((agent) => agent.state === 'running')?.id || latest || null;
     state.active = active;
     const hasMessages = renderedAgents.some((agent) => agent.messages.length);
     panel.querySelector('.subagent-panel-empty').hidden = hasMessages;
     panel.querySelector('.subagent-panel-empty').textContent = calls.some((call) => call.state === 'running')
-      ? '智能体正在执行，等待返回消息' : '等待子智能体开始执行';
+      ? '本轮智能体正在执行，等待返回消息' : '本轮暂无对应智能体消息';
     panel.querySelector('.subagent-conversations').hidden = !hasMessages;
     conversation.dataset.activeAgent = active || '';
-    composerRoute?.update({ agents: renderedAgents, sessionKey: session?.id });
+    conversation.setAttribute('aria-label', '本轮全部智能体对话');
     overlayRoute?.update({ agents: renderedAgents, sessionKey: session?.id });
     syncToggle();
     window.PVKWorkbenchShell?.paintTabs();
@@ -417,14 +355,54 @@
       : timed ? timestamp(a.message) - timestamp(b.message) : 0) || positions.get(a.key) - positions.get(b.key));
   }
 
+  function exchangesFor(message, id) {
+    const seen = new Set();
+    return (window.PVKConversationFlow?.agentExchanges(message, id) || []).filter((entry) => {
+      const key = Number.isFinite(entry.sequence) ? `sequence:${entry.sequence}` : `request:${entry.request}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+  function latestScope() {
+    for (let index = (session?.messages.length || 0) - 1; index >= 0; index--) {
+      const message = session.messages[index];
+      if (message.role === 'assistant' && identities.some((agent) => exchangesFor(message, agent.id).length))
+        return { messageIndex: index };
+    }
+    return null;
+  }
+  function scopedMessages(call) {
+    const scope = state.scope;
+    const message = session?.messages[scope?.messageIndex];
+    if (!message) return [];
+    const sources = exchangesFor(message, call.id);
+    const sequences = new Set(sources.filter((entry) => Number.isFinite(entry.sequence)).map((entry) => entry.sequence));
+    const texts = sources.filter((entry) => !Number.isFinite(entry.sequence)).map((entry) => entry.request);
+    const prior = session.messages.slice(0, scope.messageIndex).flatMap((entry) => exchangesFor(entry, call.id))
+      .filter((entry) => !Number.isFinite(entry.sequence)).map((entry) => entry.request);
+    const occurrences = new Map();
+    let include = false;
+    return (call.messages || []).filter((entry) => {
+      if (entry.role === 'request') {
+        const occurrence = occurrences.get(entry.text) || 0;
+        occurrences.set(entry.text, occurrence + 1);
+        const skipped = prior.filter((text) => text === entry.text).length;
+        include = sequences.has(entry.sequence) || texts.includes(entry.text)
+          && occurrence >= skipped && occurrence < skipped + texts.filter((text) => text === entry.text).length;
+      }
+      return include;
+    });
+  }
   function render() {
     const agents = visibleAgents().map((identity) => {
       const call = calls.find((item) => item.id === identity.id);
-      return { ...identity, state: states.has(call?.state) ? call.state : 'idle', messages: Array.isArray(call?.messages) ? call.messages : [] };
+      return { ...identity, state: states.has(call?.state) ? call.state : 'idle', messages: call ? scopedMessages(call) : [] };
     });
     renderedAgents = agents;
     const body = mergedMessages(agents).map(({ message, agent, key }) => messageBubble(message, agent, key)).join('');
-    const changedSession = stream.dataset.session !== (session?.id || '');
+    const scopeKey = state.scope ? String(state.scope.messageIndex) : '';
+    const changedSession = stream.dataset.session !== (session?.id || '') || stream.dataset.scope !== scopeKey;
     const top = changedSession ? state.scrollTop || 0 : conversation.scrollTop;
     if (stream.dataset.snapshot !== body || changedSession) {
       if (changedSession) stopMessageMotion();
@@ -455,35 +433,43 @@
       }
     }
     stream.dataset.session = session?.id || '';
+    stream.dataset.scope = scopeKey;
     syncView();
     conversation.scrollTop = state.followLatest !== false ? conversation.scrollHeight : top;
   }
 
-  function open(id, sequence) {
-    if (!calls.length || !center) return;
+  function open(id, sequence, messageIndex) {
+    if (!session || !center) return;
+    const scope = Number.isInteger(messageIndex) && session.messages[messageIndex]?.role === 'assistant'
+      ? { messageIndex } : latestScope();
+    if (!scope) return;
+    const changed = JSON.stringify(state.scope) !== JSON.stringify(scope);
+    state.scope = scope;
     state.opened = visibleAgents().map((agent) => agent.id);
+    if (changed) { stopMessageMotion(); state.scrollTop = 0; state.followLatest = false; }
     render();
     setMode('expanded');
-    if (Number.isFinite(sequence)) {
-      const target = stream.querySelector(`[data-subagent="${id}"][data-sequence="${sequence}"]`);
-      if (target) {
-        state.followLatest = false;
-        conversation.scrollTop += target.getBoundingClientRect().top - conversation.getBoundingClientRect().top
-          - parseFloat(getComputedStyle(conversation).paddingTop);
-        state.scrollTop = conversation.scrollTop;
-      }
-    }
+    conversation.focus({ preventScroll: true });
+    if (changed) conversation.scrollTop = 0;
+    window.PVKWorkbenchContext?.save();
   }
 
   function close() {
     setMode('overview');
   }
   window.PVKSubagents = {
-    mount, open, close, syncView, revealNavigation, hasActivity, isExpanded, setSections, refreshLayout,
+    mount, open, close, reveal, syncView, revealNavigation, hasActivity, isExpanded, setSections, refreshLayout,
     setConversation(next) {
       if (session?.id !== next.id) stopReveal();
       session = next;
       state = session.subagentWorkbench || (session.subagentWorkbench = { opened: [], active: null });
+      if (!state.integratedTab) {
+        if (state.mode === 'expanded' || state.expanded === true) {
+          session.tab = 'agents';
+          session.workbench = { ...session.workbench, open: true };
+        }
+        state.integratedTab = true;
+      }
       const mode = modeFor(session);
       const migrated = state.mode !== mode || state.expanded !== (mode === 'expanded');
       state.mode = mode;
@@ -494,6 +480,8 @@
       const script = session.caseStudy ? window.PVKDemoCases.forSession(session) : null;
       agentIds = script ? [...new Set([...script.agents, ...(session.layerCompositionRuns?.length ? ['composition'] : [])])] : identities.map((agent) => agent.id);
       calls = callsFor(session);
+      if (session.messages[state.scope?.messageIndex]?.role !== 'assistant') state.scope = latestScope();
+      if (state.scope) delete state.scope.agentId;
       state.opened = state.opened.filter((id) => agentIds.includes(id));
       calls.filter((call) => agentIds.includes(call.id) && (call.state === 'running' || call.messages?.length))
         .forEach((call) => { if (!state.opened.includes(call.id)) state.opened.push(call.id); });

@@ -2,7 +2,6 @@
   'use strict';
   const clone = (value) => JSON.parse(JSON.stringify(value));
   const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const roles = { 'Metal Electrode': '金属电极', ETL: '电子传输层', Perovskite: '吸光层', PVK: '吸光层', HTL: '空穴传输层', TCO: '透明电极' };
   const orders = ['substrate_to_electrode', 'electrode_to_substrate'];
 
   // Legacy positional pairing is explicit: a comma is not generally a recipe delimiter.
@@ -18,7 +17,7 @@
     return {
       revision: payload.revision,
       recipes: [0, 1].map((choice) => ({ id: `recipe-${choice + 1}`, title: `配方${choice === 0 ? '一' : '二'}`, layerOrder: 'substrate_to_electrode',
-        layers: ordered.map((layer, index) => ({ id: `recipe-${choice + 1}-layer-${index}`, role: roles[layer.role] || layer.role, material: choices[index][choice], sourcePosition: layer.position })) }))
+        layers: ordered.map((layer, index) => PVKLayerTypes.normalize({ id: `recipe-${choice + 1}-layer-${index}`, role: layer.role, material: choices[index][choice], sourcePosition: layer.position })) }))
     };
   }
   function normalize(payload) {
@@ -35,7 +34,7 @@
       if (layers.some((layer) => typeof layer.material !== 'string' || !layer.material.trim() || typeof layer.role !== 'string' || !layer.role.trim() || /[,，]/.test(layer.material))) throw new Error('每套配方的每层必须明确为一个材料选项；不能包含逗号拼接的候选。混合材料请用明确的组成表达。');
       if (entry.layerOrder === 'electrode_to_substrate') layers.reverse();
       return { ...clone(entry), id, title: entry.title || `配方 ${index + 1}`, layerOrder: 'substrate_to_electrode',
-        layers: layers.map((layer, position) => ({ ...layer, id: layer.id || `${id}-layer-${position}`, role: roles[layer.role] || layer.role, material: layer.material.trim(), position })) };
+        layers: layers.map((layer, position) => PVKLayerTypes.normalize({ ...layer, id: layer.id || `${id}-layer-${position}`, material: layer.material.trim(), position })) };
     });
   }
   function create(payload, sourceMessageIndex, options = {}) {
@@ -59,7 +58,7 @@
     if (!candidate) return null;
     selection.status = 'confirmed'; selection.confirmedId = candidate.id;
     selection.confirmationMessageIndex = session.messages.length;
-    return clone(candidate);
+    return { ...clone(candidate), layers: candidate.layers.map(PVKLayerTypes.normalize) };
   }
   function render(message, session, index) {
     const selection = [...(session.recipeSelectionHistory || []), session.recipeSelection].find((entry) => entry?.sourceMessageIndex === index);
@@ -77,9 +76,9 @@
         const label = `配方${number < 26 ? String.fromCharCode(65 + number) : number + 1}`;
         const action = adopted
           ? `<span class="recipe-adopted" role="img" aria-label="已使用${label}：${escape(candidate.title)}" title="已使用${label}">${REEVisuals.icon('check')}</span>`
-          : readonly ? '' : `<button type="submit" class="btn btn-sm recipe-adopt" value="${escape(candidate.id)}" data-adopt-recipe aria-label="使用${label}：${escape(candidate.title)}">使用${label}</button>`;
+          : readonly ? '' : `<button type="submit" class="btn btn-ghost btn-sm recipe-adopt" value="${escape(candidate.id)}" data-adopt-recipe aria-label="使用${label}：${escape(candidate.title)}">使用${label}</button>`;
         return `<div class="recipe-candidate"><article class="recipe-option" aria-label="${label}：${escape(candidate.title)}，层序从基底到顶电极">
-          <ol class="recipe-layers">${candidate.layers.map((layer) => `<li><h4 class="recipe-role">${escape(layer.role)}</h4><span class="recipe-material">${escape(layer.material)}</span></li>`).join('')}</ol>
+          <ol class="recipe-layers">${candidate.layers.map((layer) => `<li><h4 class="recipe-role">${escape(PVKLayerTypes.category(layer.role, layer.material).label)}</h4><span class="recipe-material">${escape(layer.material)}</span></li>`).join('')}</ol>
         </article><div class="recipe-option-actions">${action}</div></div>`;
       }).join('')}</div>
       <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">${confirmed ? `已使用：${escape(selected?.title)}` : superseded ? '候选已更新，请使用最新候选配方。' : '使用整套配方生成器件结构。'}</p>
@@ -88,7 +87,7 @@
   function structureObject(session) {
     const candidate = chosen(session);
     if (!candidate) return null;
-    return { id: `${session.recipeSelection.id}-${candidate.id}`, title: candidate.title, scope: 'complete', layers: clone(candidate.layers),
+    return { id: `${session.recipeSelection.id}-${candidate.id}`, title: candidate.title, scope: 'complete', layers: candidate.layers.map(layer => PVKLayerTypes.normalize(clone(layer))),
       source: { messageIndex: session.recipeSelection.confirmationMessageIndex, role: 'user', label: '配方确认' } };
   }
   function process(data, session) {
@@ -101,7 +100,7 @@
     return { recipes: [
       { id: 'demo-double-interlayer', title: '七层配方 · MeO-DPPACz', layerOrder: 'substrate_to_electrode', layers: clone(reference.layers) },
       { id: 'demo-no-interlayer', title: '七层配方 · 2PACz 对照', layerOrder: 'substrate_to_electrode',
-        layers: reference.layers.map((layer) => /SAM|界面处理|界面修饰/.test(layer.role) ? { ...clone(layer), material: '2PACz' } : clone(layer)) }
+        layers: reference.layers.map((layer) => /PACz|PADBC/i.test(layer.material) ? { ...clone(layer), material: '2PACz' } : clone(layer)) }
     ] };
   }
   const demoIntroduction = '**已整理两套七层配方。**\n\n两套均按基底到顶电极排列：FTO / NiOx / SAM / 钙钛矿 / C₆₀ / SnO₂ / Au。配方A使用 MeO-DPPACz，配方B使用 2PACz 作为 SAM 对照；当前结构不加入 Al₂O₃。各层厚度待实验确定，图中薄层与普通层按 1∶2 示意展示。Cs8 是待验证的案例候选。[D1–D3]\n\n使用配方后，可在“器件结构”中选中材料层，点击“分析组分”。';

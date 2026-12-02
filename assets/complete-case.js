@@ -8,8 +8,8 @@
     ['FTO', '透明电极'], ['NiOx', '空穴传输层'], ['MeO-DPPACz', '界面处理'],
     ['FA₀.₉₂Cs₀.₀₈PbI₃', '吸光层'],
     ['C₆₀', '电子传输层'], ['SnO₂', '电子传输层'], ['Au', '金属电极']
-  ].map(([material, role], index) => ({ id: `case-layer-${index}`, material, role, thickness: null,
-    color: ['#6f99bc', '#709d82', '#b08d54', '#8ba8c5', '#d28a70', '#8ba8c5', '#6b8fb3', '#536f96', '#b89448'][index],
+  ].map(([material, role], index) => PVKLayerTypes.normalize({ id: `case-layer-${index}`, material, role, thickness: null,
+    kind: role === '界面处理' ? 'interlayer' : 'layer',
     note: role === '界面处理' ? 'SAM 材料薄层；厚度待实验确定' : '七层案例候选材料；厚度待确定' }));
   const steps = [
     { title: '提出研究目标', user: '我想设计一款能够在 100 °C 下长期运行的反式钙钛矿太阳能电池。当前考虑 FAPbI₃ 基体系，希望重点优化 Cs 掺杂比例、空穴传输界面和器件稳定性。请根据我上传的论文和器件数据给出方案。',

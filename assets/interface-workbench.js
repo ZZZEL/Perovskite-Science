@@ -99,13 +99,6 @@
   const isComplete = (object) => object.scope === 'complete';
   const scopeLabel = (object) => isComplete(object) ? '完整结构' : '局部结构';
   const value = (input, fallback = missing) => input == null || typeof input === 'object' || !String(input).trim() || /^(未报告|未提供|未注明|未标注|不适用|[-—–]+)$/.test(String(input).trim()) ? fallback : String(input);
-  function roleFor(material) {
-    if (/^NiO[xₓ]?$/i.test(material)) return '空穴传输层';
-    if (/Perovskite|钙钛矿|^PVK$|^FA|^Cs/i.test(material)) return '吸光层';
-    if (/PACz|PADBC|SAM|MeO-Ph|MeO-DPPACz/i.test(material)) return '界面修饰层';
-    if (/^C[₆6][₀0]$|^SnO[₂2]$/.test(material)) return '电子传输层';
-    return missing;
-  }
   function layerInput(input, extra = {}) {
     return { ...(typeof input === 'string' ? { material: input } : input), ...extra };
   }
@@ -126,7 +119,7 @@
     }
     let number = 0;
     const layers = raw.filter((layer) => layer && typeof layer.material === 'string' && layer.material.trim()).map((layer, index) => ({
-      ...layer, index, role: layer.role || roleFor(layer.material), number: layer.kind === 'substrate' ? null : ++number
+      ...PVKLayerTypes.normalize(layer), index, number: layer.kind === 'substrate' ? null : ++number
     }));
     return { layers, count: number };
   }
@@ -163,7 +156,7 @@
       return nm <= 10 ? 'thin' : 'thick';
     }
     // Qualitative display classes do not assign a numerical thickness.
-    if (layer.kind === 'interlayer' || /SAM|PACz|修饰|界面处理/i.test(layer.role + ' ' + layer.material)) return 'thin';
+    if (layer.kind === 'interlayer' || /SAM|PACz|修饰|界面处理/i.test(layer.role + ' ' + (layer.sourceRole || '') + ' ' + layer.material)) return 'thin';
     return 'thick';
   }
   function properties(rows) {
@@ -206,8 +199,8 @@
     return `<figure class="iw-diagram"><div class="iw-stack" role="group" aria-label="${scopeLabel(object)}，顶电极侧在上，基底侧在下">${[...structure.layers].reverse().map((layer) => {
       const i = layer.index;
       const displayThickness = thicknessClass(layer);
-      const tone = layer.kind === 'interlayer' ? 'insert' : /吸光/.test(layer.role) ? 'absorber' : /传输/.test(layer.role) ? 'transport' : 'neutral';
-      return `<button type="button" class="iw-layer iw-thickness-${displayThickness} iw-tone-${tone}" style="z-index: ${i + 1}" data-iw-pick="layer-${i}" aria-pressed="${picked === `layer-${i}`}" aria-controls="iwInspector" aria-label="${escape(position(object, layer))}，${escape(layer.material)}，${escape(layer.role)}"><span class="iw-layer-body">${slabHTML(i, displayThickness)}<span class="iw-layer-number type-code">${layer.number == null ? '—' : String(layerNumber(object, layer)).padStart(2, '0')}</span><span class="iw-layer-name"><strong class="type-control">${escape(layer.material)}</strong><span class="type-caption muted">${escape(layer.role)}</span></span></span></button>`;
+      const category = PVKLayerTypes.category(layer.role).id;
+      return `<button type="button" class="iw-layer iw-thickness-${displayThickness}" data-layer-category="${category}" style="z-index: ${i + 1}" data-iw-pick="layer-${i}" aria-pressed="${picked === `layer-${i}`}" aria-controls="iwInspector" aria-label="${escape(position(object, layer))}，${escape(layer.material)}，${escape(layer.role)}"><span class="iw-layer-body">${slabHTML(i, displayThickness)}<span class="iw-layer-number type-code">${layer.number == null ? '—' : String(layerNumber(object, layer)).padStart(2, '0')}</span><span class="iw-layer-name"><strong class="type-control">${escape(layer.material)}</strong><span class="type-caption muted">${escape(layer.role)}</span></span></span></button>`;
     }).join('')}</div></figure>`;
   }
   function cancelMotion() {
@@ -311,7 +304,7 @@
   }
   function motion(keyboard) {
     if (keyboard || reduce.matches || !window.gsap || !host?.offsetParent) return;
-    inspectorTween = gsap.fromTo(host.querySelector('.iw-inspector'), { autoAlpha: 0.85, y: 4 }, { autoAlpha: 1, y: 0, duration: duration(), ease: 'power3.out', overwrite: true, clearProps: 'transform,opacity,visibility' });
+    inspectorTween = gsap.fromTo(host.querySelector('.iw-inspector'), { autoAlpha: 0.85 }, { autoAlpha: 1, duration: duration(), ease: 'power3.out', overwrite: true, clearProps: 'opacity,visibility' });
   }
   document.addEventListener('pointerdown', (event) => {
     const button = event.target.closest('[data-iw-pick]');

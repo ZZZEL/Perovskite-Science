@@ -16,7 +16,7 @@
   function workbenchMetrics() {
     var css = getComputedStyle(document.documentElement);
     function px(name) { return parseFloat(css.getPropertyValue('--workbench-' + name)); }
-    var metrics = { preferred: px('width-default'), min: px('width-min'), agentMin: parseFloat(css.getPropertyValue('--pvk-agent-width-min')), flow: px('flow-min'), divider: parseFloat(css.getPropertyValue('--space-1')), step: px('resize-step') };
+    var metrics = { preferred: px('width-default'), min: px('width-min'), agentMin: parseFloat(css.getPropertyValue('--pvk-agent-width-min')), flow: px('flow-min'), divider: px('divider-width'), step: px('resize-step') };
     return Object.keys(metrics).every(function (key) { return Number.isFinite(metrics[key]) && metrics[key] > 0; }) ? metrics : null;
   }
   const clamp = (value, bounds) => Math.min(bounds.max, Math.max(bounds.min, value));
@@ -206,10 +206,11 @@
   }
   function paintTabbar(bar, selected, animate = false) {
     selected = selected || bar?.querySelector('.tab.active');
-    if (!selected || !bar.getBoundingClientRect().width) return;
+    if (!bar || !selected || !bar.getBoundingClientRect().width) return;
     // Reveal the full label inside its track without scrolling the conversation.
     const track = selected.closest('.workbench-navigation') || selected.closest('.tabbar-track');
     const item = selected.closest('.workbench-tab-item') || selected;
+    if (!track) return;
     const bounds = track.getBoundingClientRect(), rect = item.getBoundingClientRect();
     const left = Math.round(rect.left - bounds.left + track.scrollLeft);
     const previous = tabPositions.get(bar);

@@ -118,6 +118,9 @@
     },
     messageArtifacts(message, session) {
       if (message.recipeSpecific || message.layerCompositionRunId) return '';
+      const isDemoRecipeSelection = applies(session) && [...(session.recipeSelectionHistory || []), session.recipeSelection]
+        .some((selection) => selection?.demo && session.messages?.[selection.sourceMessageIndex] === message);
+      if (isDemoRecipeSelection) return '';
       const cards = applies(session) && demo.reportTurns.includes(message.step) && demo.availableReport(session.caseStudy.cursor, window.PVKConversationFlow.progress(session.id), session) >= message.step ? reportCard(message.step) : messageOutputs(session, message.step).map(outputCard).join('');
       return cards ? `<div class="case-files" role="list" tabindex="0" aria-label="本条消息的文件，可横向滚动">${cards}</div>` : '';
     }

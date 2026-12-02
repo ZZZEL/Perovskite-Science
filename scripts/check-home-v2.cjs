@@ -27,133 +27,90 @@ const { chromium } = require('playwright-core');
   try {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     page.on('pageerror', error => errors.push(error.message));
-    for (const [width, height] of [[1920, 1080], [1920, 900], [1920, 720], [1920, 580], [1920, 480], [2560, 1440], [3440, 900]]) {
-      await page.setViewportSize({ width, height });
-      await page.goto(url + '#home-v2', { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => document.querySelector('#intro-home-v2 #homeForm'));
-      // Navigation and viewport resizing may finish before fonts and sticky layout settle.
-      await page.evaluate(async () => {
-        await document.fonts.ready;
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    for (const [width, height] of [[990,600],[1024,580],[1280,720],[1440,900],[1751,800],[1920,1080],[1920,900],[1920,720],[1920,580],[1920,400],[1920,300],[2560,1440],[3440,900]]) {
+      await page.setViewportSize({width,height});
+      await page.goto(url+'#home-v2');
+      await page.waitForFunction(()=>document.querySelector('#intro-home-v2 #homeForm'));
+      await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+      const layout=await page.evaluate(()=>{
+        const r=s=>{const b=document.querySelector(s).getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height};};
+        return {cards:r('.home-v2-cards'),cases:r('.home-v2-cases'),input:r('#homeForm .cmdbox'),overview:r('.home-v2-overview'),sidebar:r('#sidebar'),stage:document.querySelector('#intro-home-v2').scrollHeight,overflow:document.documentElement.scrollWidth>innerWidth};
       });
-      const box = await page.evaluate(() => {
-        const stage = document.querySelector('#intro-home-v2');
-        const rect = selector => {
-          const b = stage.querySelector(selector).getBoundingClientRect();
-          return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, width: b.width, height: b.height };
-        };
-        return { stageTop: stage.getBoundingClientRect().top, content: stage.scrollHeight, height: stage.clientHeight,
-          overflow: document.documentElement.scrollWidth > innerWidth,
-          originalWidth: document.querySelector('.view-home .hero').getBoundingClientRect().width,
-          sidebar: (() => { const b = document.querySelector('#sidebar').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right }; })(), cases: rect('.home-v2-cases'), overview: rect('.home-v2-overview'), brand: rect('.hero-brand'), cards: rect('.home-v2-cards'), agent: rect('.home-v2-agents'), device: rect('.home-v2-device'), composer: rect('#homeForm .cmdbox') };
-      });
-      console.log(`${width}x${height}: cards ${box.agent.width}:${box.device.width}; composer bottom ${box.composer.bottom}; no overflow`);
-      assert.ok(Math.abs(box.stageTop) < 1);
-      assert.equal(box.overflow, false);
-      assert.equal(box.content, height, 'V2 homepage fits a complete viewport with its real composer');
-      assert.ok(box.brand.bottom <= box.cards.top, 'Brand precedes cards');
-      assert.ok(Math.abs(box.sidebar.top) < 1 && Math.abs(box.sidebar.bottom - height) < 1 && box.sidebar.left === 0, 'Existing sidebar remains visible for the full viewport');
-      assert.ok(Math.abs((box.cards.left + box.cards.right) / 2 - (box.sidebar.right + width) / 2) < 1, 'V2 is centered in the main area beside the sidebar');
-      assert.ok(box.cases.top >= box.cards.bottom && box.cases.bottom <= box.composer.top, 'Case row stays in the bottom dock');
-      assert.ok(box.composer.top - box.cases.bottom <= 16, 'Cases sit directly above the input');
-      assert.equal(await page.locator('#intro-home-v2 [data-home-example]').count(), 3, 'V2 hosts the three original cases');
-      assert.equal(await page.locator('.case-grid').count(), 1, 'Cases use one shared DOM without duplicate buttons');
-      assert.equal(box.composer.width, 720, 'V2 composer uses the narrower 720px surface');
-      assert.equal(box.cards.width, box.composer.width, 'Combined introduction cards match the composer width');
-      assert.ok(box.cards.height <= 210, 'Demonstration cards stay compact vertically');
-      assert.ok(Math.abs((box.brand.top + box.cards.bottom) / 2 - (box.overview.top + box.overview.bottom) / 2) < 1, 'Brand and cards are centered above the bottom cases and input');
-      assert.ok(box.agent.top - box.brand.bottom <= 40, 'Brand sits directly above the introduction modules');
-      assert.ok(Math.abs(box.brand.left - box.composer.left) < 1 && Math.abs(box.brand.right - box.composer.right) < 1, 'Brand and input retain their aligned outer edges');
-      assert.ok(box.cards.bottom <= box.composer.top, 'Cards do not overlap composer');
-      for (const card of [box.agent, box.device]) {
-        assert.ok(card.top >= box.brand.bottom && card.bottom <= box.composer.top, 'Card contents remain between brand and composer');
-      }
-      assert.ok(box.composer.bottom <= height && box.composer.left >= 0 && box.composer.right <= width, 'Bottom composer remains fully reachable');
-      assert.ok(height - box.composer.bottom <= 50, 'Composer anchored near bottom');
-      assert.ok(Math.abs(height - box.composer.bottom - 12) < 1, 'Composer uses the same 12px bottom inset as the conversation dock');
-      assert.ok(Math.abs(box.cards.left - box.composer.left) < 1 && Math.abs(box.cards.right - box.composer.right) < 1,
-        'Combined introduction cards align with both composer edges');
-      assert.ok(Math.abs(box.agent.width / box.device.width - (width <= 1100 ? 1 : 1.5)) < .01, 'Small windows balance the cards equally; large windows retain 3:2');
-      assert.equal(await page.locator('#homeInput').count(), 1);
-      assert.equal(await page.locator('#intro-home-v2 .hero-logo').count(), 0, 'V2 presents the platform name without institution logos');
-      assert.equal(await page.locator('#intro-home-v2 [data-intro-layer]').count(), 5);
-      assert.equal(await page.locator('#intro-home-v2 .home-v2-layer-description').count(), 0);
-      assert.ok(await page.locator('#intro-home-v2 .home-v2-card h3').evaluateAll(nodes => nodes.every(node => {
-        const style = getComputedStyle(node);
-        const description = getComputedStyle(document.querySelector('.home-v2-agent-description'));
-        return style.fontSize === '12px' && style.fontWeight === '400' && style.color === description.color;
-      })), 'Module titles use the compact auxiliary text style');
-      assert.equal(await page.locator('#intro-home-v2 .home-v2-device-caption').count(), 0);
-      assert.ok(await page.locator('#intro-home-v2 .case-card').evaluateAll(nodes => nodes.every(node => {
-        const style = getComputedStyle(node);
-        return style.font === getComputedStyle(document.querySelector('.home-v2-agent-description')).font
-          && node.getBoundingClientRect().height === 28;
-      })), 'Case buttons share the 12px type role and 28px capsule geometry');
-      assert.ok(await page.locator('.intro-agent-team').evaluate(team => {
-        const graph = team.getBoundingClientRect(), card = team.closest('article').getBoundingClientRect();
-        const first = team.querySelector('.intro-agent--central .agent-pill').getBoundingClientRect();
-        const last = team.querySelector('[data-agent-identity="data"] .agent-pill').getBoundingClientRect();
-        return graph.width > card.width * .8 && last.left - first.right > 100;
-      }), 'Agent columns use the card width instead of clustering in the center');
-      assert.ok(await page.locator('#intro-home-v2 .home-v2-agent-description, #intro-home-v2 .intro-layer-labels span').evaluateAll(nodes => {
-        const input = getComputedStyle(document.querySelector('#homeInput'));
-        const properties = ['fontFamily', 'fontWeight', 'lineHeight', 'letterSpacing'];
-        return nodes.every(node => {
-          const style = getComputedStyle(node);
-          return style.fontSize === '12px' && properties.every(property => style[property] === input[property]);
-        });
-      }), 'Agent descriptions and photovoltaic layer text use the shared small typography at every height');
-      assert.ok(await page.locator('#intro-home-v2 .agent-pill').evaluateAll(nodes => nodes.every(node => {
-        const icon = node.querySelector('.agent-pill-symbol').getBoundingClientRect();
-        return node.getBoundingClientRect().height === 28 && icon.width === 14 && icon.height === 14;
-      })), 'Capsules keep 28px height and 14px icons across window sizes');
-      assert.ok(await page.locator('#intro-home-v2 .intro-layer-labels li').evaluateAll(rows => rows.every(row => {
-        const name = row.querySelector('span');
-        const rect = name.getBoundingClientRect();
-        return row.children.length === 2 && rect.width > 0 && rect.height > 0
-          && getComputedStyle(name).visibility === 'visible';
-      })), 'All five layer names remain visible without explanatory text');
-      assert.ok(await page.locator('#intro-home-v2 .home-v2-card').evaluateAll(cards => cards.every(card => {
-        const title = card.querySelector('h3').getBoundingClientRect();
-        const group = card.querySelector('.intro-agent-team, .intro-device-body').getBoundingClientRect();
-        const box = card.getBoundingClientRect();
-        const style = getComputedStyle(card);
-        const top = title.bottom + parseFloat(getComputedStyle(card.querySelector('h3')).marginBottom);
-        const bottom = box.bottom - parseFloat(style.paddingBottom) - 1;
-        return Math.abs(group.left + group.width / 2 - box.left - box.width / 2) < 1
-          && Math.abs(group.top + group.height / 2 - (top + bottom) / 2) < 1;
-      })), 'Both diagram groups center within the content area below their labels');
+      assert.equal(layout.overflow,false);assert.equal(layout.stage,height);
+      const available=width-layout.sidebar.right-2*(width<=1250?16:32);
+      assert.equal(layout.input.width,Math.min(720,available));assert.equal(layout.cards.width,Math.min(1040,available));
+      assert.equal(await page.locator('.home-v2-cards').evaluate(n=>getComputedStyle(n).gap),'8px','Card gap matches case-to-input gap');
+      assert.ok(layout.cards.height <= 264, 'Introduction stays shallow');
+      assert.ok(Math.abs((layout.cards.left+layout.cards.right-layout.input.left-layout.input.right)/2)<1, 'Introduction and input share a center');
+      assert.ok(await page.locator('.home-v2-card').evaluateAll(ns=>ns.every(n=>{const s=getComputedStyle(n);return s.backgroundColor!=='rgba(0, 0, 0, 0)'&&parseFloat(s.borderTopWidth)===1&&parseFloat(s.borderRadius)>0;})), 'Two bounded tinted cards');
+      assert.ok(await page.locator('.home-v2').evaluate(n=>getComputedStyle(n).backgroundImage==='none'&&getComputedStyle(n).backgroundColor===getComputedStyle(document.body).backgroundColor), 'V2 retains the plain V1 canvas');
+      assert.equal(await page.locator('.home-v2-device-note').count(),0,'No illustrative footnote');
+      assert.ok(Math.abs(layout.input.bottom-height+12)<1,'Input stays 12px above viewport bottom');
+      assert.ok(Math.abs(layout.input.top-layout.cases.bottom-8)<1,'Cases precede input by 8px');
+      assert.ok(Math.abs((layout.cards.left+layout.cards.right)/2-(layout.sidebar.right+width)/2)<1,'Centered beside sidebar');
+      assert.ok(layout.overview.bottom<=layout.cases.top,'Scrollable introduction remains above input dock');
+      assert.equal(await page.locator('#homeInput').count(),1);assert.equal(await page.locator('.case-grid').count(),1);
+      assert.equal(await page.locator('#intro-home-v2 [data-home-example]').count(),3);
+      assert.equal(await page.locator('#intro-home-v2 .hero-logo').count(),0);
+      assert.equal(await page.locator('.home-v2-overview :is(button,a,input,[tabindex="0"])').count(),0,'Introduction is passive');
+      assert.ok(await page.locator('.home-v2 .case-card').evaluateAll(ns=>ns.every(n=>{
+        const s=getComputedStyle(n),i=getComputedStyle(document.querySelector('#homeInput'));
+        return s.font===i.font&&s.color===i.color&&s.paddingTop==='8px'&&s.paddingLeft==='12px';
+      })),'Case and input share typography/color/padding');
+      assert.ok(await page.locator('.home-v2-agent-description').evaluateAll(ns=>ns.every(n=>getComputedStyle(n).fontSize==='12px')));
+      assert.ok(await page.locator('.home-v2-card h3').evaluateAll(ns=>ns.every(n=>getComputedStyle(n).fontSize==='16px')));
+      assert.equal(await page.locator('.home-v2-card-heading p').count(),0,'Each card has only its single title');
+      assert.ok(await page.locator('.home-v2-card').evaluateAll(cards=>cards.every(card=>{
+        const box=card.getBoundingClientRect();
+        const group=card.querySelector('.intro-agent-team,.intro-device-body').getBoundingClientRect();
+        const title=card.querySelector('h3').getBoundingClientRect();
+        return Math.abs(group.left+group.width/2-box.left-box.width/2)<1
+          && Math.abs(group.top+group.height/2-box.top-box.height/2)<1
+          && title.bottom<group.top;
+      })), 'Both content groups center in the entire card and clear the title');
+      assert.ok(await page.locator('.home-v2-card').evaluateAll(cards=>cards.every(card=>{
+        const header=card.querySelector('header'),group=card.querySelector('.intro-agent-team,.intro-device-body');
+        const before=group.getBoundingClientRect();header.style.display='none';
+        const after=group.getBoundingClientRect();header.style.display='';
+        return before.x===after.x&&before.y===after.y;
+      })), 'Header occupancy does not move either content group');
+
+      assert.ok(await page.locator('.home-v2 .intro-agent').evaluateAll(ns=>ns.every(n=>{
+        const p=n.querySelector('.agent-pill').getBoundingClientRect(),d=n.querySelector('p').getBoundingClientRect(),r=n.getBoundingClientRect();
+        return p.left>=r.left&&p.right<=r.right+1&&d.bottom<=r.bottom+1
+          && d.top>=p.bottom && Math.abs(d.left-p.left)<1;
+      })),'Names and descriptions fit their nodes');
+      assert.ok(await page.locator('.intro-agent-team').evaluate(team=>{
+        const central=team.querySelector('.intro-agent--central').getBoundingClientRect();
+        const children=[...team.querySelectorAll('.intro-agent:not(.intro-agent--central)')].map(n=>n.getBoundingClientRect());
+        return children.every(r=>r.left>central.right)&&children.every((r,i)=>!i||r.top>=children[i-1].bottom);
+      }),'Agent columns and descriptions never overlap');
       await verifyDeviceLink(page);
-      assert.ok(await page.locator('[data-intro-layer]').evaluateAll(layers => {
-        const boxes = layers.map(layer => layer.getBoundingClientRect());
-        return Math.max(...boxes.map(box => box.bottom)) - Math.min(...boxes.map(box => box.top)) < 105;
-      }), 'Five slabs form a compact stack');
-      assert.equal(await page.locator('#intro-home-v2 .agent-pill--large').count(), 4);
-      assert.ok(await page.locator('#intro-home-v2 .intro-agent').evaluateAll(nodes => {
-        const rects = nodes.map(node => node.querySelector('.agent-pill').getBoundingClientRect());
-        return nodes.every((node, index) => {
-          const description = node.querySelector('.home-v2-agent-description');
-          const bounds = description.getBoundingClientRect();
-          return Math.abs(bounds.left - rects[index].left) < 1 && bounds.top >= rects[index].bottom
-            && getComputedStyle(description).textAlign === 'left';
-        }) && rects.slice(1).every(rect => rect.left > rects[0].right && Math.abs(rect.left - rects[1].left) < 1)
-          && Math.abs(rects[0].top - rects[2].top) < 1 && rects[1].bottom < rects[2].top && rects[2].bottom < rects[3].top;
-      }), 'Horizontal one-to-three graph has permanent descriptions left-aligned below every node');
-      assert.ok(await page.locator('#intro-home-v2 .agent-pill-name').evaluateAll(nodes => nodes.every(node => {
-        const name = node.querySelector('.agent-route-name-full');
-        const label = name.getBoundingClientRect();
-        const pill = node.closest('.agent-pill').getBoundingClientRect();
-        const card = node.closest('.intro-agent').getBoundingClientRect();
-        return getComputedStyle(name).display !== 'none' && node.scrollWidth <= node.clientWidth + 1
-          && label.left >= pill.left && label.right <= pill.right && pill.left >= card.left && pill.right <= card.right;
-      })), 'All four full agent names fit inside their capsules and cards without truncation');
-      assert.ok(await page.locator('#intro-home-v2 .hero-title, #intro-home-v2 h3, #intro-home-v2 .intro-layer-labels li').evaluateAll(nodes => nodes.every(node => node.scrollWidth <= node.clientWidth + 1)), 'Brand, module and layer names are fully displayed');
-      assert.equal(await page.locator('#intro-home-v2 :is(.agent-pill-status, .agent-route-dot, .agent-route-check, [data-state])').count(), 0, 'Introduction capsules contain no execution states or status slots');
-      assert.ok(await page.locator('#intro-home-v2 .agent-pill').evaluateAll(nodes => nodes.every(node =>
-        node.getAttribute('aria-label') === node.title && !/未调用|等待中|执行中|已完成/.test(node.title)
-        && parseFloat(getComputedStyle(node).borderRadius) >= node.getBoundingClientRect().height / 2)), 'Shared capsules retain pill geometry and identity-only names');
-      await page.locator('#homeV2Title').evaluate(el => el.blur());
-      if ((width === 989 && height === 533) || (width === 1280 && height === 720) || (width === 1920 && height === 1080)) await page.screenshot({ path: path.resolve(__dirname, `../previews/home-v2-${width}-${height}.png`) });
+      assert.ok(await page.locator('.home-v2-card').evaluateAll(cards=>cards.every(card=>{
+        const c=card.getBoundingClientRect();
+        return [...card.querySelectorAll('.agent-pill,.home-v2-agent-description,.intro-layer-labels span,[data-intro-layer]')].every(n=>{
+          const b=n.getBoundingClientRect();return b.left>=c.left&&b.right<=c.right&&b.top>=c.top&&b.bottom<=c.bottom;
+        });
+      })), 'Node text and larger layers stay inside each card');
+      assert.ok(await page.locator('.intro-device-link path').evaluate(n=>parseFloat(getComputedStyle(n).opacity)<=.3),'Leader stays subdued');
+
+      // Check against the darkest card tint, also conservative for the plain canvas.
+      const contrasts=await page.locator('.home-v2-subtitle,.home-v2-card-heading p,.home-v2-agent-description,.home-v2 .agent-pill-name,.home-v2 .intro-layer-labels span,.home-v2-device-note').evaluateAll(ns=>ns.map(n=>{
+        const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'); canvas.width=canvas.height=1; ctx.fillStyle=getComputedStyle(n).color;ctx.fillRect(0,0,1,1);
+        const linear=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);};
+        const rgb=[...ctx.getImageData(0,0,1,1).data].slice(0,3).map(linear);
+        const bg=[243,249,246].map(linear),background=.2126*bg[0]+.7152*bg[1]+.0722*bg[2];
+        return {text:n.textContent,ratio:(background+.05)/(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]+.05)};
+      }));
+      assert.ok(contrasts.every(c=>c.ratio>=4.7),JSON.stringify(contrasts));
+      if(height===300){
+        const overview=page.locator('.home-v2-overview');assert.ok(await overview.evaluate(n=>n.scrollHeight>n.clientHeight));
+        const before=layout.input.top;await overview.evaluate(n=>n.scrollTop=n.scrollHeight);
+        assert.equal((await page.locator('#homeForm .cmdbox').boundingBox()).y,before,'Reading overflow never moves input');
+      }
+      if(width===1920&&height===900) await page.screenshot({path:path.resolve(__dirname,'../previews/home-v2-redesign.png')});
+      console.log(width+'x'+height+': aligned, bottom-pinned, readable');
     }
     for (const width of [1920, 2560]) {
       await page.setViewportSize({ width, height: 600 });
@@ -168,21 +125,7 @@ const { chromium } = require('playwright-core');
       await page.locator('#sidebarToggle').click();
       await page.waitForFunction(() => !document.querySelector('#appShell').classList.contains('sidebar-collapsed'));
     }
-    // The 20px input line box frees space at 480px; force a shorter canvas to test overflow.
-    await page.setViewportSize({ width: 1920, height: 400 });
-    await page.locator('#homeInput').fill(Array.from({ length: 8 }, (_, i) => `Research draft line ${i + 1}`).join('\n'));
-    const dockBefore = await page.locator('#homeForm .cmdbox').boundingBox();
-    assert.ok(Math.abs(400 - dockBefore.y - dockBefore.height - 12) < 1, 'A growing draft keeps the input pinned to the bottom');
-    const overview = page.locator('.home-v2-overview');
-    await overview.evaluate(node => { node.scrollTop = 0; });
-    assert.ok(await overview.evaluate(node => node.scrollHeight > node.clientHeight), 'Short-height content can scroll independently above the input');
-    await page.mouse.move(800, 150);
-    await page.mouse.wheel(0, 60);
-    await page.waitForFunction(() => document.querySelector('.home-v2-overview').scrollTop > 0);
-    assert.equal(new URL(page.url()).hash, '#home-v2', 'Reading overflow does not turn the homepage');
-    const dockAfter = await page.locator('#homeForm .cmdbox').boundingBox();
-    assert.ok(Math.abs(dockAfter.y - dockBefore.y) < 1, 'Scrolling the introduction leaves the input stationary');
-    await page.locator('#homeInput').fill('');
+
     await page.setViewportSize({ width: 1920, height: 900 });
     await page.goto(url + '#home');
     await page.waitForFunction(() => document.querySelector('.view-home #homeForm'));
@@ -269,101 +212,37 @@ const { chromium } = require('playwright-core');
     assert.equal(await casesPage.locator('#discoveryIntro').isVisible(), false);
     assert.equal(await casesPage.locator('.view-home .case-grid [data-home-example]').count(), 3, 'Navigation restores original case buttons');
     await casesPage.close();
-    const playback = await browser.newPage({ viewport: { width: 1920, height: 900 }, reducedMotion: 'no-preference' });
-    playback.on('pageerror', error => errors.push(error.message));
-    await playback.clock.install();
-    await playback.goto(url + '#home-v2');
-    await playback.clock.runFor(100);
-    const descriptions = playback.locator('#intro-home-v2 .home-v2-agent-description');
-    const expectedDescriptions = await descriptions.allTextContents();
-    const layerDescriptions = playback.locator('#intro-home-v2 .intro-layer-labels li span');
-    const expectedLayerDescriptions = await layerDescriptions.allTextContents();
-    assert.equal(expectedDescriptions.length, 4);
-    assert.equal(expectedLayerDescriptions.length, 5);
-    const verifyDescriptions = async () => {
-      assert.deepEqual(await descriptions.allTextContents(), expectedDescriptions);
-      assert.deepEqual(await layerDescriptions.allTextContents(), expectedLayerDescriptions);
-      assert.ok(await layerDescriptions.evaluateAll(nodes => nodes.every(node => node.getBoundingClientRect().height > 0 && getComputedStyle(node).visibility === 'visible')));
-      assert.ok(await descriptions.evaluateAll(nodes => nodes.every(node => {
-        const card = node.closest('.intro-agent').getBoundingClientRect();
-        const rect = node.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0 && rect.top >= card.top && rect.bottom <= card.bottom
-          && getComputedStyle(node).visibility === 'visible' && getComputedStyle(node).opacity === '1';
-      })), 'All four descriptions remain visible inside their own nodes');
-    };
-    await verifyDescriptions();
-    const labelGeometry = await playback.locator('#intro-home-v2 .intro-layer-labels li').evaluateAll(nodes => nodes.map(node => {
-      const rect = node.getBoundingClientRect(); return { left: rect.left, top: rect.top, bottom: rect.bottom };
-    }));
-    assert.equal(labelGeometry.length, 5);
-    assert.ok(labelGeometry.every((rect, i) => Math.abs(rect.left - labelGeometry[0].left) < 1 && (!i || rect.top >= labelGeometry[i - 1].bottom)), 'Five layer labels form separate ordered rows');
-    assert.equal(await playback.locator('#intro-home-v2 .intro-agent-scope').count(), 0);
-    const identity = () => playback.locator('#intro-home-v2 .intro-agent.is-active').getAttribute('data-agent-identity');
-    const layer = () => playback.locator('#intro-home-v2 .intro-topic.is-active').getAttribute('data-intro-topic');
-    assert.equal(await identity(), 'central');
-    await playback.clock.runFor(5000);
-    assert.equal(await identity(), 'data');
-    assert.equal(await layer(), 'electron');
-    await verifyDeviceLink(playback);
-    await verifyDescriptions();
-    for (const key of ['perovskite', 'hole', 'transparent']) {
-      await playback.clock.runFor(5000);
-      assert.equal(await layer(), key);
-      await verifyDeviceLink(playback);
-    }
-    const stoppedLayer = await layer();
-    await playback.emulateMedia({ reducedMotion: 'reduce' });
-    await playback.clock.runFor(10000);
-    assert.equal(await layer(), stoppedLayer, 'Reduced motion pauses automatic layer changes');
-    await verifyDeviceLink(playback);
-    await playback.emulateMedia({ reducedMotion: 'no-preference' });
-    await verifyDescriptions();
-    await playback.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); });
-    await playback.clock.runFor(10000);
-    assert.equal(await identity(), 'central');
-    await playback.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
-    await playback.clock.runFor(5000);
-    assert.equal(await identity(), 'data');
-    await playback.locator('#homeV2Title').focus();
-    await playback.evaluate(() => window.scrollTo(0, innerHeight));
-    await playback.clock.runFor(100);
-    await playback.waitForFunction(() => document.querySelector('.view-home #homeForm'));
-    await playback.clock.runFor(10000);
-    assert.equal(await identity(), 'data', 'V2 playback stops offscreen');
-    const motion = await browser.newPage({ viewport: { width: 1920, height: 900 }, reducedMotion: 'no-preference' });
-    motion.on('pageerror', error => errors.push(error.message));
-    await motion.goto(url + '#intro');
-    await motion.waitForFunction(() => document.querySelector('#intro-home-v2 #homeForm'));
-    assert.equal(await motion.locator('#intro-home-v2 #homeForm').count(), 1, 'Composer is ready on direct V2 entry');
-    const localTop = () => motion.evaluate(() => document.querySelector('.home-v2-agents').getBoundingClientRect().top - document.querySelector('#intro-home-v2').getBoundingClientRect().top);
-    const during = await localTop();
-    await motion.waitForFunction(() => Math.abs(document.querySelector('#intro-home-v2').getBoundingClientRect().top) < 1);
-    assert.ok(Math.abs(await localTop() - during) < 1, 'Cards do not jump when the slide settles');
-    const packets = () => motion.locator('#intro-home-v2 .agent-route-packet').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).strokeDashoffset));
-    const offsets = await packets();
-    await motion.waitForFunction(before => [...document.querySelectorAll('#intro-home-v2 .agent-route-packet')].some((node, i) => getComputedStyle(node).strokeDashoffset !== before[i]), offsets);
-    await motion.emulateMedia({ reducedMotion: 'reduce' });
-    await motion.waitForFunction(() => [...document.querySelectorAll('#intro-home-v2 .agent-route-packet')].every(node => getComputedStyle(node).opacity === '0'));
-    assert.ok(await motion.locator('#intro-home-v2 .agent-route-packet').evaluateAll(nodes => nodes.every(node => getComputedStyle(node).opacity === '0')), 'Reduced motion removes transmission movement');
-    const endpoints = await motion.evaluate(() => {
-      const team = document.querySelector('#intro-home-v2 .intro-agent-team');
-      const central = team.querySelector('.agent-route-primary').getBoundingClientRect();
-      return [...team.querySelectorAll('.agent-route-wire')].every(wire => {
-        const start = wire.getPointAtLength(0).matrixTransform(wire.getScreenCTM());
-        const end = wire.getPointAtLength(wire.getTotalLength()).matrixTransform(wire.getScreenCTM());
-        const child = team.querySelector(`.agent-pill[data-agent-identity="${wire.dataset.routeWire}"]`).getBoundingClientRect();
-        return Math.abs(start.x - central.right) < 1 && Math.abs(start.y - central.top - central.height / 2) < 1
-          && Math.abs(end.x - child.left) < 1 && Math.abs(end.y - child.top - child.height / 2) < 1;
+
+    const playback=await browser.newPage({viewport:{width:1920,height:900},reducedMotion:'no-preference'});
+    playback.on('pageerror',e=>errors.push(e.message));await playback.clock.install();
+    await playback.goto(url+'#home-v2');await playback.clock.runFor(100);
+    const layer=()=>playback.locator('.home-v2 .intro-topic.is-active').getAttribute('data-intro-topic');
+    const text=await playback.locator('.home-v2-agent-description').allTextContents();
+    assert.equal(await layer(),'metal');await playback.clock.runFor(900);assert.equal(await layer(),'electron');
+    await playback.clock.runFor(900);assert.equal(await layer(),'perovskite');await verifyDeviceLink(playback);
+    await playback.clock.runFor(900);assert.equal(await layer(),'hole');await playback.clock.runFor(900);assert.equal(await layer(),'transparent');
+    await playback.clock.runFor(900);assert.equal(await layer(),'perovskite');await playback.clock.runFor(10000);assert.equal(await layer(),'perovskite','Intro ends in a stationary state');
+    assert.deepEqual(await playback.locator('.home-v2-agent-description').allTextContents(),text);
+    assert.ok(await playback.locator('.home-v2 .agent-route-packet').evaluateAll(ns=>ns.every(n=>getComputedStyle(n).opacity==='0')),'No infinite transmission');
+    await playback.goto(url+'#home-v2');await playback.clock.runFor(100);await playback.locator('#homeInput').focus();await playback.clock.runFor(10000);assert.equal(await layer(),'perovskite','Editing settles the introduction');
+    await playback.goto(url+'#home-v2');await playback.clock.runFor(100);await playback.emulateMedia({reducedMotion:'reduce'});await playback.clock.runFor(5000);assert.equal(await layer(),'perovskite');
+    await playback.emulateMedia({reducedMotion:'no-preference'});await playback.goto(url+'#home-v2');await playback.clock.runFor(100);
+    await playback.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+    await playback.clock.runFor(10000);assert.equal(await layer(),'perovskite','Background settles motion');
+    await playback.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
+    await playback.clock.runFor(10000);assert.equal(await layer(),'perovskite');
+    await playback.evaluate(()=>window.scrollTo(0,innerHeight));await playback.clock.runFor(100);await playback.waitForFunction(()=>document.querySelector('.view-home #homeForm'));
+    await playback.evaluate(()=>window.scrollTo(0,0));await playback.clock.runFor(100);await playback.waitForFunction(()=>document.querySelector('#intro-home-v2 #homeForm'));
+    assert.equal(await layer(),'perovskite','Returning does not replay introduction');
+    assert.ok(await playback.locator('.home-v2 .intro-agent-team').evaluate(team=>{
+      const central=team.querySelector('.agent-route-primary').getBoundingClientRect();
+      return [...team.querySelectorAll('.agent-route-wire')].every(w=>{
+        const a=w.getPointAtLength(0).matrixTransform(w.getScreenCTM()),z=w.getPointAtLength(w.getTotalLength()).matrixTransform(w.getScreenCTM());
+        const b=team.querySelector('.agent-pill[data-agent-identity="'+w.dataset.routeWire+'"]').getBoundingClientRect();
+        return Math.abs(a.x-central.right)<1&&Math.abs(a.y-central.top-central.height/2)<1&&Math.abs(z.x-b.left)<1&&Math.abs(z.y-b.top-b.height/2)<1;
       });
-    });
-    assert.equal(endpoints, true, 'Shared wires remain anchored to capsule edges after motion');
-    await motion.evaluate(() => window.PerovskiteDemo.showView('knowledge'));
-    assert.equal(await motion.locator('.view-home #homeForm').count(), 1, 'Route changes restore the original composer');
-    await motion.goto(url + '#conversation/stability');
-    await motion.waitForSelector('#composerAgentPanel');
-    assert.equal(await motion.locator('#composerAgentPanel .agent-pill-status').count(), 4, 'Actual conversation capsules preserve their execution statuses');
-    assert.equal(await motion.locator('#composerAgentPanel .agent-route-packet').count(), 3);
-    assert.deepEqual(errors, []);
-    console.log('PASS: 720px V2, compact slabs and active grey leader, wide agent graph, matching case capsules, sidebar, composer and motion lifecycle.');
-  } finally { await browser.close(); }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+    }),'Connectors stay attached');
+    assert.deepEqual(errors,[]);
+    console.log('PASS: passive V2, contrast, bottom dock, shared draft/cases, sidebar and finite/reduced motion.');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

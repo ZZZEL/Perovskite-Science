@@ -16,9 +16,9 @@
   --pvk-font-chat: var(--pvk-font-body);
   --pvk-font-composer: var(--weight-regular) 14px/20px var(--sans);
   --pvk-font-home-input: var(--pvk-font-composer);
-  /* V2 introduction keeps the same compact scale at every desktop width. */
+  /* Product introductions use a readable supporting scale. */
   --pvk-font-home-v2-body: var(--weight-regular) 12px/20px var(--sans);
-  --pvk-font-home-v2-title: var(--pvk-font-home-v2-body);
+  --pvk-font-home-v2-title: var(--weight-medium) 16px/24px var(--sans);
   --pvk-font-process: var(--weight-regular) 14px/20px var(--sans);
   --pvk-font-nav: var(--weight-regular) 14px/20px var(--sans);
   --pvk-font-control: var(--weight-medium) 14px/20px var(--sans);
@@ -30,8 +30,8 @@
   --pvk-font-code-label: var(--weight-medium) 13px/20px var(--mono);
   --pvk-font-data: var(--weight-medium) 14px/20px var(--mono);
   --pvk-font-metric: var(--weight-emphasis) 24px/32px var(--mono);
-  /* Attachment shells use lh sizing; names and metadata have separate roles. */
-  --pvk-font-file-card: var(--weight-regular) 14px/26px var(--sans);
+  /* File-card geometry is content-driven; reuse the existing text role. */
+  --pvk-font-file-card: var(--pvk-font-table);
 
   /* Bridge existing components to this scale without editing REE copies. */
   --font-display: var(--pvk-font-home-title);
@@ -88,7 +88,6 @@
     --pvk-font-code-label: var(--weight-medium) 14px/20px var(--mono);
     --pvk-font-data: var(--weight-medium) 16px/20px var(--mono);
     --pvk-font-metric: var(--weight-emphasis) 28px/36px var(--mono);
-    --pvk-font-file-card: var(--weight-regular) 15px/28px var(--sans);
   }
 }
 
@@ -96,15 +95,18 @@
 .view-home .hero-title,
 .home-v2 .hero-title { font: var(--font-home-brand); }
 .home-v2-card h3 { font: var(--pvk-font-home-v2-title); }
-.home-v2 .agent-pill { font: var(--pvk-font-home-v2-body); }
-.home-v2-agent-description,
-.home-v2 .intro-layer-labels,
-.home-v2 .case-card { font: var(--pvk-font-home-v2-body); }
+.home-v2 .agent-pill { font: var(--font-caption); }
+.home-v2-subtitle,
+.home-v2 .intro-layer-labels { font: var(--font-caption); }
+.home-v2-agent-description { font: var(--pvk-font-home-v2-body); }
+.home-v2 .case-card { font: var(--pvk-font-body); }
 
 /* Chart labels keep their role when the workbench container is resized. */
 .em-analysis-card .em-plot text { font: var(--font-title); }
 
 /* Editors and ordinary platform text share a 20px line box. */
+.view-home .case-card,
+.home-v2 .case-card { color: var(--pvk-chat-text); }
 .composer .cmdbox .cmd-input {
   font: var(--pvk-font-composer);
   color: var(--pvk-chat-text);
@@ -148,12 +150,15 @@
 /* Legacy small buttons and dense fields consume semantic roles too. */
 .btn.btn-sm, .btn-mini, .linklike, .cand-pick-btn,
 .top-action, .ghost-btn, .outline-btn, .primary-btn, .text-btn,
-.primary-btn.small, .page-tab, .subagent-toggle, .workbench-tabs .workbench-tab,
+.primary-btn.small, .page-tab, .subagent-toggle,
 .ui-field > label, .ui-field > span:first-child,
 .inspector-field label, .inspector-field input, .inspector-field select,
 .ui-input, input[type="text"], input[type="search"], input[type="email"], input[type="number"], textarea,
 .kb-search, .kb-files-toggle, .ov-filter, .ov-rename, .sim-ver-sel,
 .recipe-role { font: var(--font-control); }
+
+/* Workbench tabs retain the compact caption role, including the pinned agent tab. */
+.workbench-tabs .workbench-tab, .workbench-agent-button { font: var(--font-caption); }
 
 /* Conversation actions are secondary to the sidebar's conversation names. */
 #taskActionsMenu .pl-mi { font: var(--font-caption); }

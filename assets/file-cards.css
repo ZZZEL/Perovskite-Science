@@ -1,10 +1,10 @@
 /* One file-card body for pending, sent and generated files. Library rows are separate. */
-.case-files { display: flex; flex-wrap: nowrap; gap: var(--gap-content); width: 100%; max-width: min(100%, calc(var(--space-8) * 12)); min-width: 0; padding-bottom: var(--space-1); overflow-x: auto; overflow-y: hidden; font: var(--font-prose); }
+.case-files { display: flex; flex-wrap: nowrap; gap: var(--space-2); width: 100%; max-width: min(100%, calc(var(--space-8) * 12)); min-width: 0; overflow-x: auto; overflow-y: hidden; font: var(--font-prose); }
 .chat-flow .case-files { max-width: 100%; }
 .chat-flow .is-user > .case-files > .case-file:first-child { margin-inline-start: auto; }
 .chat-flow .is-user > .case-files:only-child { width: 72%; }
 .case-files:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }
-.case-file { position: relative; flex: 0 0 min(100%, calc(var(--space-8) * 6)); min-width: 0; height: 2lh; padding: var(--space-1) var(--space-2); grid-template-columns: var(--control-height) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); text-align: left; }
+.case-file { position: relative; flex: 0 0 min(100%, calc(var(--space-8) * 6)); min-width: 0; padding: var(--space-1) var(--space-2); grid-template-columns: var(--control-height) minmax(0, 1fr); grid-template-rows: repeat(2, max-content); column-gap: var(--space-2); row-gap: 0; align-content: center; text-align: left; }
 .case-file[data-file-card-preview] { cursor: pointer; }
 .case-file[data-file-card-preview]:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }
 .case-file .kb-mf-fmt { width: var(--control-height); height: var(--control-height); }

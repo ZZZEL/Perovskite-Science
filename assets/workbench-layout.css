@@ -3,6 +3,8 @@
   --workbench-width-default: 600px;
   --workbench-width-min: 560px;
   --pvk-agent-width-min: 400px;
+  --workbench-tab-height: var(--control-compact);
+  --workbench-header-height: calc(var(--workbench-tab-height) + var(--space-1) * 2 + var(--tabbar-divider-width));
 }
 @media (width > 1440px) {
   :root { --workbench-width-default: 640px; --workbench-width-min: 600px; }
@@ -14,28 +16,46 @@
   box-sizing: border-box; min-width: 0; min-height: 0;
   padding: var(--workbench-inset);
 }
+/* The agent page aligns with the tab track's outer inset. Other pages retain
+   the standard workbench inset. */
+.work-panel-wrap .workbench-pane:has(> .subagent-workbench.active) {
+  padding: var(--space-1);
+}
 
 .workbench-pane > .workbench-panel.workbench-empty-panel.active { display: grid; place-items: center; height: 100%; min-height: 0; }
 .workbench-empty-panel > p { margin: 0; text-align: center; }
 
 /* Keep the existing label height with uniform insets and gaps. */
 .workbench-results > .workbench-header {
-  height: auto; min-height: calc(var(--space-8) + var(--space-1) * 2 + var(--tabbar-divider-width)); max-height: none;
+  box-sizing: border-box; flex: none;
+  height: var(--workbench-header-height);
+  min-height: var(--workbench-header-height);
+  max-height: var(--workbench-header-height);
   align-items: stretch; padding-inline-end: 0;
 }
-.workbench-header > .workbench-navigation { align-items: stretch; }
+.workbench-header > .workbench-navigation { align-items: flex-start; }
+/* This compact header is the only exception to the global visible-track rule. */
+:root .workbench-header > .workbench-navigation { scrollbar-width: none !important; }
+:root .workbench-header > .workbench-navigation::-webkit-scrollbar { display: none !important; height: 0 !important; }
+.workbench-navigation > .workbench-tabs { align-self: flex-start; }
+.workbench-agent-entry, .workbench-tabs .tabbar-track {
+  box-sizing: border-box; align-self: flex-start;
+  min-height: calc(var(--workbench-tab-height) + var(--space-1) * 2);
+  align-items: flex-start; padding-block: var(--space-1);
+}
 .workbench-tabs .tabbar-track {
-  align-items: center; gap: var(--space-1);
+  gap: var(--space-1);
   padding: var(--space-1);
 }
 .workbench-tabs .tabbar-slider { display: none; }
 .workbench-tab-item { position: relative; display: flex; flex: none; min-width: 0; }
 .workbench-tab-item[hidden] { display: none; }
-.workbench-tab-item > .workbench-tab {
+.workbench-tab-item > .workbench-tab, .workbench-agent-button {
+  box-sizing: border-box; height: var(--workbench-tab-height); align-self: center;
   flex: none;
   justify-content: flex-start; gap: var(--space-2); text-align: left;
   min-width: calc(4em + var(--space-8) + var(--space-6) + var(--space-2));
-  min-height: var(--space-8);
+  min-height: var(--workbench-tab-height);
   max-width: calc(var(--space-8) * 7);
   padding-block: var(--space-1);
   padding-inline-start: var(--space-2); white-space: nowrap;
@@ -78,7 +98,8 @@
 .workbench-tab-close:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: 0; }
 @media (hover: none) { .workbench-tab-close { opacity: 1; pointer-events: auto; } }
 @media (prefers-reduced-motion: reduce) {
-  .workbench-tab-item > .workbench-tab, .workbench-tab-close { transition: none; }
+  .workbench-tab-item > .workbench-tab, .workbench-tab-close, .workbench-agent-button { transition: none; }
+  .workbench-agent-avatars .agent-stack-avatar::after { animation: none !important; }
 }
 
 /* Disclosure shares the existing icon-button contract and keeps a reopen entry. */
@@ -86,12 +107,42 @@
   flex: none; align-self: center; margin-inline: var(--space-1);
 }
 .conversation-center > .workbench-disclosure {
-  /* Match the open header: outer inset + border + centered compact control.
-     The collapsed conversation extends through the workbench's outer right inset. */
+  /* Match the full-height sidebar header without an outer card inset. */
   position: absolute;
-  inset-block-start: calc(var(--space-1) + 1px + (var(--space-8) + var(--space-1) * 2 - var(--icon-button-compact)) / 2);
-  inset-inline-end: calc(var(--space-1) * 2 + 1px);
+  inset-block-start: calc((var(--workbench-header-height) - var(--tabbar-divider-width) - var(--icon-button-compact)) / 2);
+  inset-inline-end: var(--space-1);
   z-index: 2;
 }
 .workbench-disclosure[hidden],
 .view-conversation .conversation-layout .workbench-column[hidden] { display: none; }
+
+/* Permanent agent entry stays outside the scrolling result tab track. */
+.workbench-agent-entry { display: flex; flex: none; padding-inline: var(--space-1); }
+.workbench-agent-entry > .workbench-agent-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-width: 0; max-width: none; padding-inline: var(--space-2); cursor: pointer;
+}
+.workbench-agent-button:hover { background: color-mix(in srgb, var(--muted) 45%, var(--workbench-bg)); color: var(--workbench-fg); }
+.workbench-agent-button:active { background: var(--muted); }
+.workbench-agent-button:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: 0; }
+.workbench-agent-avatars { display: inline-flex; align-items: center; flex: none; }
+/* Match the label's line box and leave the running rim inside the tab height. */
+.workbench-agent-avatars .agent-stack-avatar { width: var(--space-5); height: var(--space-5); }
+.workbench-agent-divider { flex: none; align-self: center; width: 1px; height: var(--space-5); background: var(--border); }
+
+/* Rotate only the colored rim; the identity glyph remains still. */
+.workbench-agent-avatars .agent-stack-avatar[data-state="running"] { z-index: 1; }
+.workbench-agent-avatars .agent-stack-avatar[data-state="running"]::after {
+  content: ''; position: absolute; inset: calc(0px - var(--space-1)); box-sizing: border-box;
+  /* The shared SVG stroke token is unitless; CSS border widths need a length. */
+  border: calc(var(--icon-stroke) * 1px) solid color-mix(in srgb, currentColor 20%, transparent);
+  border-top-color: currentColor; border-right-color: currentColor;
+  border-radius: var(--corner-circle); pointer-events: none;
+  animation: spin-rot .7s linear infinite; animation-play-state: paused;
+}
+.workbench-agent-button[data-avatar-motion="running"] .agent-stack-avatar[data-state="running"]::after { animation-play-state: running; }
+
+.workbench-agent-button.active { background: color-mix(in srgb, var(--muted) 75%, var(--workbench-bg)); color: var(--workbench-fg); }
+.workbench-agent-button.active:hover { background: var(--muted); }
+
+.workbench-agent-button::after { content: none; }

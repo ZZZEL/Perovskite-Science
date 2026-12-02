@@ -55,9 +55,7 @@
 /* Preserve useful reading space on the current 720px display after browser
    chrome, and on shorter resized windows, without scaling down the text. */
 @media (max-height: 640px) {
-  .view-home .chat-page.is-empty { padding-block: var(--space-5); }
   .view-home .hero-partners { margin-bottom: var(--space-5); }
-  .view-home .composer.is-hero { margin-top: var(--space-5); }
   .view-conversation .conversation-main > .chat-flow { padding-top: var(--space-4); }
 }
 

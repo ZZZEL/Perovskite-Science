@@ -1,7 +1,7 @@
 /* Resource library layout; controls and type use the existing REE components. */
 html:has(.view-knowledge.active) { scrollbar-gutter: stable; }
 .view.view-knowledge { padding: 0; }
-.view-knowledge .kb-page { gap: var(--space-8); padding-bottom: var(--space-8); }
+.view-knowledge .kb-page { max-width: calc(var(--pvk-chat-max-width) + 2 * var(--page-gutter)); gap: var(--space-8); padding-bottom: var(--space-8); }
 .kb-page > .ui-page-header { margin-block: 0; padding-bottom: 0; }
 .view-knowledge [hidden] { display: none !important; }
 .view-knowledge .ui-page-title { flex: 1 1 var(--search-width); min-width: 0; }
@@ -11,7 +11,7 @@ html:has(.view-knowledge.active) { scrollbar-gutter: stable; }
 .kb-file-menu .pl-mi:disabled { color: var(--dropdown-disabled-fg); background: transparent; cursor: not-allowed; }
 .kb-session { gap: var(--gap-inline); scroll-margin-top: calc(var(--page-header-title-height) + var(--page-header-space-top) + var(--space-8)); }
 .kb-session + .kb-session { padding-block-start: var(--space-6); }
-.kb-session-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: var(--space-6); min-width: 0; }
+.kb-session-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: var(--gap-content); min-width: 0; }
 .kb-file-category { display: grid; align-content: start; gap: var(--gap-inline); min-width: 0; }
 .kb-category-head { display: flex; align-items: center; gap: var(--gap-icon); min-width: 0; }
 .kb-category-head h3 { margin: 0; color: var(--muted-fg); }
@@ -49,14 +49,6 @@ html:has(.view-knowledge.active) { scrollbar-gutter: stable; }
 .kb-upload-file > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .kb-upload-file .type-caption { flex: none; color: var(--muted-fg); }
 .kb-upload-list[hidden], .kb-upload-zone input[hidden] { display: none; }
-@media (max-width: 1100px) {
-  .kb-session-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kb-file-category:nth-child(3) { grid-column: 1 / -1; padding-block-start: var(--space-5); }
-}
-@media (max-width: 600px) {
-  .kb-session-body { grid-template-columns: minmax(0, 1fr); }
-  .kb-file-category + .kb-file-category { padding-block-start: var(--space-5); }
-}
 @media (max-width: 560px) {
   .view-knowledge .kb-page { padding-inline: var(--space-4); }
   .kb-upload-zone { padding: var(--space-4); }

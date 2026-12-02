@@ -52,7 +52,7 @@
     } else data.composition = [];
     if (cursor >= 12) data.interfaces = [{
       id: 'case-device', title: '完整候选器件 · Cs8 / MeO-DPPACz', scope: 'complete',
-      layers: demo.structure.map((layer, index) => ({ ...layer, kind: /界面处理/.test(layer.role) ? 'interlayer' : 'layer', ...(/吸光/.test(layer.role) ? { composition: 'FA / Cs', ratio: '0.92 / 0.08', ratioBasis: 'A 位摩尔分数' } : {}) })),
+      layers: demo.structure.map((layer, index) => ({ ...layer, kind: layer.kind || (/界面处理/.test(layer.role) ? 'interlayer' : 'layer'), ...(/吸光/.test(layer.role) ? { composition: 'FA / Cs', ratio: '0.92 / 0.08', ratioBasis: 'A 位摩尔分数' } : {}) })),
       source: { step: 12, label: '综合候选器件' }, evidenceIds: ['case-paper', 'case-stability']
     }, ...data.interfaces];
     return data;

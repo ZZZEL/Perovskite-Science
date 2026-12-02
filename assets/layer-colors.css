@@ -1,0 +1,16 @@
+/* Product convention inspired by scientific device schematics, not a
+   standardized academic color code or a depiction of actual film colors. */
+:root {
+  --pvk-layer-metal: #c4a35c;
+  --pvk-layer-electron: #679ac5;
+  --pvk-layer-perovskite: #c77b78;
+  --pvk-layer-hole: #79aa91;
+  --pvk-layer-transparent: #b3d7df;
+  --pvk-layer-other: #aaa3b6;
+}
+[data-layer-category="metal"] { --pvk-layer-color: var(--pvk-layer-metal); }
+[data-layer-category="electron"] { --pvk-layer-color: var(--pvk-layer-electron); }
+[data-layer-category="perovskite"] { --pvk-layer-color: var(--pvk-layer-perovskite); }
+[data-layer-category="hole"] { --pvk-layer-color: var(--pvk-layer-hole); }
+[data-layer-category="transparent"] { --pvk-layer-color: var(--pvk-layer-transparent); }
+[data-layer-category="other"] { --pvk-layer-color: var(--pvk-layer-other); }

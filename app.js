@@ -52,15 +52,14 @@
     if (key && iconPaths[key]) el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + iconPaths[key] + '</svg>';
   });
 
-  const layerColors = ['#8ba8c5', '#6a8db3', '#b69c69', '#d08f74', '#6d9e86', '#536f96', '#68798e'];
   let layers = [
-    { id: 'ito', role: '透明电极', material: 'ITO', thickness: 150, color: '#6f99bc', note: '底部透明导电层' },
-    { id: 'sno2', role: '电子传输层', material: 'SnO₂', thickness: 30, color: '#6b8fb3', note: '稳定性关键层' },
-    { id: 'passivation', role: '界面处理', material: 'BAI', thickness: 1.2, color: '#b08d54', note: '候选界面分子' },
-    { id: 'perovskite', role: '吸光层', material: 'FA₀.₈Cs₀.₂Pb(I₀.₈Br₀.₂)₃', thickness: 600, color: '#d28a70', note: '稳定性候选组分' },
-    { id: 'spiro', role: '空穴传输层', material: 'Spiro-OMeTAD', thickness: 180, color: '#709d82', note: '传输与能级匹配' },
-    { id: 'au', role: '金属电极', material: 'Au', thickness: 80, color: '#b89448', note: '顶电极' }
-  ];
+    { id: 'ito', role: '透明电极', material: 'ITO', thickness: 150, note: '底部透明导电层' },
+    { id: 'sno2', role: '电子传输层', material: 'SnO₂', thickness: 30, note: '稳定性关键层' },
+    { id: 'passivation', role: '其他', material: 'BAI', thickness: 1.2, note: '候选界面分子' },
+    { id: 'perovskite', role: '钙钛矿吸光层', material: 'FA₀.₈Cs₀.₂Pb(I₀.₈Br₀.₂)₃', thickness: 600, note: '稳定性候选组分' },
+    { id: 'spiro', role: '空穴传输层', material: 'Spiro-OMeTAD', thickness: 180, note: '传输与能级匹配' },
+    { id: 'au', role: '金属电极', material: 'Au', thickness: 80, note: '顶电极' }
+  ].map(PVKLayerTypes.normalize);
   let selectedId = 'perovskite';
   let history = [];
   let future = [];
@@ -141,6 +140,7 @@
       if (!item.querySelector('.workbench-tab')) item.remove();
     });
     $$('.workbench-tab').forEach((tab) => {
+      if (tab.dataset.workbenchTab === 'agents') return;
       let item = tab.closest('.workbench-tab-item');
       if (!item) {
         item = document.createElement('div');
@@ -188,8 +188,12 @@
       return session.caseStudy ? completed.includes(domain)
         : completed.includes(domain) || Boolean(data[{ composition: 'composition', interface: 'interfaces' }[domain]]?.length);
     });
-    // Empty workbenches stay closed until explicitly opened or results arrive.
-    const state = session.workbench || (session.workbench = { tabs: [], open: false, autoOpenBlocked: false });
+    // Each conversation starts in the agent workspace; later user choices persist.
+    if (!session.workbench) {
+      session.workbench = { tabs: [], open: true, autoOpenBlocked: false };
+      session.tab = 'agents';
+    }
+    const state = session.workbench;
     // Retain the selected preview during startup, before the business preview renderer mounts.
     const previewTabs = window.PVKDeviceDemoUI ? window.PVKDeviceDemoUI.syncReportTabs(session)
       : (state.previewReports || []).map((cursor) => `report-${cursor}`);
@@ -203,31 +207,36 @@
     const hasAgents = window.PVKSubagents.hasActivity(session);
     delete state.agentsAvailable;
     state.tabs = visible;
-    if (!visible.length && !state.emptyOpen) state.open = false;
-    else if (!state.autoOpenBlocked) state.open = true;
-    if (added.length) session.tab = added.includes(session.tab) ? session.tab : added.at(-1);
-    if (!visible.includes(session.tab)) session.tab = visible[0] || null;
+    if (!state.autoOpenBlocked) state.open = true;
+    if (added.length && session.tab !== 'agents') session.tab = added.includes(session.tab) ? session.tab : added.at(-1);
+    if (session.tab !== 'agents' && !visible.includes(session.tab)) session.tab = visible[0] || 'agents';
     $$('.workbench-tab').forEach((tab) => {
-      const placeholder = !visible.length && workbenchDomains.includes(tab.dataset.workbenchTab);
-      tab.toggleAttribute('data-workbench-placeholder', placeholder);
-      if (workbenchDomains.includes(tab.dataset.workbenchTab)) tab.setAttribute('aria-controls', placeholder ? 'workbenchEmpty' : `panel-${tab.dataset.workbenchTab}`);
-      tab.hidden = !placeholder && !visible.includes(tab.dataset.workbenchTab);
+      if (tab.dataset.workbenchTab === 'agents') { tab.hidden = false; return; }
+      tab.removeAttribute('data-workbench-placeholder');
+      if (workbenchDomains.includes(tab.dataset.workbenchTab)) tab.setAttribute('aria-controls', `panel-${tab.dataset.workbenchTab}`);
+      tab.hidden = !visible.includes(tab.dataset.workbenchTab);
     });
+    const agentDivider = $('.workbench-agent-divider');
+    if (agentDivider) agentDivider.hidden = visible.length === 0;
     syncWorkbenchTabControls();
     window.PVKSubagents.setSections(Boolean(visible.length), hasAgents);
     setWorkbenchTab(session.tab);
     window.PVKWorkbenchShell.refresh();
   }
-  function openWorkbench(tabName) {
+  function openWorkbench(tabName, { animate = false } = {}) {
     if (tabName === 'retrieval') { window.PVKConversationFlow.revealRetrieval(); return; }
     const session = sessions.find((item) => item.id === selectedTask);
     if (!session?.workbench) return;
     const state = session.workbench;
-    if (tabName && !(state.availableTabs || state.tabs).includes(tabName)) return;
+    if (tabName && tabName !== 'agents' && !(state.availableTabs || state.tabs).includes(tabName)) return;
+    const changed = session.tab !== tabName;
+    if (tabName === 'agents' && changed) state.agentReturnTab = session.tab || state.emptyTab || 'interface';
     if (tabName) state.closedTabs = (state.closedTabs || []).filter((id) => id !== tabName);
     state.open = true; state.autoOpenBlocked = false;
+    state.emptyOpen = state.tabs.length === 0;
     if (tabName) session.tab = tabName;
     syncWorkbench(session);
+    if (changed && tabName === 'agents') window.PVKSubagents.reveal(animate);
   }
   function setWorkbenchOpen(open) {
     const session = sessions.find((item) => item.id === selectedTask);
@@ -256,17 +265,18 @@
     if (session.tab === tabName) session.tab = tabs[index + 1] || tabs[index - 1] || null;
     syncWorkbench(session);
     const target = $('.workbench-tab.active')
-      || (window.PVKSubagents.hasActivity(session) ? $('#composerAgentViewToggle') : $('.conversation-main .cmd-input'));
+      || (window.PVKSubagents.hasActivity(session) ? $('#workbenchAgentToggle') : $('.conversation-main .cmd-input'));
     target?.focus({ preventScroll: true });
   }
   function setWorkbenchTab(tabName) {
     const session = sessions.find((item) => item.id === selectedTask);
+    if (session) $('#workbenchShell').dataset.session = session.id;
     const empty = Boolean(session?.workbench && !session.workbench.tabs.length);
-    const panelName = empty ? (workbenchDomains.includes(tabName) ? tabName : session.workbench.emptyTab || 'interface')
-      : (session?.workbench?.tabs || workbenchDomains).includes(tabName) ? tabName : null;
+    const agentSelected = tabName === 'agents' || empty;
+    const panelName = agentSelected ? 'agents' : (session?.workbench?.tabs || workbenchDomains).includes(tabName) ? tabName : null;
     if (session) {
-      session.tab = empty ? null : panelName;
-      if (empty) session.workbench.emptyTab = panelName;
+      session.tab = panelName;
+      if (!agentSelected) session.workbench.agentReturnTab = panelName;
     }
     $$('.workbench-tab').forEach((tab) => {
       const active = !tab.hidden && tab.dataset.workbenchTab === panelName;
@@ -277,12 +287,12 @@
       if (close) close.tabIndex = active ? 0 : -1;
     });
     $$('.workbench-pane > [data-workbench-panel]').forEach((panel) => {
-      const active = panel.dataset.workbenchPanel === (empty ? 'empty' : panelName);
+      const active = panel.dataset.workbenchPanel === panelName;
       panel.classList.toggle('active', active);
       panel.setAttribute('aria-hidden', String(!active));
     });
     const emptyPanel = $('#workbenchEmpty');
-    emptyPanel.setAttribute('aria-labelledby', `tab-${empty ? panelName : 'interface'}`);
+    emptyPanel.setAttribute('aria-labelledby', `tab-${empty && !agentSelected ? panelName : 'interface'}`);
     emptyPanel.querySelector('p').textContent = panelName === 'composition' ? '暂无组分分析' : '暂无器件结构';
     window.PVKWorkbenchShell.syncPreviewHeader();
     window.PVKSubagents.syncView();
@@ -374,7 +384,7 @@
     const saved = JSON.parse(localStorage.getItem(sessionStorageKey));
     if (saved?.version === 1 && Array.isArray(saved.sessions) && saved.sessions.every((item) =>
       typeof item.id === 'string' && typeof item.title === 'string' && Array.isArray(item.messages) && item.messages.every((message) => ['user', 'assistant'].includes(message.role) && typeof message.text === 'string') &&
-      Array.isArray(item.layers) && item.layers.every((layer) => typeof layer.id === 'string' && typeof layer.material === 'string' && typeof layer.role === 'string' && /^#[\da-f]{6}$/i.test(layer.color)))) {
+      Array.isArray(item.layers) && item.layers.every((layer) => typeof layer.id === 'string' && typeof layer.material === 'string' && typeof layer.role === 'string'))) {
       sessions = saved.sessions;
       demoCatalogVersion = Number(saved.demoCatalogVersion) || 0;
       sessions.forEach((session) => {
@@ -688,7 +698,8 @@
       session.selectedLayer = selectedId;
       session.draft = $('#chatInput').value;
       session.draftParts = window.PVKComposer.get('chatInput').parts();
-      session.tab = $('.workbench-tab.active:not([data-workbench-placeholder])')?.dataset.workbenchTab || session.tab || null;
+      if ($('#workbenchShell').dataset.session === session.id)
+        session.tab = $('.workbench-tab.active:not([data-workbench-placeholder])')?.dataset.workbenchTab || session.tab || null;
       session.workbenchVersion = 4;
     }
     try { localStorage.setItem(sessionStorageKey, JSON.stringify({ version: 1, demoCatalogVersion, sessions, homeDraft: $('#homeInput').value, homeDraftParts: window.PVKComposer.get('homeInput').parts(), homeFiles })); }
@@ -1078,13 +1089,18 @@
   $$('[data-view-target]').forEach((item) => item.addEventListener('click', () => showView(item.dataset.viewTarget)));
   $('#workbenchCollapse').addEventListener('click', () => setWorkbenchOpen(false));
   $('#workbenchReopen').addEventListener('click', () => setWorkbenchOpen(true));
-  $('.workbench-tabs').addEventListener('click', (event) => {
+  $('.workbench-header').addEventListener('click', (event) => {
     const close = event.target.closest('[data-workbench-close]');
     if (close) { closeWorkbenchTab(close.dataset.workbenchClose); return; }
     const tab = event.target.closest('[data-workbench-tab]');
-    if (tab && !tab.hidden) setWorkbenchTab(tab.dataset.workbenchTab);
+    if (tab && !tab.hidden) {
+      const changed = sessions.find((item) => item.id === selectedTask)?.tab !== tab.dataset.workbenchTab;
+      setWorkbenchTab(tab.dataset.workbenchTab);
+      if (changed && tab.dataset.workbenchTab === 'agents') window.PVKSubagents.reveal(event.detail > 0);
+    }
   });
   function openWorkbenchNode(event) {
+    if (event.target.closest('[data-open-agent]')) return;
     if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
     const title = event.target.closest('.pstep-title[role="button"]');
     if (!title) return;
@@ -1095,6 +1111,56 @@
   }
   $('#chatStream').addEventListener('click', openWorkbenchNode);
   $('#chatStream').addEventListener('keydown', openWorkbenchNode);
+  $('#chatStream').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-message-copy]');
+    if (!button || button.disabled || button.closest('.message-feedback').hidden) return;
+    const session = sessions.find((item) => item.id === selectedTask);
+    const row = button.closest('[data-message-index]');
+    const message = session?.messages[Number(row?.dataset.messageIndex)];
+    if (!message || message.role !== 'assistant') return;
+    button.disabled = true;
+    try {
+      let copied = false;
+      if (navigator.clipboard?.writeText) {
+        try { await navigator.clipboard.writeText(message.text); copied = true; }
+        catch (_) { /* Local previews can use the browser's copy fallback. */ }
+      }
+      if (!copied) {
+        const focused = document.activeElement;
+        const selection = window.getSelection();
+        const ranges = Array.from({ length: selection.rangeCount }, (_, index) => selection.getRangeAt(index).cloneRange());
+        const buffer = document.createElement('textarea');
+        buffer.className = 'ui-code-copy-buffer';
+        buffer.value = message.text;
+        buffer.setAttribute('readonly', '');
+        document.body.append(buffer);
+        try { buffer.select(); copied = document.execCommand('copy'); }
+        finally {
+          buffer.remove(); focused?.focus({ preventScroll: true });
+          selection.removeAllRanges(); ranges.forEach(range => selection.addRange(range));
+        }
+      }
+      toast(copied ? '已复制回复' : '复制失败，请选择回复文字后复制');
+    } catch (_) { toast('复制失败，请选择回复文字后复制'); }
+    finally { button.disabled = false; }
+  });
+  $('#chatStream').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-message-feedback]');
+    if (!button || button.closest('.message-feedback').hidden) return;
+    const session = sessions.find((item) => item.id === selectedTask);
+    const row = button.closest('[data-message-index]');
+    const message = session?.messages[Number(row?.dataset.messageIndex)];
+    const value = button.dataset.messageFeedback;
+    if (!message || message.role !== 'assistant' || !['up', 'down'].includes(value)) return;
+    if (message.feedback === value) delete message.feedback;
+    else message.feedback = value;
+    row.querySelectorAll('[data-message-feedback]').forEach((control) => {
+      const selected = control.dataset.messageFeedback === message.feedback;
+      control.setAttribute('aria-pressed', String(selected));
+      control.title = (selected ? '取消' : '') + control.getAttribute('aria-label');
+    });
+    saveSessions();
+  });
   function openMessageFileCard(card) {
     const preview = card.querySelector('[data-device-report], [data-output-preview], [data-device-file], [data-kb-action="workbench-preview"]');
     if (preview) { preview.click(); return; }
@@ -1245,6 +1311,7 @@
   };
   window.PVKWorkbenchContext = {
     save: saveSessions,
+    selectTab: openWorkbench,
     receiveRecipeCandidates: (payload, options = {}) => {
       const session = sessions.find((item) => item.id === selectedTask);
       if (!session || window.PVKConversationFlow.busy(session)) return false;
@@ -1308,7 +1375,7 @@
     },
     setLayers: (next) => {
       if (window.PVKRecipeConfirmation.pending(sessions.find((item) => item.id === selectedTask))) return false;
-      layers = next.map((layer, index) => ({ ...layer, color: layer.color || layerColors[index % layerColors.length] }));
+      layers = next.map(PVKLayerTypes.normalize);
       selectedId = layers[0]?.id || null; history = []; future = []; renderAllStructure();
     },
     setProcess: (process) => {
@@ -1355,7 +1422,7 @@
     if (!event.submitter?.matches('[data-adopt-recipe]') || !window.PVKRecipeConfirmation.choose(session, event.submitter.value)) return;
     const candidate = window.PVKRecipeConfirmation.confirm(session);
     if (!candidate) return;
-    layers = candidate.layers.map((layer, index) => ({ ...layer, color: layer.color || layerColors[index % layerColors.length] }));
+    layers = candidate.layers.map(PVKLayerTypes.normalize);
     session.layers = JSON.parse(JSON.stringify(layers));
     selectedId = layers.find((layer) => /吸光/.test(layer.role))?.id || layers[0]?.id;
     history = []; future = [];
@@ -1368,8 +1435,8 @@
     presentReply(session, message); updateSessionContext(session); renderAllStructure();
     document.getElementById('tab-interface')?.focus({ preventScroll: true });
   });
-  $('.workbench-tabs').addEventListener('keydown', (event) => {
-    if (event.key === 'Delete' && event.target.matches('.workbench-tab')) {
+  $('.workbench-header').addEventListener('keydown', (event) => {
+    if (event.key === 'Delete' && event.target.matches('.workbench-tab') && event.target.dataset.workbenchTab !== 'agents') {
       event.preventDefault(); closeWorkbenchTab(event.target.dataset.workbenchTab); return;
     }
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;

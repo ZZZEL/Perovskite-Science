@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, '..');
 const listeners = new Map(), timers = [], nodes = new Map();
 const motion = { matches: false, addEventListener() {} };
 const document = {
+  createElement(tag) { assert.equal(tag, 'template'); return { innerHTML: '', content: { querySelectorAll: () => [] } }; },
   addEventListener(type, callback) { if (!listeners.has(type)) listeners.set(type, []); listeners.get(type).push(callback); },
   dispatchEvent(event) { (listeners.get(event.type) || []).forEach((callback) => callback(event)); },
   querySelector(selector) { return nodes.get(selector) || null; },

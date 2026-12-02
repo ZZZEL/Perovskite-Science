@@ -15,19 +15,13 @@
 .intro-layer-labels .is-active i { background: var(--primary); }
 .intro-grid-line { fill: none; stroke: var(--border); stroke-width: .7; }
 .intro-device-layer { transform-box: fill-box; transform-origin: center; transition: transform 600ms var(--ease-in-out), opacity var(--motion-dialog) ease; }
-.intro-layer-face { fill: var(--card); stroke: var(--border); stroke-width: 1.3; }
-.intro-layer-side { fill: var(--muted); stroke: var(--border); stroke-width: 1; }
+.intro-layer-face { fill: color-mix(in srgb, var(--pvk-layer-color) 22%, var(--card)); stroke: var(--border); stroke-width: 1.3; }
+.intro-layer-side { fill: color-mix(in srgb, var(--pvk-layer-color) 48%, var(--card)); stroke: var(--border); stroke-width: 1; }
 .intro-layer-grid { fill: url(#introDeviceGrid); opacity: .6; }
-.intro-layer-transport .intro-layer-face { fill: var(--info-bg); }
 .intro-layer-grain { fill: none; stroke: var(--border); }
-.intro-layer-absorber .intro-layer-face { fill: color-mix(in srgb, var(--primary) 65%, var(--card)); stroke: var(--primary); }
-.intro-layer-absorber .intro-layer-side { fill: var(--primary); stroke: var(--primary); }
 .intro-lattice path { fill: none; stroke: var(--on-primary); stroke-width: 1; opacity: .48; }
 .intro-lattice circle { fill: var(--on-primary); }
-.intro-layer-interface .intro-layer-face { fill: color-mix(in srgb, var(--primary) 14%, var(--card)); stroke: color-mix(in srgb, var(--primary) 42%, var(--border)); }
-.intro-layer-interface .intro-layer-side { fill: color-mix(in srgb, var(--primary) 28%, var(--card)); }
 .intro-interface-mesh { fill: none; stroke: var(--primary); stroke-width: .8; opacity: .35; }
-.intro-layer-electrode .intro-layer-face { fill: var(--card); fill-opacity: .75; }
 .intro-electrode-traces { fill: none; stroke: var(--muted-fg); stroke-width: 6; opacity: .3; }
 .intro-device-layer.is-selected .intro-layer-face { stroke: var(--primary); stroke-width: 2; }
 html.home-paging { scroll-snap-type: y mandatory; }
