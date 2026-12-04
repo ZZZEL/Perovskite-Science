@@ -10,9 +10,9 @@
 .research-artifact-head > * { max-width: 100%; overflow-wrap: anywhere; }
 .table-region { max-width: 100%; min-width: 0; }
 
-/* Compact screens, including the current 1280×720 display, reserve three
+/* Small screens (1280–1440px), or short windows, reserve three
    input lines on the homepage. Larger windows retain the shared four lines. */
-@media (max-width: 1360px), (max-height: 720px) {
+@media (width <= 1440px), (max-height: 720px) {
   .composer.is-hero .cmdbox .cmd-input {
     height: 3lh;
     min-height: 3lh;

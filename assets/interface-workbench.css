@@ -48,7 +48,7 @@
 .iw-layer-number { color: color-mix(in srgb, var(--foreground) 60%, var(--muted-fg)); align-self: center; }
 .iw-inspector { display: grid; flex: 0 0 auto; width: var(--iw-card-width, 100%); max-width: 100%; min-width: 0; min-height: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--gap-content); padding: var(--card-inset-compact); }
 .iw-inspector-content { min-width: 0; overflow: visible; }
-.iw-inspector-actions { display: flex; justify-content: flex-end; min-width: 0; }
+.iw-inspector-actions { display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap; min-width: 0; }
 .iw-card-head > span { display: block; justify-self: end; min-width: 0; max-width: 100%; text-align: right; overflow-wrap: anywhere; }
 .iw-card-head > span::before { content: ''; display: inline-block; vertical-align: middle; width: var(--space-1); height: var(--space-3); margin-inline-end: var(--gap-text); border-radius: var(--corner-pill); background: var(--primary); }
 .iw-inspector h3 { min-width: 0; margin: 0; overflow-wrap: anywhere; }

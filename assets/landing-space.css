@@ -1,0 +1,12 @@
+/* Adapted from xihe-demo/dist/components/space-scene.css.
+   Original solar image is copied unchanged. Sizing uses the project's single
+   viewport token source; no 900px/1700px Xihe breakpoints are imported. */
+.cosmos { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; background: #050d17; }
+.space-gradient { position: absolute; inset: 0; background: radial-gradient(ellipse at 44% 63%, rgb(21 57 73 / 30%), transparent 53%), radial-gradient(ellipse at 92% 0%, rgb(98 57 25 / 16%), transparent 48%), linear-gradient(130deg, #05101a, #050b14 65%, #07131c); }
+.distant-stars { position: absolute; inset: 0; }
+.distant-star { position: absolute; background: #dcecf5; border-radius: 50%; box-shadow: 0 0 3px rgb(199 224 241 / 30%); }
+.sun-position { position: absolute; width: var(--layout-matrix-sun-size); height: var(--layout-matrix-sun-size); right: var(--layout-matrix-sun-right); top: var(--layout-matrix-sun-top); transform: rotate(-14deg); }
+.sun-image { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 25px rgb(255 164 63 / 17%)); }
+/* Static light: no continuous motion or playback controls. */
+.solar-aura { position: absolute; right: -220px; top: -420px; width: min(1200px, 100vw); height: 1000px; background: radial-gradient(ellipse at 80% 28%, rgb(255 190 88 / 15%), rgb(242 158 72 / 6%) 26%, transparent 65%); }
+.solar-rays { position: absolute; right: 0; top: 0; width: min(1200px, 100vw); height: min(900px, 100vh); background: url('./brand/xihe-light-rays.svg') top right / 100% 100% no-repeat; opacity: .65; }

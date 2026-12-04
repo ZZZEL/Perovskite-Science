@@ -17,6 +17,7 @@
   const localPath = (path) => typeof path === 'string' && /^\.\/assets\/case-data\/[\w\u0080-\uffff/ .()-]+$/.test(path) && !path.includes('..');
   const textFormats = new Set(['TXT', 'MD', 'CSV', 'TSV', 'JSON']);
   const allowed = new Set(['PDF', 'DOC', 'DOCX', 'XLS', 'XLSX']);
+  const isResourceAllowed = file => window.PVKFiles.allowed(file.name) || Boolean(file.experimentId && /\.(csv|json)$/i.test(file.name));
   let docs = [], removed = new Set(), db = null, pending = [], busy = false, initialized = false;
   let groups = [], selected = null, query = '';
   let fileMenu = null, fileMenuTrigger = null;
@@ -45,7 +46,7 @@
       const script = session.caseStudy && window.PVKDemoCases.forSession(session);
       const builtin = script && (script.id === 'stability' ? window.PVKDeviceDemo.documents : script.documents || []);
       function add(file) {
-        if (!file?.name || !window.PVKFiles.allowed(file.name)) return;
+        if (!file?.name || !isResourceAllowed(file)) return;
         const bundled = window.PVKFiles.get(file.name);
         if (bundled && !file.blob) Object.assign(file, { blob: window.PVKFiles.blob(file.name), mime: bundled.mime, content: file.content || bundled.text, size: sizeLabel(bundled.size) });
         const previous = files.get(file.id);
@@ -63,6 +64,7 @@
         add({ id, name: input.name, origin: saved?.origin || input.origin || (role === 'assistant' ? 'ai' : previous?.origin || 'user'), resourceCategory: saved?.resourceCategory || input.resourceCategory || source?.resourceCategory, kinds: ['提及'], ...(source ? { content: source.text, path: source.path } : {}), ...(saved ? { blob: saved.blob, content: saved.text || undefined, uploaded: saved.uploaded, documentId: saved.id } : {}), size: saved?.size || (input.size != null ? sizeLabel(input.size) : ''), messageIndex: previous?.messageIndex ?? messageIndex });
       }
       (session.files || []).forEach((file) => mention(file));
+      (session.files || []).filter(file => file.experimentId && typeof file.content === 'string').forEach(file => add({ ...file, id: 'name:' + file.name, origin: 'ai', resourceCategory: '实验数据', kinds: ['产出'], content: file.content }));
       (session.messages || []).forEach((message, messageIndex) => {
         (message.files || []).forEach((file) => mention(file, messageIndex, message.role));
         (message.references || []).forEach((reference) => {
@@ -118,7 +120,7 @@
     if (!includeHidden) result.forEach((group) => { group.files = group.files.filter((file) => !removed.has(hiddenKey(group.id, file.id))); });
     const unassigned = docs.filter((d) => !d.demo && !used.has(d.id) && !sessions.some((s) => s.id === d.sessionId)).map((d) => ({ id: 'doc:' + d.id, documentId: d.id, name: d.title, origin: d.origin || 'user', resourceCategory: d.resourceCategory, content: d.text || undefined, blob: d.blob, size: d.size, kinds: ['提及'], sessionId: 'unassigned' })).filter((d) => includeHidden || !removed.has(hiddenKey('unassigned', d.id)));
     if (unassigned.length) result.push({ id: 'unassigned', title: '未归属资料', files: unassigned });
-    result.forEach((group) => { group.files = group.files.filter((file) => window.PVKFiles.allowed(file.name)); });
+    result.forEach((group) => { group.files = group.files.filter(isResourceAllowed); });
     return result.filter((group) => group.id !== 'unassigned' || group.files.length);
   }
   function routeSelection() { try { return location.hash.startsWith('#resources/') ? decodeURIComponent(location.hash.slice(11)) : null; } catch (_) { return null; } }

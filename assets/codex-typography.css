@@ -1,4 +1,5 @@
-/* Platform typography contract, 2026-11-27. Small <=1440px; large >1440px.
+/* Platform typography contract, 2026-11-27. Small 1280–1440px inclusive; large >1440px.
+   Boundary matches viewport-tokens.json; sub-1280 fallback is not a third scale.
    Values, REE font aliases and product text mappings belong here.
    Shared REE files stay read-only. See DESIGN.md for the complete scale. */
 :root {

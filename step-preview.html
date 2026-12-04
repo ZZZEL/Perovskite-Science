@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>STEP 高保真模型预览</title>
+<link rel="stylesheet" href="./assets/viewport-tokens.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:#30363e;background:#eef0f3;min-width:1920px}header{padding:18px 28px;background:#fff;border-bottom:1px solid #d9dee5;display:flex;justify-content:space-between;gap:32px;align-items:center;flex:none}h1{font-size:20px;font-weight:600;margin:0}p{margin:5px 0 0;color:#697481;font-size:13px}.controls{display:flex;align-items:center;gap:8px}button,select{font:inherit;padding:8px 14px;background:white;border:1px solid #cbd2da;border-radius:6px;color:#3d4855;cursor:pointer}button:hover,select:hover{background:#f1f4f7}button:focus-visible,select:focus-visible{outline:2px solid #1b9857;outline-offset:2px}button[aria-pressed=true]{color:#167e47;border-color:#1b9857;background:#f0f8f3}.divider{height:24px;width:1px;background:#d9dee5;margin:0 8px}.resolution{display:flex;align-items:center;gap:8px;color:#697481;font-size:13px}#viewer{position:relative;flex:1;min-height:280px;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}#labSceneStatus{position:absolute;left:28px;top:20px;padding:8px 12px;border-radius:6px;background:#ffffffed;border:1px solid #d9dee5;font-size:13px;z-index:1;color:#51606e}footer{flex:none;padding:11px 28px;background:#fff;border-top:1px solid #d9dee5;display:flex;justify-content:space-between;align-items:center;gap:24px;color:#697481;font-size:13px}.source-note{max-width:980px}#geometryCount{font-variant-numeric:tabular-nums}
+.motion-bar{flex:none;background:#fff;border-top:1px solid #d9dee5;padding:16px 28px;display:flex;align-items:center;gap:20px}.motion-caption{min-width:215px}.motion-caption strong{font-size:14px;font-weight:600;display:block}.motion-caption span{font-size:12px;color:#697481}.motion-track{flex:1;display:flex;align-items:center;gap:14px}.motion-track input{flex:1;accent-color:#1b9857;cursor:pointer}.motion-track output{font-variant-numeric:tabular-nums;min-width:100px;color:#697481}.motion-stage{min-width:230px}button:disabled,select:disabled,input:disabled{cursor:default;opacity:.45}input:focus-visible{outline:2px solid #1b9857;outline-offset:4px}
+.motion-caption{min-width:205px}.motion-stage{display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:300px}.motion-stage select{max-width:270px}.workflow-info{display:flex;justify-content:space-between;align-items:center;gap:24px;flex:none;padding:10px 28px;border-top:1px solid #e3e7ec;background:#f8fafb;font-size:13px}.workflow-info>div:first-child{display:flex;gap:16px;align-items:center;min-width:0}.workflow-info strong{font-weight:600}.workflow-info span{color:#697481}.workflow-settings{display:flex;align-items:center;gap:18px;white-space:nowrap}.workflow-settings select,.workflow-settings button{font-size:13px;padding:5px 10px}.workflow-settings input{accent-color:#1b9857}#acquisitionState{color:#167e75}#acquisitionState[hidden]{display:none}
+/* Share the product's two-tier viewport source; reflow controls by available space. */
+body{min-width:var(--viewport-min-width,1280px)}header,.controls,.motion-bar,footer,.workflow-info,.workflow-info>div:first-child{flex-wrap:wrap}.controls{margin-left:auto}.motion-track{min-width:240px}.workflow-info>div:first-child{row-gap:4px}.workflow-settings{margin-left:auto}
+</style></head>
+<body><header><div><h1>钙钛矿工艺DEMO自动化项目.STEP</h1><p>高保真设备预览 · 保留原始结构与小零件 · 原始曲面法线 · 不做减面</p></div><div class="controls"><button data-view="iso" aria-pressed="true">等轴视图</button><button data-view="front" aria-pressed="false">前视</button><button data-view="rear" aria-pressed="false">后视</button><button data-view="left" aria-pressed="false">侧视</button><button data-view="top" aria-pressed="false">顶视</button><span class="divider"></span><label class="resolution">渲染精度<select id="resolution"><option value="native">屏幕原生</option><option value="2" selected>2× 高清</option><option value="3">3× 超采样</option></select></label><button id="reset">复位视角</button></div></header>
+<main id="viewer"><div id="labSceneStatus">正在加载高保真模型…</div></main>
+<section class="motion-bar" aria-label="原模型机构动作演示">
+<div class="motion-caption"><strong>完整实验流程演示</strong><span id="motionHint" title="按设备操作描述编排，关节、行程、速率及液体显示为示意，未进行实机运动学与碰撞校验。">动作示意 · 按设备流程编排</span></div>
+<button id="playMotion" disabled>播放流程</button><button id="resetMotion" disabled>流程复位</button>
+<label class="motion-stage">查看动作 <select id="motionStage" disabled><option>正在准备动作…</option></select></label><button id="focusMotion" disabled>定位工位</button>
+<div class="motion-track"><input id="motionTime" type="range" min="0" max="1" step="0.05" value="0" aria-label="机构演示进度" disabled><output id="motionClock" for="motionTime">0:00 / 0:00</output></div>
+<label>速度 <select id="motionSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+</section>
+<section class="workflow-info" aria-label="流程状态与演示设置"><div><strong id="actionPhase">工位就绪</strong><span id="actionLabel">准备完整流程</span><span id="payloadState"></span><span id="acquisitionState" hidden>光谱照射 · 图像采集中（示意）</span></div><div class="workflow-settings"><label>试剂配方 <select id="recipeCount"><option value="1" selected>1 份</option><option value="2">2 份</option><option value="3">3 份</option></select></label><label><input type="checkbox" id="enableObservation" checked>完成后观测</label><button id="originalAssembly" disabled>原始装配</button></div></section>
+<footer><div class="source-note">拖动旋转 · 滚轮缩放 · 右键平移。内部按实物配色 · 中性灰台面与支架 · 铜色接触片。材质与补建顶盖为展示设置，原始 STEP 未修改。</div><div id="geometryCount">重新网格化公差 0.1 mm · 角度公差 0.18 rad</div></footer>
+<script src="./assets/vendor/lab-scene.js?v=contact-clearance13"></script><script src="./assets/lab-mechanisms.js?v=parallel-workflow1"></script><script>
+let modelMeta,inside=false;
+// Source-specific shell groups, checked against the cabinet and internal views.
+// Keep the worktop (84), hooded process unit (85–87), fixtures and under-table drives visible.
+function supportsInspection(){return modelMeta?.source_sha256===PVKLabMechanisms.sourceHash;}
+const inspectButton=document.createElement('button');inspectButton.id='inspect';inspectButton.textContent='查看内部';inspectButton.disabled=true;inspectButton.setAttribute('aria-pressed','false');document.querySelector('.divider').after(inspectButton);
+const viewer=document.getElementById('viewer');const preview=PVKLabScene.mount(viewer,{showCAD:true,onReady(){viewer.dataset.modelReady='true';prepareMotion();},onError(){viewer.dataset.modelReady='error';}});preview.setMotion(false);
+function chooseView(value){preview.setView(value);document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===value)));}
+document.getElementById('reset').onclick=()=>chooseView('iso');document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>chooseView(b.dataset.view));document.getElementById('resolution').onchange=e=>preview.setResolution(e.target.value);
+function setInside(value){
+  inside=value;
+  const hidden=PVKLabMechanisms.inspectionShells(modelMeta);
+  preview.setShellFilter(modelMeta.parts,inside?hidden:[]);
+  inspectButton.setAttribute('aria-pressed',String(inside));inspectButton.textContent=inside?'还原外壳':'查看内部';
+  inspectButton.title=inside?'恢复外壳、机架、操作终端及辅助系统':'隐藏外壳、机架、操作终端及辅助系统，查看工艺设备';
+  document.getElementById('labSceneStatus').textContent=inside?'工艺设备视图 · 已隐藏机架及辅助系统':'STEP 高保真模型 · 原始设备几何 · 无减面';
+}
+inspectButton.onclick=()=>setInside(!inside);
+const motion=PVKLabMechanisms,playButton=document.getElementById('playMotion'),timeInput=document.getElementById('motionTime'),stageSelect=document.getElementById('motionStage'),resetButton=document.getElementById('resetMotion');
+let workflow=motion.build();
+let motionReady=false,motionPlaying=false,playhead=0,lastFrame=0,motionFrame=0,selectedAction=null;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function prepareMotion(){
+  if(motionReady||viewer.dataset.modelReady!=='true'||!supportsInspection())return;
+  try{preview.configureMechanisms(modelMeta.parts,motion.mapping(modelMeta));motionReady=true;inspectButton.disabled=false;[playButton,timeInput,stageSelect,resetButton,document.getElementById('focusMotion'),document.getElementById('originalAssembly')].forEach(el=>el.disabled=false);rebuildWorkflow();}
+  catch(e){document.getElementById('motionHint').textContent='机构映射不可用';console.error(e);}
+}
+const clockText=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+function rebuildWorkflow(){setPlaying(false);selectedAction=null;workflow=motion.build({recipes:Number(document.getElementById('recipeCount').value),observe:document.getElementById('enableObservation').checked});playhead=0;timeInput.max=workflow.duration;stageSelect.replaceChildren();const groups=new Map();workflow.segments.forEach((seg,index)=>{const key=`配方 ${seg.recipe} · ${seg.phase}`;let group=groups.get(key);if(!group){group=document.createElement('optgroup');group.label=key;stageSelect.append(group);groups.set(key,group);}const option=document.createElement('option');option.value=index;option.textContent=`${String(index+1).padStart(2,'0')} ${seg.label}`;group.append(option);});if(motionReady){preview.prepareRobotMotion(workflow);renderMotion();}}
+function focusedSegment(){return workflow.segments[selectedAction]||workflow.at(playhead).segment;}
+function renderMotion(){const current=workflow.at(playhead),s=current.state,active=current.segments.length?current.segments:[current.segment];if(selectedAction!==null&&!active.includes(workflow.segments[selectedAction]))selectedAction=null;const focused=focusedSegment(),labels=active.map(seg=>seg.label);preview.poseMechanisms(workflow.pose(playhead));timeInput.value=playhead;timeInput.setAttribute('aria-valuetext',`${labels.join('，同时')}，${playhead.toFixed(1)} 秒`);document.getElementById('motionClock').textContent=`${clockText(playhead)} / ${clockText(workflow.duration)}`;stageSelect.value=workflow.segments.indexOf(focused);document.getElementById('actionPhase').textContent=`配方 ${s.active+1}/${workflow.recipes} · ${active.length>1?'并行执行':focused.phase}`;document.getElementById('actionLabel').textContent=labels.join(' ＋ ');document.getElementById('actionLabel').title=active.map(seg=>seg.note).filter(Boolean).join('；');document.getElementById('payloadState').textContent=`试剂瓶：${s['bottleOwner'+s.active]} · 基片：${s.glassOwner}${s.spinOn?' · 旋涂运行中':''}`;document.getElementById('acquisitionState').hidden=!s.scan;viewer.dataset.motionTime=playhead.toFixed(3);viewer.dataset.motionAction=labels.join(' ＋ ');viewer.dataset.parallelActions=active.length;}
+function setPlaying(value){motionPlaying=value;lastFrame=0;playButton.textContent=value?'暂停流程':playhead>=workflow.duration?'重新播放':'播放流程';viewer.dataset.motionPlaying=String(value);cancelAnimationFrame(motionFrame);if(value)motionFrame=requestAnimationFrame(tickMotion);}
+function tickMotion(now){if(!motionPlaying)return;if(lastFrame)playhead=Math.min(workflow.duration,playhead+(now-lastFrame)/1000*Number(document.getElementById('motionSpeed').value));lastFrame=now;renderMotion();if(playhead>=workflow.duration)setPlaying(false);else motionFrame=requestAnimationFrame(tickMotion);}
+playButton.onclick=()=>{if(motionPlaying){setPlaying(false);return;}if(playhead>=workflow.duration)playhead=0;setInside(true);renderMotion();setPlaying(true);};
+resetButton.onclick=()=>{setPlaying(false);selectedAction=null;playhead=0;setInside(true);renderMotion();preview.focusMechanism('overview');};
+timeInput.oninput=()=>{setPlaying(false);selectedAction=null;playhead=Number(timeInput.value);setInside(true);renderMotion();};
+stageSelect.onchange=()=>{setPlaying(false);selectedAction=Number(stageSelect.value);playhead=focusedSegment().at;setInside(true);renderMotion();preview.focusMechanism(focusedSegment().focus);};
+document.getElementById('focusMotion').onclick=()=>preview.focusMechanism(focusedSegment().focus);
+document.getElementById('originalAssembly').onclick=()=>{setPlaying(false);preview.poseMechanisms({});document.getElementById('actionPhase').textContent='原始装配';document.getElementById('actionLabel').textContent='点击播放或选择动作返回流程演示';document.getElementById('payloadState').textContent='';document.getElementById('acquisitionState').hidden=true;};
+function changeWorkflow(){rebuildWorkflow();preview.focusMechanism('overview');}
+document.getElementById('recipeCount').onchange=changeWorkflow;document.getElementById('enableObservation').onchange=changeWorkflow;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setPlaying(false);});
+const motionVisibility=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)setPlaying(false);});motionVisibility.observe(viewer);
+function applyMotionPreference(){if(reducedMotion.matches){setPlaying(false);document.getElementById('motionHint').textContent='减少动态已启用 · 可主动播放';}else document.getElementById('motionHint').textContent='动作示意 · 按设备流程编排';}
+reducedMotion.addEventListener('change',applyMotionPreference);applyMotionPreference();
+if(location.protocol!=='file:')fetch('./assets/lab-model/expert-lab-hires.json?v=hf1').then(r=>r.json()).then(m=>{modelMeta=m;prepareMotion();document.getElementById('geometryCount').textContent=`${m.rendered_cad_faces.toLocaleString()} 个 CAD 面 · ${(m.triangles/10000).toFixed(1)} 万三角面 · 公差 ${m.linear_deflection_mm} mm · ${m.nonrenderable_source_faces.length} 个退化/无效源面已记录`;}).catch(()=>{document.getElementById('motionHint').textContent='机构映射加载失败 · 请刷新重试';});
+window.addEventListener('pagehide',()=>{setPlaying(false);motionVisibility.disconnect();reducedMotion.removeEventListener('change',applyMotionPreference);preview.dispose();});
+</script></body></html>

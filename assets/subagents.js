@@ -248,7 +248,8 @@
     const script = next.caseStudy ? window.PVKDemoCases.forSession(next) : null;
     const base = script ? script.calls(next.caseStudy.cursor, window.PVKConversationFlow?.progress(next.id))
       : Array.isArray(next.subagents) ? next.subagents : next.demo ? seedCalls : [];
-    return window.PVKLayerComposition?.mergeCalls(next, base) || base;
+    const merged = window.PVKLayerComposition?.mergeCalls(next, base) || base;
+    return merged.filter(call => call.id !== 'experiment');
   }
 
   function hasActivity(next) {
@@ -478,7 +479,7 @@
       delete state.routeOverview;
       delete state.selectionInitialized;
       const script = session.caseStudy ? window.PVKDemoCases.forSession(session) : null;
-      agentIds = script ? [...new Set([...script.agents, ...(session.layerCompositionRuns?.length ? ['composition'] : [])])] : identities.map((agent) => agent.id);
+      agentIds = script ? [...new Set([...script.agents, ...(session.layerCompositionRuns?.length ? ['composition'] : [])])].filter(id => id !== 'experiment') : identities.map((agent) => agent.id);
       calls = callsFor(session);
       if (session.messages[state.scope?.messageIndex]?.role !== 'assistant') state.scope = latestScope();
       if (state.scope) delete state.scope.agentId;

@@ -306,6 +306,7 @@
       + '<div class="ans-bubble conversation-answer"' + (live && spec(message) ? ' hidden' : '') + '><div class="ans-text conversation-prose"' + (live ? ' aria-busy="true"' : '') + '>'
       + (live ? '' : answerHTML(unfinished ? '这次组分研究尚未完成，已保留收到的消息。请从吸光层重新发起分析，完成后再由主 Agent 汇总。' : message.text)) + '</div></div>'
       + '<div class="recipe-confirmation-slot"' + (live ? ' hidden' : '') + '>' + window.PVKRecipeConfirmation.render(message, session, index) + '</div>'
+      + (message.experimentId ? window.PVKExperimentLinks?.card(message.experimentId) || '' : '')
       + '<div class="device-demo-message-artifacts"' + (live ? ' hidden' : '') + '>' + artifactHTML(message, session) + '</div>'
       + feedbackHTML(message, live || unfinished) + '</article>';
   }

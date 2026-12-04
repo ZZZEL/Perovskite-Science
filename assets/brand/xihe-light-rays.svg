@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" preserveAspectRatio="none">
+  <!-- Soft static gradients keep Xihe's warm directional light without blur. -->
+  <defs>
+    <radialGradient id="ray">
+      <stop stop-color="#ffcc8a" stop-opacity=".12"/>
+      <stop offset=".35" stop-color="#ffc373" stop-opacity=".065"/>
+      <stop offset="1" stop-color="#ffc373" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g fill="url(#ray)">
+    <ellipse cx="1200" cy="0" rx="1050" ry="48" transform="rotate(-23 1200 0)"/>
+    <ellipse cx="1200" cy="0" rx="1200" ry="68" transform="rotate(-37 1200 0)"/>
+    <ellipse cx="1200" cy="0" rx="1100" ry="35" transform="rotate(-52 1200 0)"/>
+    <ellipse cx="1200" cy="0" rx="900" ry="75" transform="rotate(-66 1200 0)"/>
+    <ellipse cx="1200" cy="0" rx="920" ry="30" transform="rotate(-79 1200 0)"/>
+  </g>
+</svg>

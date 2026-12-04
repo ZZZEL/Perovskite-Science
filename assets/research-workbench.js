@@ -113,7 +113,7 @@
     }
     const name = domain === 'interface' ? '界面' : '组分';
     const contents = objects.map((object) => objectHTML(object, domain)).join('');
-    $(root).innerHTML = contents || empty(domain === 'composition' ? '暂无组分输出' : `暂无${name}研究对象`);
+    $(root).innerHTML = contents ? contents : empty(domain === 'composition' ? '暂无组分输出' : `暂无${name}研究对象`);
   }
   function openEvidence(id) {
     const source = processData().evidence.find((entry) => entry.id === id);

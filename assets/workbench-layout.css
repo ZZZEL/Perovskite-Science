@@ -1,13 +1,10 @@
 /* Match the two typography scales; height remains independent of that boundary. */
 :root {
-  --workbench-width-default: 600px;
-  --workbench-width-min: 560px;
+  --workbench-width-default: var(--layout-workbench-width-default);
+  --workbench-width-min: var(--layout-workbench-width-min);
   --pvk-agent-width-min: 400px;
   --workbench-tab-height: var(--control-compact);
   --workbench-header-height: calc(var(--workbench-tab-height) + var(--space-1) * 2 + var(--tabbar-divider-width));
-}
-@media (width > 1440px) {
-  :root { --workbench-width-default: 640px; --workbench-width-min: 600px; }
 }
 
 /* The pane owns the common content inset for every result, preview and empty

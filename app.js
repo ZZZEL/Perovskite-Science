@@ -306,6 +306,7 @@
     setWorkbenchTab(null);
   }
   function showView(viewName, updateRoute = true) {
+    if (viewName === 'experiments') { window.location.assign('./experiments.html' + (location.hash.startsWith('#experiments') ? location.hash : '#experiments')); return; }
     window.PVKIntro?.hide();
     const aliases = { schemes: 'home', scheme: 'home', task: 'conversation', workbench: 'composition', plan: 'composition', evidence: 'retrieval', loop: 'interface', candidates: 'composition', run: 'conversation' };
     viewName = aliases[viewName] || viewName;
@@ -836,6 +837,7 @@
       return;
     }
     if (hash === '#knowledge' || hash === '#resources' || hash.startsWith('#resources/')) { showView('knowledge', false); return; }
+    if (hash === '#experiments' || hash.startsWith('#experiments/')) { showView('experiments', false); return; }
     if (hash === '#conversation' || hash.startsWith('#conversation/')) {
       const id = hash === '#conversation' ? sessions[0]?.id : hash.slice(14);
       if (id && sessions.some((item) => item.id === id)) { openSession(id, false); return; }
@@ -1072,7 +1074,9 @@
     const action = event.target.closest('[data-account-action]')?.dataset.accountAction;
     if (!action) return;
     closeAccountMenu(true);
-    const messages = { account: '当前演示账户：研究员', settings: '演示版暂不支持修改账户设置', logout: '当前为演示账户，无需退出登录' };
+    if (action === 'product-matrix') { window.location.assign('./landing.html'); return; }
+    if (action === 'experiment-platform') { window.location.assign('./experiments.html#workbench'); return; }
+    const messages = { settings: '演示版暂不支持修改账户设置', logout: '当前为演示账户，无需退出登录' };
     toast(messages[action]);
   });
   document.addEventListener('click', (event) => {
@@ -1433,6 +1437,7 @@
     session.tab = 'interface';
     session.workbench = { ...session.workbench, open: true, autoOpenBlocked: false };
     presentReply(session, message); updateSessionContext(session); renderAllStructure();
+    openWorkbench('interface');
     document.getElementById('tab-interface')?.focus({ preventScroll: true });
   });
   $('.workbench-header').addEventListener('keydown', (event) => {

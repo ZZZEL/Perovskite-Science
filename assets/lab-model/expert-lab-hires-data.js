@@ -1,0 +1,1 @@
+window.PVKExpertHiResFile={"bytes": 104141120, "chunks": 13};
