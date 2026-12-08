@@ -3,13 +3,13 @@
   const setup=window.PVKExperimentDemo;
   const C=window.PVKExperimentCore, now=Date.now(),threadId='demo-agent-design';
   if(!setup?.reset){
-    const update=text=>typeof text==='string'?text.replaceAll('三母液配比','试剂用量').replaceAll('母液','试剂').replaceAll('三段旋涂','旋涂 A/B/C').replaceAll('旋涂第一段','旋涂 A').replaceAll('旋涂第二段','旋涂 B').replaceAll('旋涂第三段','旋涂 C').replaceAll('控温振荡','振荡参数（归属待确认）'):text;
+    const update=text=>typeof text==='string'?text.replaceAll('三母液配比','试剂用量').replaceAll('母液','试剂').replaceAll('三段旋涂','旋涂 A/B/C').replaceAll('旋涂第一段','旋涂 A').replaceAll('旋涂第二段','旋涂 B').replaceAll('旋涂第三段','旋涂 C').replaceAll('控温振荡','振荡参数'):text;
     for(const p of C.state.plans)if(p.source?.agentThreadId===threadId||p.title==='三母液配比筛选 · 模拟实验'){
       p.title=update(p.title);p.objective=update(p.objective);
       for(const r of C.state.runs.filter(r=>r.planId===p.id)){r.snapshot.title=update(r.snapshot.title);r.snapshot.objective=update(r.snapshot.objective);}
     }
     try{const key='pvk.experiment-platform.v1',data=JSON.parse(localStorage.getItem(key));const thread=data?.threads?.find(t=>t.id===threadId);
-      if(thread&&!thread.workflowVersion){thread.title=update(thread.title);for(const m of thread.messages||[])m.text=update(m.text);thread.messages.push({role:'assistant',text:'流程已统一为基底装载 → 旋涂 → 薄膜后处理 → 薄膜表征。各试剂独立、依次旋涂；旋涂 A/B/C 程序语义和振荡参数归属待设备方确认，原始提交参数保持不变。',taskId:thread.taskId});thread.workflowVersion=C.deviceWorkflow.version;localStorage.setItem(key,JSON.stringify(data));}
+      if(thread&&!thread.workflowVersion){thread.title=update(thread.title);for(const m of thread.messages||[])m.text=update(m.text);thread.messages.push({role:'assistant',text:'流程已统一为基底装载 → 旋涂 → 薄膜后处理 → 薄膜表征。各试剂独立、依次旋涂，原始工艺参数保持不变。',taskId:thread.taskId});thread.workflowVersion=C.deviceWorkflow.version;localStorage.setItem(key,JSON.stringify(data));}
     }catch{}
     C.save();return;
   }
@@ -46,7 +46,7 @@
     messages:[
       {role:'user',text:'设计一个 9 样品湿试验：试剂总量 300 μL，A 试剂分别为 30、60、90 μL，B 试剂补足，C 为 0。每种配比做 3 个样品，其余参数一致。'},
       {role:'assistant',text:`已配置 3 种配比、共 9 个样品。${conditions}。\n\n各试剂依次旋涂，不预先混配。共同条件：${C.deviceConditions(wet.p.samples[0].parameters).slice(1).map(([label,value])=>label+' '+value).join('；')}。\n\n配置已确认并提交，可在任务配置单核对逐样品参数。`,taskId:wet.p.id},
-      {role:'assistant',text:'9 个样品已完成，分别生成一份光谱数据。可在数据与分析中选择样品查看光谱及对应工艺条件。示例结果由预览适配器生成。',taskId:wet.p.id}
+      {role:'assistant',text:'9 个样品已完成，分别生成一份光谱数据。可在数据与分析中选择样品查看光谱及对应工艺条件。当前为设备演示数据，并非仪器实测。',taskId:wet.p.id}
     ]
   }],files:[],activeId:threadId,migrated:true,filesMigrated:true}));
   C.save();

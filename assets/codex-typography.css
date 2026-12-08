@@ -17,9 +17,6 @@
   --pvk-font-chat: var(--pvk-font-body);
   --pvk-font-composer: var(--weight-regular) 14px/20px var(--sans);
   --pvk-font-home-input: var(--pvk-font-composer);
-  /* Product introductions use a readable supporting scale. */
-  --pvk-font-home-v2-body: var(--weight-regular) 12px/20px var(--sans);
-  --pvk-font-home-v2-title: var(--weight-medium) 16px/24px var(--sans);
   --pvk-font-process: var(--weight-regular) 14px/20px var(--sans);
   --pvk-font-nav: var(--weight-regular) 14px/20px var(--sans);
   --pvk-font-control: var(--weight-medium) 14px/20px var(--sans);
@@ -92,28 +89,19 @@
   }
 }
 
-/* Both homepages retain the hierarchy at every window height. */
-.view-home .hero-title,
-.home-v2 .hero-title { font: var(--font-home-brand); }
-.home-v2-card h3 { font: var(--pvk-font-home-v2-title); }
-.home-v2 .agent-pill { font: var(--font-caption); }
-.home-v2-subtitle,
-.home-v2 .intro-layer-labels { font: var(--font-caption); }
-.home-v2-agent-description { font: var(--pvk-font-home-v2-body); }
-.home-v2 .case-card { font: var(--pvk-font-body); }
+/* The homepage retains its hierarchy at every window height. */
+.view-home .hero-title { font: var(--font-home-brand); }
 
 /* Chart labels keep their role when the workbench container is resized. */
 .em-analysis-card .em-plot text { font: var(--font-title); }
 
 /* Editors and ordinary platform text share a 20px line box. */
-.view-home .case-card,
-.home-v2 .case-card { color: var(--pvk-chat-text); }
+.view-home .case-card { color: var(--pvk-chat-text); }
 .composer .cmdbox .cmd-input {
   font: var(--pvk-font-composer);
   color: var(--pvk-chat-text);
 }
-.view-home .composer.is-hero .cmdbox .cmd-input,
-.home-v2 .composer.is-hero .cmdbox .cmd-input {
+.view-home .composer.is-hero .cmdbox .cmd-input {
   font: var(--pvk-font-home-input);
 }
 .chat-stream .ans-text,

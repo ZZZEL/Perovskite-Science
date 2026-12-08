@@ -1,0 +1,20 @@
+{
+  "name": "perovskite-science-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Perovskite research and experiment platforms, with two product landing pages",
+  "scripts": {
+    "test": "node scripts/check-release.cjs",
+    "test:browser": "node scripts/check-release.cjs --browser",
+    "build:tokens": "node scripts/build-viewport-tokens.cjs && node scripts/build-landing-v2-tokens.cjs",
+    "build:products-v2": "node scripts/build-product-v2.cjs",
+    "build:experiment-scene": "node scripts/build-experiment-scene.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.62.1",
+    "sharp": "0.35.5",
+    "three": "0.181.2"
+  },
+  "engines": { "node": ">=20" }
+}

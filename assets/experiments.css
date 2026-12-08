@@ -40,7 +40,7 @@
 .lab-notice[data-kind="error"] { background: var(--red-50); color: var(--red-700); }
 .lab-plan-grid { display: grid; grid-template-columns: minmax(0,1fr) 330px; align-items: start; gap: var(--space-5); }
 .lab-stack { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
-.lab-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--card-radius); padding: var(--space-5); min-width: 0; }
+.lab-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--card-radius); padding: var(--xp-card-padding,var(--space-5)); min-width: 0; }
 .lab-card-head { margin-bottom: var(--space-4); }
 .lab-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-4); }
 .lab-matrix-fields { grid-template-columns: repeat(4,minmax(0,1fr)); }
@@ -157,6 +157,10 @@
 .lab-review-table { font-variant-numeric: tabular-nums; }
 .lab-review-table th { white-space: normal; }
 .lab-confirmation-heading { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-6); }
+.lab-confirmation-facts { display: grid; gap: var(--space-3); margin: 0; font: var(--font-body); }
+.lab-confirmation-facts > div { display: grid; grid-template-columns: 6em minmax(0,1fr); gap: var(--space-4); align-items: start; }
+.xp-body .lab-confirmation .lab-confirmation-label { margin: 0; color: var(--muted-fg); font: var(--font-body); }
+.lab-confirmation-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .lab-navigation, .lab-run-picker, .lab-context-row { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
 .lab-navigation { justify-content: space-between; border-bottom: var(--tabbar-divider-width) solid var(--tabbar-divider); }
 .lab-navigation .ui-tabs { border-bottom: 0; flex: 1; }
@@ -181,3 +185,15 @@
 .lab-message-card .lab-muted { display: block; margin-top: var(--space-1); }
 .lab-research-action { margin-top: var(--space-3); }
 @media (prefers-reduced-motion: reduce) { .lab-page *, .lab-message-card { scroll-behavior: auto; transition: none; } .lab-result-loading .spin { animation:none; } }
+
+/* Experiment method belongs to basic information for every creation entry. */
+.lab-execution-choice { margin:0; padding:0; border:0; min-width:0; }
+.xp-body .lab-basic-fields .lab-basic-label { font:var(--font-control); color:var(--muted-fg); }
+.lab-execution-choice legend { padding:0; margin:0 0 var(--field-gap); }
+.lab-execution-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-4); }
+.lab-execution-option { display:flex; align-items:flex-start; gap:var(--space-3); padding:var(--space-4); border:1px solid var(--card-border); border-radius:var(--card-radius); background:var(--card-bg); cursor:pointer; }
+.lab-execution-option:has(input:checked) { border-color:var(--primary); background:color-mix(in srgb,var(--primary) 5%,var(--card-bg)); }
+.lab-execution-option:focus-within { outline:2px solid var(--primary); outline-offset:2px; }
+.lab-execution-option input { flex:none; margin:4px 0 0; accent-color:var(--primary); }
+.lab-execution-option > span { display:flex; flex-direction:column; gap:var(--space-2); min-width:0; }
+.lab-execution-option strong { font:var(--font-subtitle); }

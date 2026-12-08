@@ -5,14 +5,15 @@
   --viewport-min-width: 1280px;
   --viewport-small-max: 1440px;
   --viewport-tier: small;
-  --layout-experiment-rail-width: 96px;
-  --layout-experiment-rail-item-height: 64px;
-  --layout-experiment-rail-icon-size: var(--space-6);
-  --layout-experiment-rail-tool-icon-size: var(--space-5);
-  --layout-experiment-rail-item-gap: var(--space-1);
+  --layout-experiment-scene-height: clamp(480px,60dvh,720px);
+  --layout-experiment-rail-width: var(--sidebar-width);
+  --layout-experiment-rail-item-height: var(--sidebar-row-height);
+  --layout-experiment-rail-icon-size: var(--sidebar-icon-size);
+  --layout-experiment-rail-tool-icon-size: var(--sidebar-icon-size);
+  --layout-experiment-rail-item-gap: var(--space-2);
   --layout-experiment-rail-group-gap: var(--space-3);
-  --layout-experiment-rail-inset: var(--space-2);
-  --layout-experiment-rail-font: var(--font-caption);
+  --layout-experiment-rail-inset: var(--sidebar-inset);
+  --layout-experiment-rail-font: var(--font-sidebar-item);
   --layout-page-gutter: var(--space-6);
   --layout-workbench-width-default: 600px;
   --layout-workbench-width-min: 560px;
@@ -64,14 +65,15 @@
 @media (width > 1440px) {
   :root {
     --viewport-tier: large;
-    --layout-experiment-rail-width: 96px;
-    --layout-experiment-rail-item-height: 64px;
-    --layout-experiment-rail-icon-size: var(--space-6);
-    --layout-experiment-rail-tool-icon-size: var(--space-5);
-    --layout-experiment-rail-item-gap: var(--space-1);
+    --layout-experiment-scene-height: clamp(480px,60dvh,720px);
+    --layout-experiment-rail-width: var(--sidebar-width);
+    --layout-experiment-rail-item-height: var(--sidebar-row-height);
+    --layout-experiment-rail-icon-size: var(--sidebar-icon-size);
+    --layout-experiment-rail-tool-icon-size: var(--sidebar-icon-size);
+    --layout-experiment-rail-item-gap: var(--space-2);
     --layout-experiment-rail-group-gap: var(--space-3);
-    --layout-experiment-rail-inset: var(--space-2);
-    --layout-experiment-rail-font: var(--font-caption);
+    --layout-experiment-rail-inset: var(--sidebar-inset);
+    --layout-experiment-rail-font: var(--font-sidebar-item);
     --layout-page-gutter: var(--space-8);
     --layout-workbench-width-default: 640px;
     --layout-workbench-width-min: 600px;

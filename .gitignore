@@ -60,13 +60,9 @@
 !/assets/device-demo-dialogue.js
 !/assets/device-demo-ui.js
 !/assets/device-design-demo.js
-!/assets/discovery-intro.css
-!/assets/discovery-intro.js
 !/assets/file-cards.css
 !/assets/file-preview.js
 !/assets/home-layout.js
-!/assets/home-v2.css
-!/assets/home-v2.js
 !/assets/home.css
 !/assets/icons/file-types/README.md
 !/assets/icons/file-types/docx.svg
@@ -117,12 +113,16 @@
 !/assets/experiments.css
 !/assets/vendor/lab-scene.js
 !/assets/vendor/lab-scene.js.LEGAL.txt
+!/assets/vendor/experiment-scene.js
+!/assets/vendor/experiment-scene.js.LEGAL.txt
 !/assets/lab-model/
 
 !/step-preview.html
 !/assets/lab-mechanisms.js
 !/assets/lab-model/expert-lab-hires.glb.gz
 !/assets/lab-model/expert-lab-interior.glb.gz
+!/assets/lab-model/experiment-interior.glb.gz
+!/assets/lab-model/experiment-interior.json
 !/assets/lab-model/expert-lab-interior-data.js
 !/assets/lab-model/expert-lab-interior-chunk-*.js
 !/assets/lab-model/expert-lab-hires-data.js
@@ -134,6 +134,9 @@
 !/assets/experiment-platform.css
 !/assets/experiment-platform.js
 !/assets/experiment-agent.js
+!/assets/experiment-agent-flow.js
+!/assets/experiment-agent-cases.js
+!/assets/experiment-agent.css
 !/assets/experiment-links.js
 
 !/assets/experiment-records.js
@@ -179,3 +182,73 @@
 !/assets/experiment-device-ui.js
 !/assets/experiment-demo-reset.js
 !/assets/experiment-demo-seed.js
+
+# Independent landing V2 comparison pages.
+!/landing-v2.html
+!/assets/v2/
+!/assets/v2/*.css
+!/assets/v2/*.js
+!/assets/v2/tokens.json
+!/products-v2/
+!/products-v2/*.html
+
+# V2 source-derived detail templates and document figures.
+!/assets/v2/product-content.json
+!/assets/v2/source-document.md
+!/assets/v2/media/
+!/assets/v2/media/*.webp
+!/scripts/
+!/scripts/build-product-v2.cjs
+!/scripts/check-product-v2.cjs
+
+!/assets/experiment-scene.js
+
+# Experiment platform identity.
+!/assets/brand/experiment-platform-*.svg
+!/assets/brand/experiment-platform-*.md
+!/experiment-brand.html
+!/xunshi-brand.html
+
+# Current maintenance sources and reproducible checks.
+!/README.md
+!/package.json
+!/package-lock.json
+!/DEVICE-CONTRACT.md
+!/EXPERIMENT-INTEGRATION.md
+!/EXPERIMENT-AGENT-FLOWS.md
+!/assets/ree-design-manifest.json
+!/assets/lab-model/expert-lab-interior.json
+!/scripts/build-viewport-tokens.cjs
+!/scripts/build-landing-v2-tokens.cjs
+!/scripts/version-page-assets.cjs
+!/scripts/build-experiment-model.cjs
+!/scripts/build-experiment-scene.cjs
+!/scripts/experiment-scene.entry.js
+!/scripts/lab-scene.entry.js
+!/scripts/lab-robot-rig.js
+!/scripts/lab-equipment-cover.js
+!/scripts/lab-gripper-plate.js
+!/scripts/lab-glass-frame.js
+!/scripts/lab-materials.js
+!/scripts/sync-ree-design.cjs
+!/scripts/check-release.cjs
+!/scripts/check-platform-smoke.cjs
+!/scripts/check-design.cjs
+!/scripts/check-home-removal.cjs
+!/scripts/check-landing.cjs
+!/scripts/check-landing-v2.cjs
+!/scripts/check-product-pages.cjs
+!/scripts/check-experiment-core.cjs
+!/scripts/check-experiment-unified-creation.cjs
+!/scripts/check-experiment-agent-intents.cjs
+!/scripts/check-experiment-agent-cases.cjs
+!/scripts/check-experiment-clock.cjs
+!/scripts/check-experiment-replay.cjs
+!/scripts/check-experiment-scene-sync.cjs
+!/scripts/check-experiment-model.cjs
+!/scripts/check-experiment-rendering.cjs
+!/scripts/check-manual-records.cjs
+# Standalone naming/brand explorations remain local.
+/experiment-brand.html
+/xunshi-brand.html
+!/assets/experiment-workbench.css

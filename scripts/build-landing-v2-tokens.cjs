@@ -1,0 +1,14 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const spec = JSON.parse(fs.readFileSync(path.join(root, 'assets/v2/tokens.json'), 'utf8'));
+const canonical = JSON.parse(fs.readFileSync(path.join(root, 'assets/viewport-tokens.json'), 'utf8'));
+assert.equal(canonical.viewport.small.max, canonical.viewport.large.min);
+assert.equal(canonical.viewport.large.minInclusive, false);
+const roles = tier => Object.entries(spec[tier]).map(([key, value]) => '  --layout-matrix-' + key + ': ' + value + ';').join('\n');
+const css = '/* Generated from tokens.json. Boundary inherited from assets/viewport-tokens.json. */\n.matrix-v2 {\n' + roles('small') + '\n}\n@media (width > ' + canonical.viewport.small.max + 'px) {\n.matrix-v2 {\n' + roles('large') + '\n}\n}\n';
+const file = path.join(root, 'assets/v2/tokens.css');
+if (process.argv.includes('--check')) assert.equal(fs.readFileSync(file, 'utf8'), css);
+else fs.writeFileSync(file, css);
+console.log('PASS: V2 tokens share canonical viewport boundary');

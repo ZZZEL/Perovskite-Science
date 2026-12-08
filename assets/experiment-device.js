@@ -20,8 +20,8 @@
   const modern=p=>p?.parameterSchema===schema||Object.hasOwn(p?.parameters||{},'reagentA_volume');
   const sum=q=>q.reagentA_volume+q.reagentB_volume+q.reagentC_volume;
   const ratio=q=>['A','B','C'].map(k=>q['reagent'+k+'_volume']).join(' : ');
-  const conditions=q=>[['A / B / C 试剂用量',ratio(q)+' μL'],...['A','B','C'].map(k=>['旋涂 '+k,q['spin_speed_'+k]+' rpm · '+q['spin_duration_'+k]+' s']),['振荡参数（归属待确认）',q.shake_temperature+' °C · '+q.shake_speed+' rpm'],['PL 光谱采集',q.int_ms+' ms · 平均 '+q.avg_cnt+' 次 · 采集 '+q.capture_times+' 次 · 间隔 '+q.interval_sec+' s']];
-  const stageConditions=(q,index)=>index===1?conditions(q).slice(0,4):index===3?conditions(q).slice(5):[];
+  const conditions=q=>[['A / B / C 试剂用量',ratio(q)+' μL'],...['A','B','C'].map(k=>['旋涂 '+k,q['spin_speed_'+k]+' rpm · '+q['spin_duration_'+k]+' s']),['振荡参数',q.shake_temperature+' °C · '+q.shake_speed+' rpm'],['PL 光谱采集',q.int_ms+' ms · 平均 '+q.avg_cnt+' 次 · 采集 '+q.capture_times+' 次 · 间隔 '+q.interval_sec+' s']];
+  const stageConditions=(q,index)=>index===1?conditions(q).slice(0,4):index===3?[['积分时间',q.int_ms+' ms'],['平均次数',q.avg_cnt+' 次'],['采集次数',q.capture_times+' 次'],['采集间隔',q.interval_sec+' s']]:[];
   function newSample(base){return {id:'sample-'+crypto.randomUUID(),label:base?base.label+' · 副本':'新样品',replicate:1,parameters:C.clone(modern(base)?base.parameters:defaults)};}
   function prepareDraft(source={},parent){
     const d={title:parent?parent.title+' · 下一轮':'试剂用量筛选 · 薄膜制备',objective:parent?.objective||'',parameterSchema:schema,
@@ -39,12 +39,12 @@
       const prefix=`样品 ${i+1}：`;if(!s.label?.trim())errors.push(prefix+'请填写名称。');
       if(!s.id||ids.has(s.id))errors.push(prefix+'标识重复或缺失。');ids.add(s.id);
       for(const [k,label] of fields)if(!Number.isSafeInteger(s.parameters?.[k])||s.parameters[k]<0)errors.push(prefix+label+'须为非负整数。');
-      if(Object.keys(s.parameters||{}).some(k=>!fields.some(([key])=>key===k)))errors.push(prefix+'包含设备接口不支持的参数，请按当前设备模板配置。');
+      if(Object.keys(s.parameters||{}).some(k=>!fields.some(([key])=>key===k)))errors.push(prefix+'包含不支持的参数，请使用当前工艺模板重新核对。');
       if(s.parameters?.capture_times!==1||s.parameters?.interval_sec!==0)errors.push(prefix+'每个样品固定采集一次，间隔为 0。');
     }return errors;
   }
-  function validateDevice(p){return modern(p)?validate(p):['此配置使用旧版参数，请复用为新任务并核对设备配置。'];}
-  function devicePayload(p){if(!modern(p))throw Error('历史配置不支持直接上传，请复用为新任务并核对设备参数。');const issues=validate(p);if(issues.length)throw Error(issues.join('\n'));return {processes:p.samples.map(s=>Object.fromEntries(fields.map(([k])=>[k,s.parameters[k]])))};}
+  function validateDevice(p){return modern(p)?validate(p):['此工艺使用旧版参数，请通过“复用配置”创建新任务并核对参数。'];}
+  function devicePayload(p){if(!modern(p))throw Error('历史工艺不能直接提交，请通过“复用配置”创建新任务并核对参数。');const issues=validate(p);if(issues.length)throw Error(issues.join('\n'));return {processes:p.samples.map(s=>Object.fromEntries(fields.map(([k])=>[k,s.parameters[k]])))};}
   function schedule(p){if(!modern(p))return legacy.schedule(p);let slot=0;return C.sampleDefinitions(p).map(s=>{
     const q=s.parameters,spin=['A','B','C'].reduce((n,k)=>n+q['spin_duration_'+k],0),capture=q.int_ms*q.avg_cnt/1000;
     // Preview timing only: loading, summed spin program, stationary treatment, PL.
@@ -54,7 +54,7 @@
   });}
   function start(p,mode=p.mode){if(!modern(p))return legacy.start(p,mode);if(p.deletedAt)throw Error('此任务已删除。');const request=devicePayload(p);
     const existing=C.state.runs.find(r=>r.planId===p.id&&['queued','running'].includes(r.status));if(existing)return existing;
-    const r={id:'run-'+crypto.randomUUID(),planId:p.id,version:p.version,mode,snapshot:C.clone(p),samples:schedule(p),status:'running',offset:0,anchor:Date.now(),speed:24,createdAt:Date.now(),source:'demo-calculation',deviceRequest:request,workflowVersion,notified:false};
+    const r={id:'run-'+crypto.randomUUID(),planId:p.id,version:p.version,mode,snapshot:C.clone(p),samples:schedule(p),status:'running',offset:0,anchor:Date.now(),speed:1,createdAt:Date.now(),source:'demo-calculation',deviceRequest:request,workflowVersion,notified:false};
     C.state.runs.unshift(r);p.selectedRun=r.id;C.save();return r;
   }
   function stepRecord(r,s,i){if(!modern(r.snapshot))return legacy.stepRecord(r,s,i);const [a,b]=s.windows[i],failure=C.failureTime(r,s),now=C.elapsed(r),end=Math.min(now,failure,b),started=now>=a&&failure>=a,seconds=started?Math.max(0,end-a):0;

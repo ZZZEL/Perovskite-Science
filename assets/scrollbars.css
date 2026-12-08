@@ -10,6 +10,11 @@
   width: var(--sidebar-inset) !important;
   height: var(--sidebar-inset) !important;
 }
+:root::-webkit-scrollbar-button, :root *::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
 :root::-webkit-scrollbar-track, :root *::-webkit-scrollbar-track,
 :root::-webkit-scrollbar-corner, :root *::-webkit-scrollbar-corner {
   background: transparent !important;

@@ -1,0 +1,26 @@
+/* Agent workflow surfaces reuse the existing two-tier type and spacing tokens. */
+/* Share the existing conversation's text, bubbles, composer and capsule surfaces. */
+.xp-agent-stream:has(.xp-agent-empty) { display:flex; align-items:center; }
+.xp-agent-empty { min-height:0; text-align:center; padding-block:var(--space-8); }
+.xp-agent-empty h2 { font:var(--font-title); }
+.xp-agent-empty p { max-width:100%; font:var(--font-body); }
+.xp-agent-composer-inner { width:100%; max-width:var(--pvk-chat-max-width,48rem); margin-inline:auto; }
+.xp-agent-cases { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--space-2); margin-bottom:var(--space-2); }
+.xp-agent-case.case-card { min-height:var(--control-compact); border-radius:var(--corner-pill); gap:var(--space-2); font:var(--font-control); padding:var(--space-1) var(--space-3); }
+.xp-agent-case[aria-pressed="true"] { border-color:var(--highlight-border); background:var(--highlight-bg); color:var(--primary); }
+.xp-agent-case:disabled { opacity:.55; cursor:default; }
+.xp-agent-case svg { width:var(--space-4); height:var(--space-4); }
+.xp-agent-input-box.cmdbox { padding:var(--composer-inset); gap:var(--composer-section-gap); }
+.xp-agent-message .chat-bubble-user { max-width:85%; border-radius:var(--surface-radius) var(--surface-radius) var(--corner-0) var(--surface-radius); }
+.xp-agent-message .chat-bubble-user p { color:var(--on-primary); }
+.xp-agent-send.cmd-send { width:var(--composer-toolbar-height); height:var(--composer-toolbar-height); padding:0; }
+.xp-agent-send svg { transform:rotate(-90deg); }
+/* Reuse the creation sheet without an outer proposal card or version header. */
+.xp-agent-configuration { min-width:0; max-width:100%; }
+.xp-agent-change-summary { margin:0 0 var(--space-3); font:var(--font-body); overflow-wrap:anywhere; }
+.xp-agent-analysis-section { margin-top:var(--space-2); }
+.xp-agent-analysis-section h4 { margin:0 0 var(--space-2); font:var(--font-label); }
+.xp-agent-evidence { margin:0 0 var(--space-2); font:var(--font-caption); }
+.xp-agent-page .xp-agent-composer { max-height:50dvh; }
+
+

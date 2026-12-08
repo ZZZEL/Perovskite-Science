@@ -307,7 +307,6 @@
   }
   function showView(viewName, updateRoute = true) {
     if (viewName === 'experiments') { window.location.assign('./experiments.html' + (location.hash.startsWith('#experiments') ? location.hash : '#experiments')); return; }
-    window.PVKIntro?.hide();
     const aliases = { schemes: 'home', scheme: 'home', task: 'conversation', workbench: 'composition', plan: 'composition', evidence: 'retrieval', loop: 'interface', candidates: 'composition', run: 'conversation' };
     viewName = aliases[viewName] || viewName;
     const panelName = viewName === 'conversation' ? 'composition' : viewName;
@@ -329,7 +328,6 @@
     $$('.page-tab[data-view-target]').forEach((tab) => tab.classList.toggle('active', tab.dataset.viewTarget === viewName));
     window.scrollTo({ top: 0, behavior: 'instant' });
     window.PVKWorkbenchShell.refresh();
-    if (isHome) window.PVKIntro?.show({ page: 'home' });
   }
   window.PerovskiteDemo = { showView, toast };
   function openDevice() { showView('workbench'); }
@@ -831,11 +829,6 @@
   function restoreRoute() {
     let hash;
     try { hash = decodeURIComponent(location.hash); } catch (_) { hash = '#home'; }
-    if (hash === '#intro' || hash === '#home-v2') {
-      showView('home', false);
-      window.PVKIntro?.show();
-      return;
-    }
     if (hash === '#knowledge' || hash === '#resources' || hash.startsWith('#resources/')) { showView('knowledge', false); return; }
     if (hash === '#experiments' || hash.startsWith('#experiments/')) { showView('experiments', false); return; }
     if (hash === '#conversation' || hash.startsWith('#conversation/')) {
@@ -1075,6 +1068,7 @@
     if (!action) return;
     closeAccountMenu(true);
     if (action === 'product-matrix') { window.location.assign('./landing.html'); return; }
+    if (action === 'product-matrix-v2') { window.location.assign('./landing-v2.html'); return; }
     if (action === 'experiment-platform') { window.location.assign('./experiments.html#workbench'); return; }
     const messages = { settings: '演示版暂不支持修改账户设置', logout: '当前为演示账户，无需退出登录' };
     toast(messages[action]);
@@ -1479,7 +1473,7 @@
     const main = $('#page-root');
     const controls = $('.sidebar-controls');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const content = [...main.querySelectorAll('#intro-home-v2 .home-v2-layout, .view.active .hero, .view.active .kb-page, .view.active .conversation-main > :is(.chat-flow, .composer) > .chat-col, .view.active .work-panel-wrap')]
+    const content = [...main.querySelectorAll('.view.active .hero, .view.active .kb-page, .view.active .conversation-main > :is(.chat-flow, .composer) > .chat-col, .view.active .work-panel-wrap')]
       .filter(element => element.getClientRects().length)
       .map(element => ({ element, from: element.getBoundingClientRect() }));
     const fromSidebar = sidebar.getBoundingClientRect();

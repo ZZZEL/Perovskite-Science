@@ -1,0 +1,21 @@
+{
+  "source": "REE-Science/assets",
+  "adaptations": [
+    "Prune retired file-card grid and operation variants; file-cards.css owns the single active card body."
+  ],
+  "stylesheet": "3.257",
+  "files": {
+    "style.css": "e9f9c0470bf05c6a4c2640f74518982b74bb89808484805fe7011b47c3644095",
+    "design-tokens.css": "9c26a12d934857f0bf435915b113cd79c6013db60a3928b6af5b8cb82d78845c",
+    "typography.css": "168732c27e3cb52470323d3deab9b8962a2857bf1c7ccf8a610b8a7d28b28ab9",
+    "surfaces.css": "bf81e024126fe9ab36d7910176321375327ef0f9eb1c8598ec568a917909208b",
+    "layout.css": "a9735dc327cc093be4bacf76f9867bb73a02fef9de16f8872f7542def560416e",
+    "research.css": "a42a88133b9350eb80b77b766737b6b7dce1a690dfba36ca37bc21d1a36efd4a",
+    "visuals.css": "ebe0c7e7be3be0a4273f95b8e395351f4bfb6641d9816db932e7fa13b321e8e6",
+    "components.css": "3893245736e0a135e760440ffd803d06c569330e2df2564dee17b59e06fb3a90",
+    "confirmation-card.css": "16f62716ab7ea7388f75f738748e97487f82709578f8c55cf3bdd02178b99bbc",
+    "visuals.js": "c3d25a5759ff1bca0d27cb754e6cb41b377adfa6e1290a9c99d48ca69a84c172",
+    "ree-conversation.js": "62b9b5e8b18d378d0950593d4857c93da7b31451a9162595d4a682250e883261",
+    "ree-dropdown.js": "9101e36e8a02198fe08fa4713b933a79ec8fd5a66aac65104c85d5c6ba5b362e"
+  }
+}

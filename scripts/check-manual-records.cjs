@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const store=new Map();let quota=false;
+const context={window:{},crypto:require('node:crypto').webcrypto,Date,localStorage:{getItem:k=>store.get(k)||null,setItem(k,v){if(quota)throw Error('quota');store.set(k,v);}}};
+for(const name of ['experiment-core','experiment-records'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../assets/'+name+'.js'),'utf8'),context);
+const C=context.window.PVKExperimentCore,R=context.window.ExperimentRecords;
+const p=C.createPlan(),r={id:'legacy',planId:p.id,mode:'real',channel:'manual',source:'manual-record',status:'done',snapshot:C.clone(p),events:[],samples:[{id:'legacy-s',label:'历史样品',cs:8,parameters:C.clone(p.parameters),executionStatus:'done',records:[{step:0,actual:{rpm:3995}}],measurements:[{id:'m1',source:'manual-measurement',peak_nm:780,pl_au:.8,occurredAt:1}]}]};C.state.runs.push(r);
+for(const name of ['start','recordStep','fail','measurement','finish'])assert.equal(R[name],undefined,'Retired manual write API: '+name);
+const before=JSON.stringify(r);assert.equal(R.data().find(x=>x.id==='m1').measurement.peak_nm,780);assert.equal(C.result(r,r.samples[0]).peak_nm,780);assert.equal(JSON.stringify(r),before);
+R.conclusion(r,'保留原始数据，补充分析','研究员');assert.equal(r.analyses.length,1);assert.equal(r.samples[0].measurements.length,1);
+quota=true;assert.throws(()=>R.conclusion(r,'不应保存','研究员'),/未保存/);assert.equal(C.run('legacy').analyses.length,1);
+console.log('PASS: legacy measurements/read-only history preserved, manual mutation APIs retired, analysis and rollback retained.');

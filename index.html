@@ -14,7 +14,6 @@
   <link rel="stylesheet" href="./assets/layer-colors.css">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./assets/home.css">
-  <link rel="stylesheet" href="./assets/discovery-intro.css">
   <link rel="stylesheet" href="./assets/composer.css">
   <link rel="stylesheet" href="./assets/knowledge.css">
   <link rel="stylesheet" href="./assets/subagents.css">
@@ -25,7 +24,6 @@
   <link rel="stylesheet" href="./assets/file-cards.css">
   <link rel="stylesheet" href="./assets/conversation-layout.css">
   <link rel="stylesheet" href="./assets/responsive.css">
-  <link rel="stylesheet" href="./assets/home-v2.css">
   <link rel="stylesheet" href="./assets/sidebar.css">
   <link rel="stylesheet" href="./assets/scrollbars.css">
   <link rel="stylesheet" href="./assets/codex-typography.css?v=20261203-two-tiers">
@@ -62,82 +60,6 @@
     </aside>
 
     <main id="page-root" class="main-area">
-      <div class="discovery-intro" id="discoveryIntro" hidden>
-        <section class="intro-stage home-v2" id="intro-home-v2" aria-labelledby="homeV2Title">
-          <div class="home-v2-layout">
-            <div class="home-v2-overview">
-              <header class="hero-brand">
-                <h2 class="hero-title" id="homeV2Title" tabindex="-1">钙钛矿科学发现平台</h2>
-                <p class="home-v2-subtitle">连接文献证据、材料组分与器件界面，推进每一个研究问题。</p>
-              </header>
-              <div class="home-v2-cards">
-                <article class="home-v2-card home-v2-agents" aria-labelledby="homeV2AgentsTitle">
-                  <header class="home-v2-card-heading">
-                    <h3 id="homeV2AgentsTitle">多智能体协同</h3>
-                  </header>
-                  <div class="intro-agent-team" role="group" aria-label="多智能体协作关系示意">
-                    <svg class="intro-team-connections" aria-hidden="true"></svg>
-                    <div class="intro-agent intro-agent--central" data-agent-identity="central"></div>
-                    <div class="intro-agent" data-agent-identity="data"></div>
-                    <div class="intro-agent" data-agent-identity="composition"></div>
-                    <div class="intro-agent" data-agent-identity="interface"></div>
-                  </div>
-                </article>
-                <article class="home-v2-card home-v2-device" aria-labelledby="homeV2DeviceTitle">
-                  <header class="home-v2-card-heading">
-                    <h3 id="homeV2DeviceTitle">钙钛矿光伏结构</h3>
-                  </header>
-                  <figure class="intro-device">
-                    <div class="intro-device-body">
-                      <svg class="intro-device-drawing" viewBox="0 0 620 470" role="img" aria-labelledby="v2-introDeviceTitle v2-introDeviceDesc">
-                        <title id="v2-introDeviceTitle">钙钛矿光伏器件分层示意</title>
-                        <desc id="v2-introDeviceDesc">自上而下为金属电极、电子传输层、钙钛矿层、空穴传输层、透明电极。以分层示意呈现器件结构，非实际厚度比例。</desc>
-                        <defs><pattern id="v2-introDeviceGrid" width="32" height="32" patternUnits="userSpaceOnUse"><path class="intro-grid-line" d="M32 0H0v32"/></pattern></defs>
-                        <g class="intro-device-layer intro-layer-substrate" data-intro-layer="transparent">
-                          <path class="intro-layer-side" d="m110 296 225 99 190-105v14L335 409 110 310Z"/>
-                          <path class="intro-layer-face" d="m110 296 190-105 225 99-190 105Z"/>
-                          <path class="intro-layer-grid" d="m110 296 190-105 225 99-190 105Z"/>
-                        </g>
-                        <g class="intro-device-layer intro-layer-transport" data-intro-layer="hole">
-                          <path class="intro-layer-side" d="m110 252 225 99 190-105v8L335 359 110 260Z"/>
-                          <path class="intro-layer-face" d="m110 252 190-105 225 99-190 105Z"/>
-                          <path class="intro-layer-grain" d="m156 226 225 99m-174-127 225 99m-173-127 225 99"/>
-                        </g>
-                        <g class="intro-device-layer intro-layer-absorber" data-intro-layer="perovskite">
-                          <path class="intro-layer-side" d="m110 204 225 99 190-105v15L335 318 110 219Z"/>
-                          <path class="intro-layer-face" d="m110 204 190-105 225 99-190 105Z"/>
-                          <g class="intro-lattice" aria-hidden="true"></g>
-                        </g>
-                        <g class="intro-device-layer intro-layer-interface" data-intro-layer="electron">
-                          <path class="intro-layer-side" d="m110 157 225 99 190-105v5L335 261 110 162Z"/>
-                          <path class="intro-layer-face" d="m110 157 190-105 225 99-190 105Z"/>
-                          <path class="intro-interface-mesh" d="m154 133 225 99m-180-124 225 99m-180-124 225 99m-324-64 190-105m-145 125 190-105m-145 125 190-105"/>
-                        </g>
-                        <g class="intro-device-layer intro-layer-electrode" data-intro-layer="metal">
-                          <path class="intro-layer-side" d="m110 111 225 99 190-105v8L335 218 110 119Z"/>
-                          <path class="intro-layer-face" d="m110 111 190-105 225 99-190 105Z"/>
-                          <path class="intro-electrode-traces" d="m139 95 225 99m-180-124 225 99m-180-124 225 99m-180-124 225 99"/>
-                        </g>
-                      </svg>
-                      <ol class="intro-layer-labels" aria-label="器件自上而下的结构">
-                        <li class="intro-topic" id="v2-introTopic-metal" data-intro-topic="metal" data-layer-label="metal"><i aria-hidden="true"></i><span>金属电极</span></li>
-                        <li class="intro-topic" id="v2-introTopic-electron" data-intro-topic="electron" data-layer-label="electron"><i aria-hidden="true"></i><span>电子传输层</span></li>
-                        <li class="intro-topic" id="v2-introTopic-perovskite" data-intro-topic="perovskite" data-layer-label="perovskite"><i aria-hidden="true"></i><span>钙钛矿吸光层</span></li>
-                        <li class="intro-topic" id="v2-introTopic-hole" data-intro-topic="hole" data-layer-label="hole"><i aria-hidden="true"></i><span>空穴传输层</span></li>
-                        <li class="intro-topic" id="v2-introTopic-transparent" data-intro-topic="transparent" data-layer-label="transparent"><i aria-hidden="true"></i><span>透明电极</span></li>
-                      </ol>
-                    </div>
-                  </figure>
-                </article>
-              </div>
-            </div>
-            <div class="home-v2-bottom">
-              <div class="home-v2-cases"></div>
-              <div class="home-v2-composer"></div>
-            </div>
-          </div>
-        </section>
-      </div>
       <div class="view-container">
         <section class="view view-knowledge" data-view-panel="knowledge" aria-label="资料库"></section>
         <section class="view view-home active" data-view-panel="home" aria-labelledby="homeTitle">
@@ -194,7 +116,8 @@
 
   </div>
   <div class="pl-menu account-menu" id="accountMenu" role="menu" aria-label="账户操作" hidden>
-    <button class="pl-mi" type="button" role="menuitem" tabindex="-1" data-account-action="product-matrix">产品矩阵</button>
+    <button class="pl-mi" type="button" role="menuitem" tabindex="-1" data-account-action="product-matrix">产品矩阵 V1</button>
+    <button class="pl-mi" type="button" role="menuitem" tabindex="-1" data-account-action="product-matrix-v2">产品矩阵 V2</button>
     <button class="pl-mi" type="button" role="menuitem" tabindex="-1" data-account-action="experiment-platform">实验平台</button>
     <button class="pl-mi" type="button" role="menuitem" tabindex="-1" data-account-action="settings">设置</button>
     <button class="pl-mi" type="button" role="menuitem" tabindex="-1" data-account-action="logout">退出</button>
@@ -220,8 +143,6 @@
   <script src="./assets/vendor/gsap-3.13.0.min.js"></script>
   <script src="./assets/agent-route.js"></script>
   <script src="./assets/layer-types.js"></script>
-  <script src="./assets/discovery-intro.js"></script>
-  <script src="./assets/home-v2.js"></script>
   <script src="./assets/subagents.js"></script>
   <script src="./assets/complete-case.js"></script>
   <script src="./assets/case-data/sam-records.js"></script>
@@ -244,7 +165,7 @@
   <script src="./assets/layer-composition.js"></script>
   <script src="./assets/ree-workbench.js"></script>
   <script src="./assets/experiment-links.js?v=20261202-platform1"></script>
-  <script src="./app.js?v=20261203-matrix"></script>
+  <script src="./app.js?v=20261208-matrix-versions"></script>
   <script src="./assets/home-layout.js"></script>
   <script src="./assets/knowledge.js"></script>
   <script src="./assets/interface-workbench.js"></script>
