@@ -1,0 +1,26 @@
+/* 本地日面纹理缓慢自转，日冕随之移动。外层容器负责裁切和定位。 */
+.yaoling-sun-texture {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: 50% 50%;
+  animation: yaoling-solar-rotation 2520s linear infinite,
+             yaoling-solar-radiance 96s ease-in-out infinite alternate;
+}
+
+@keyframes yaoling-solar-rotation {
+  from { transform: rotate(0); }
+  to { transform: rotate(1turn); }
+}
+
+@keyframes yaoling-solar-radiance {
+  0%, 24% { filter: brightness(.99); }
+  68% { filter: brightness(1.015); }
+  100% { filter: brightness(1.002); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yaoling-sun-texture { animation: none; }
+}

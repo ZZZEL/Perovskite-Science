@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a0d11">
+  <meta name="description" content="面向钙钛矿太阳能电池的空穴选择性界面，整理自组装单分子层（SAM）结构与功能片段，以 715 个完成初步几何优化的新候选分子作为模型强化训练资源，开发按目标能级、偶极矩或指定锚定基团生成分子的工作流。">
+  <title>生成式设计智能体 | 书生·曜灵</title>
+  <link rel="icon" href="../../assets/shusheng-yaoling-favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../detail.css">
+  <link rel="stylesheet" href="../../starfield.css">
+  <link rel="stylesheet" href="../../site-nav.css">
+  <script defer src="../../site-nav.js"></script>
+  <link rel="stylesheet" href="../../media-frame.css">
+  <script defer src="../../research-images.js"></script>
+</head>
+<body id="top">
+  <div class="sky" aria-hidden="true"><img class="stars" src="../../assets/starfield.webp" alt="" width="2880" height="1800" decoding="async"></div>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="masthead"><div class="header-inner frame">
+<a class="wordmark" href="../../index.html" aria-label="书生·曜灵｜钙钛矿智能发现阵列首页"><img class="brand-emblem" src="../../assets/shusheng-yaoling-mark.webp" width="64" height="44" alt=""></a>
+<nav class="main-nav" aria-label="主导航"><a href="../../index.html">阵列总览</a><a href="../../index.html#matrix" aria-current="location">智能模块</a><a href="../../index.html#research">研究成果</a></nav>
+</div></header>
+  <main class="shell" id="main">
+    <nav class="crumb" aria-label="当前位置"><a href="../../index.html#matrix">智能模块</a><span aria-hidden="true">/</span><span aria-current="page">生成式设计智能体</span></nav>
+    <section class="mast" aria-labelledby="title">
+      <div><p class="summary">SAM 分子生成 · 目标导向</p><h1 id="title">生成式设计智能体</h1><p class="tagline">从期望的界面性质，寻找下一批值得验证的分子。</p><p class="description">面向钙钛矿太阳能电池的空穴选择性界面，将已知自组装单分子层（SAM）分子拆解为可追溯的结构片段，记录锚定基团、可替换片段及其连接方式。正在开发的生成模型以目标能级、偶极矩或指定保留的锚定基团为条件，探索新的候选分子。</p><nav class="member-shortcuts" aria-label="本页内容"><a href="#training-data">SAM 训练数据集</a></nav></div>
+      <figure class="research-figure framed-figure">
+        <a class="figure-link" href="../../assets/evidence/sam-design-workflow.png" target="_blank" rel="noopener noreferrer"><span class="print-mat"><img src="../../assets/evidence/sam-design-workflow.png" width="1156" height="769" alt="SAM 分子设计工作流。组合锚定基团、连接基团和功能基团，构建三维结构，预测性质并按目标生成候选，再将密度泛函理论计算结果用于更新模型。" decoding="async"></span></a>
+        <figcaption>SAM 分子设计工作流。规划从片段组合出发，按目标性质生成候选，再用计算结果更新模型。</figcaption>
+      </figure>
+    </section>
+    <aside class="progress"><strong>开发调试中</strong><p>已完成 SAM 结构库整理与候选分子的初步几何优化，正在调试目标导向生成模型。后续计划结合基底和成膜条件，研究分子性质与空穴传输层性质之间的关系。</p></aside>
+
+    <section class="evidence" aria-labelledby="training-data">
+      <h2 id="training-data">SAM 训练数据集</h2>
+      <p>从 41 个母体分子中提取 37 个独立片段，按含连接体和不含连接体的两种方式重组。剔除与母体相同的结构后，得到 715 个新候选分子。为每个候选生成三维初始构象并用经典力场优化，将分子结构和优化后的构象作为模型强化训练的资源。</p>
+      <figure class="research-figure framed-figure">
+        <a class="figure-link" href="../../assets/evidence/sam-training-dataset.png" target="_blank" rel="noopener noreferrer"><span class="print-mat"><img src="../../assets/evidence/sam-training-dataset.png" width="3072" height="2216" alt="SAM 专业数据集构建与几何优化。37 个片段重组得到 756 种组合，去除母体后剩下 715 个新候选，其中 688 个构象使用 MMFF94s、27 个使用 UFF 完成优化。" loading="lazy" decoding="async"></span></a>
+        <figcaption>715 个新候选均完成力场几何优化。另选取 2 个新候选和 6 个母体，用 AIMNet2 进一步优化几何构型。</figcaption>
+      </figure>
+    </section>
+
+    <section class="research-grid" aria-labelledby="roles">
+      <div><h2 id="roles">研究任务</h2><div class="roles"><article><h3>建立可追溯的分子结构基础</h3><p>记录 SAM 分子的锚定基团、可替换功能片段及连接关系，保留每个候选结构的片段来源。</p></article>
+<article><h3>开发目标导向的候选生成</h3><p>围绕期望能级、偶极矩与保留片段等条件开发生成模型，探索符合研究约束的新结构组合。</p></article>
+<article><h3>规划从分子到薄层的性质关联</h3><p>计划将基底和成膜条件纳入判断，研究分子锚定、偶极与薄层覆盖、界面能级匹配之间的联系。</p></article>
+<article><h3>形成面向实验的验证清单</h3><p>以候选优先级、选择理由和关键测量指标为目标组织推荐，并计划用薄层表征与器件反馈持续修正后续设计。</p></article></div></div>
+      <aside class="io"><h2>预期输入</h2><ul><li>目标分子能级与偶极矩</li><li>保留的锚定基团</li><li>可替换功能片段</li><li>结构设计约束</li></ul><h2>预期输出</h2><ul><li>候选分子结构</li><li>结构选择依据</li><li>候选优先验证方向</li><li>待检验的界面性质假设</li></ul></aside>
+    </section>
+
+    <nav class="endnav" aria-label="继续浏览"><a href="../../index.html#matrix">返回智能矩阵</a><a class="next" href="../simulation/index.html#atomic">继续了解原子仿真智能体</a></nav>
+  </main>
+  <footer><a href="../../index.html" class="footer-brand"><strong>书生·曜灵</strong><span>钙钛矿智能发现阵列</span></a><a href="#top">回到顶部</a></footer>
+</body>
+</html>

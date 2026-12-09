@@ -1069,6 +1069,7 @@
     closeAccountMenu(true);
     if (action === 'product-matrix') { window.location.assign('./landing.html'); return; }
     if (action === 'product-matrix-v2') { window.location.assign('./landing-v2.html'); return; }
+    if (action === 'product-matrix-v3') { window.location.assign('./landing-v3/index.html'); return; }
     if (action === 'experiment-platform') { window.location.assign('./experiments.html#workbench'); return; }
     const messages = { settings: '演示版暂不支持修改账户设置', logout: '当前为演示账户，无需退出登录' };
     toast(messages[action]);

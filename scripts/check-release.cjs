@@ -33,6 +33,7 @@ async function run(name, args = [], env = process.env) {
     await run('check-product-pages', [], env);
     await run('check-landing-v2', ['--v2-only'], env);
     await run('check-product-v2', [], env);
+    await run('check-landing-v3', [], env);
     await run('check-platform-smoke', [], env);
   } finally { await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a0d11">
+  <meta name="description" content="SEM 测试智能体读取扫描电镜图像中的比例尺，EL 测试智能体从电致发光图像估计器件效率，GIWAXS 测试智能体提取散射峰参数。研究者可以沿着样品与测试记录，对照薄膜形貌、器件发光和薄膜结构。">
+  <title>实验表征智能矩阵 | 书生·曜灵</title>
+  <link rel="icon" href="../../assets/shusheng-yaoling-favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../detail.css">
+  <link rel="stylesheet" href="../../site-nav.css">
+  <script defer src="../../site-nav.js"></script>
+  <link rel="stylesheet" href="../../starfield.css">
+  <link rel="stylesheet" href="../../media-frame.css">
+  <script defer src="../../research-images.js"></script>
+</head>
+<body id="top">
+  <div class="sky" aria-hidden="true"><img class="stars" src="../../assets/starfield.webp" alt="" width="2880" height="1800" decoding="async"></div>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="masthead"><div class="header-inner frame">
+<a class="wordmark" href="../../index.html" aria-label="书生·曜灵｜钙钛矿智能发现阵列首页"><img class="brand-emblem" src="../../assets/shusheng-yaoling-mark.webp" width="64" height="44" alt=""></a>
+<nav class="main-nav" aria-label="主导航"><a href="../../index.html">阵列总览</a><a href="../../index.html#matrix" aria-current="location">智能模块</a><a href="../../index.html#research">研究成果</a></nav>
+</div></header>
+  <main class="shell" id="main">
+    <nav class="crumb" aria-label="当前位置"><a href="../../index.html#matrix">智能模块</a><span aria-hidden="true">/</span><span aria-current="page">实验表征智能矩阵</span></nav>
+    <section class="mast" aria-labelledby="title">
+      <div><p class="summary">形貌 · 发光 · 散射结构</p><h1 id="title">实验表征智能矩阵</h1><p class="tagline">从显微图像的比例尺，到薄膜的散射峰。</p><p class="description">SEM 测试智能体读取扫描电镜图像中的比例尺，EL 测试智能体从电致发光图像估计器件效率，GIWAXS 测试智能体提取散射峰参数。研究者可以沿着样品与测试记录，对照薄膜形貌、器件发光和薄膜结构。</p><nav class="member-shortcuts" aria-label="矩阵成员"><a href="#sem">SEM</a><a href="#el">EL</a><a href="#giwaxs">GIWAXS</a></nav></div>
+      <figure class="research-figure framed-figure"><a class="figure-link" href="../../assets/evidence/char-overview.webp" target="_blank" rel="noopener noreferrer" aria-label="放大图片：SEM 显微形貌、EL 明暗条纹与 GIWAXS 二维散射信号"><span class="print-mat"><img src="../../assets/evidence/char-overview.webp" alt="从左至右为 SEM 显微形貌、EL 明暗条纹和 GIWAXS 二维散射信号" width="1080" height="674"></span></a><figcaption>从左至右为扫描电镜形貌（SEM）、电致发光图像（EL）和二维散射图（GIWAXS）。</figcaption></figure>
+    </section>
+    <div class="children matrix-members characterization-members" id="members">
+      <div class="member-grid">
+        <article id="sem" aria-labelledby="sem-name">
+          <div class="member-copy">
+            <h2 id="sem-name">SEM测试智能体</h2>
+            <p>SEM–OCR 先定位扫描电镜图中的比例尺，再识别标注的数字与单位。如果读数与图像尺度不符，智能体会检索以往的修正经验，重新核查单位。</p>
+            <dl><dt>输入</dt><dd>带有比例尺和单位标注的扫描电镜图像。</dd>
+            <dt>输出</dt><dd>比例尺位置、数值与单位读数，以及复核时使用的经验规则。</dd></dl>
+            <div class="member-evidence"><h3>比例尺识别验证</h3><p>在 47 张图像的测试子集上，精确匹配准确率为 93.6%，单位预测准确率为 97.9%。在 150 像素检测阈值下，经验反思学习（ERL）将比例尺预测准确率从 61.6% 提高至 65.6%。另在 127 张图像上，专家评价的归一化得分为 79%。</p></div>
+          </div>
+          <figure class="research-figure framed-figure">
+            <a class="figure-link" target="_blank" rel="noopener noreferrer" href="../../assets/evidence/char-sem.webp" aria-label="查看 SEM 比例尺检测演示大图"><span class="print-mat"><img src="../../assets/evidence/char-sem.webp" alt="SEM–OCR 演示界面局部，显微图中绿色标记为检出的比例尺，右侧显示原始读数和置信度" width="1590" height="581" loading="lazy" decoding="async"></span></a>
+            <figcaption>绿色标记圈出检测到的比例尺。右侧的 1.0 mm 是 OCR 初读值。</figcaption>
+          </figure>
+        </article>
+        <article id="el" aria-labelledby="el-name">
+          <div class="member-copy">
+            <h2 id="el-name">EL测试智能体</h2>
+            <p>POLARIS 根据钙钛矿器件的电致发光图像估计光电转换效率（PCE）及效率等级，并把预测结果与可见的暗斑、条纹和区域发光差异并列展示。</p>
+            <dl><dt>输入</dt><dd>器件电致发光图像。</dd>
+            <dt>输出</dt><dd>预测 PCE、效率等级和图像中可见的缺陷形态。</dd></dl>
+            <div class="member-evidence"><h3>效率估计验证</h3><p>在包含 1,304 张图像的验证集上，原始模型的 PCE 预测平均绝对误差为 0.665 个百分点。演示界面使用原始模型，并展示经核验的缺陷描述。</p></div>
+          </div>
+          <figure class="research-figure framed-figure">
+            <a class="figure-link" target="_blank" rel="noopener noreferrer" href="../../assets/evidence/char-el.webp" aria-label="查看 POLARIS 效率预测界面大图"><span class="print-mat"><img src="../../assets/evidence/char-el.webp" alt="POLARIS 界面显示明暗相间的 EL 图像、器件效率预测、实测值及缺陷描述" width="980" height="666" loading="lazy" decoding="async"></span></a>
+            <figcaption>从预测值与实测值接近的样本中选取 20240410-40-80-AE 作为演示。其预测效率为 6.207%，实测效率为 6.34%。</figcaption>
+          </figure>
+        </article>
+        <article id="giwaxs" aria-labelledby="giwaxs-name">
+          <div class="member-copy">
+            <h2 id="giwaxs-name">GIWAXS测试智能体</h2>
+            <p>对掠入射广角 X 射线散射（GIWAXS）原始数据进行积分，拟合候选峰，提取峰位、晶面间距和峰宽，再比较两个薄膜样本的散射特征。</p>
+            <dl><dt>输入</dt><dd>原始探测器数据、标定信息、拟合设置及样本比较范围。</dd>
+            <dt>输出</dt><dd>积分曲线、方位角分布、候选峰参数表及样本比较结果。</dd></dl>
+            <div class="member-evidence"><h3>双样本峰位比较</h3><p>在两个样本之间匹配出 6 对候选峰，逐对列出峰位差，可与原始曲线及拟合结果对照。</p></div>
+          </div>
+          <figure class="research-figure framed-figure">
+            <a class="figure-link" target="_blank" rel="noopener noreferrer" href="../../assets/evidence/char-giwaxs.webp" aria-label="查看 GIWAXS 探测器图像大图"><span class="print-mat"><img src="../../assets/evidence/char-giwaxs.webp" alt="GIWAXS 工作台的原始探测器预览，二维像素坐标下可见多条弧形散射信号，右侧为信号色标" width="1020" height="833" loading="lazy" decoding="async"></span></a>
+            <figcaption>工作台中的 PbI₂ 样本（pb.0072）。横纵轴为探测器像素坐标，颜色表示探测器信号强度。</figcaption>
+          </figure>
+        </article>
+      </div>
+    </div>
+    <nav class="endnav" aria-label="继续浏览"><a href="../../index.html#matrix">返回智能模块</a><a class="next" href="../lab/index.html">继续了解自动化实验智能体</a></nav>
+  </main>
+  <footer><a href="../../index.html" class="footer-brand"><strong>书生·曜灵</strong><span>钙钛矿智能发现阵列</span></a><a href="#top">回到顶部</a></footer>
+</body>
+</html>

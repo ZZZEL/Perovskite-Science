@@ -1,0 +1,361 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0c0e;
+  --text: #f1f0ed;
+  --subtle: #a9aaa9;
+  --line: rgba(210,205,196,.16);
+  --amber: #e8ad71;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-synthesis: none;
+}
+* {box-sizing:border-box}
+html {background:var(--bg)}
+body {margin:0;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+a {color:inherit;text-decoration:none}
+button {font:inherit;color:inherit;cursor:pointer}
+button:disabled {cursor:default}
+button,figure,p,h1,h2,h3 {margin:0}
+button {border:0;background:none}
+[hidden] {display:none!important}
+button:focus-visible,a:focus-visible {outline:2px solid #ffd19f;outline-offset:5px}
+::selection {background:#e5b180;color:#171310}
+.frame {width:calc(100% - 2 * var(--page-gutter));max-width:1580px;margin-inline:auto}
+.sprite {width:1px;height:1px;position:absolute;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+.skip {position:fixed;z-index:99;top:-5rem;left:1rem;padding:1rem;background:#fff;color:#000}
+.skip:focus-visible {top:.5rem}
+.icon,.small-icon {width:1.5rem;height:1.5rem;display:block;flex-shrink:0}
+.hero {position:relative;isolation:isolate;overflow:hidden;border-bottom:1px solid var(--line)}
+.sun-radiance {position:absolute;inset:0;width:100%;height:100%}
+.sun-radiance {background:radial-gradient(ellipse clamp(330px,39vw,670px) clamp(260px,30vw,475px) at 101% var(--header),#bf824d47 0%,#a36b4321 40%,transparent 93%)}
+.sun-position {--diameter:clamp(440px,44vw,730px);position:absolute;width:var(--diameter);right:calc(var(--diameter) * -.505 + 3vw);top:calc(var(--header) + var(--diameter) * -.685);opacity:.95}
+.sun-position img {width:100%;height:auto;display:block}
+
+.eyebrow {font-size:12px;letter-spacing:.15em;line-height:1.5;font-weight:550;color:var(--amber);display:flex;align-items:center;gap:10px}
+
+.rail-label {font-size:12px;color:#919291;letter-spacing:.045em}
+
+.device-trigger {position:absolute;inset:0;width:100%;height:100%;padding:0;container-type:size;pointer-events:auto;cursor:zoom-in;animation:drift 9s ease-in-out infinite}
+@keyframes drift {0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.device-trigger img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s ease,scale .5s}
+/* 器件图的可见中心比画布中心低 32 个绘图单位，按实际等比缩放量校正。 */
+.device-trigger .hero-device {top:calc(0px - min(6.667cqw,6.226cqh))}
+.hero-crystal,.scene[data-view=crystal] .hero-device {opacity:0;visibility:hidden}
+.scene[data-view=crystal] .hero-crystal {opacity:1;visibility:visible;scale:.88}
+.device-trigger:hover img:not(.hero-crystal) {scale:1.02}
+
+.hero-rail {position:relative;min-height:64px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);gap:16px}
+.partners {display:flex;align-items:center;gap:15px;color:#bcbbb8;font-size:13px;font-weight:450;letter-spacing:.025em}
+.partners .rail-label {margin-right:7px;color:#878888}
+.partners i {width:2px;height:2px;background:#8b837a;border-radius:50%}
+.view-switch {display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;padding:3px;background:#0f1012}
+.view-switch button {border-radius:3px;color:#a9a9aa;font-size:13px;white-space:nowrap;transition:background .2s,color .2s}
+.view-switch button {display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:6px 11px}
+.view-switch .small-icon {width:14px;height:14px}
+.view-switch button[aria-pressed=true] {color:#f3ebde;background:#302b25;box-shadow:inset 0 0 0 1px #514334}
+.view-switch button[aria-pressed=true] .small-icon {color:var(--amber)}
+.view-switch button:hover {color:white;background:#222225}
+.matrix-section {padding-block:clamp(36px,3.35vw,60px) clamp(54px,6vw,96px)}
+.section-head {display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:27px}
+.kicker-line {display:inline-block;width:22px;height:1px;background:var(--amber)}
+.section-head h2,.viewer-head h2 {font-size:clamp(32px,2.9vw,48px);font-weight:570;letter-spacing:-.045em;line-height:1.2}
+.card-grid {--card-inset:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:16px}
+.direction-card {--light:242 180 101;position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:clamp(358px,27vw,416px);background:linear-gradient(135deg,#19191a,#101113 83%);border:1px solid #333233;border-radius:7px;min-width:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.direction-card:is(:hover,:focus-within) {border-color:rgb(var(--light) / .78);box-shadow:0 0 15px rgb(var(--light) / .16)}
+.card-art {position:relative;flex:none;height:clamp(125px,10.7vw,170px);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 52% 70%,#6a4d3133,transparent 67%),linear-gradient(135deg,#23211f,#151516 70%)}
+.card-art::before {position:absolute;inset:0;content:"";background-image:radial-gradient(circle at center,#aa988747 .7px,transparent .85px);background-size:11px 11px;mask-image:linear-gradient(120deg,transparent,#0004 40%,#0004 74%,transparent)}
+.card-art::after {position:absolute;content:"";bottom:0;left:16px;right:16px;height:1px;background:linear-gradient(90deg,transparent,#c6b09b22 24%,#c6b09b22 74%,transparent)}
+.card-art>img {width:100%;height:100%;position:relative;object-fit:contain;transition:transform .55s}
+.direction-card:hover .card-art>img {transform:scale(1.035)}
+.card-kind {position:absolute;z-index:1;left:14px;top:12px;display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#d0c3b4}
+.card-kind .icon {width:15px;height:15px;color:#d6b48a}
+.card-copy {padding:17px var(--card-inset) 15px}
+.card-copy h3,.studies h3 {font-size:20px;line-height:1.4;font-weight:570;letter-spacing:-.025em}
+.card-copy h3 {text-shadow:0 0 7px rgb(var(--light) / .26)}
+.direction-card:is(:hover,:focus-within) .card-copy h3 {text-shadow:0 0 6px rgb(var(--light) / .58),0 0 13px rgb(var(--light) / .28)}
+.card-copy p,.studies article>p:not(.study-metric) {font-size:14px;color:#adadad;margin-top:8px;line-height:1.8}
+.card-actions {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding:12px var(--card-inset) 17px}
+.card-intro {display:inline-flex;align-items:center;gap:8px;min-height:34px;color:#d6d2cb;font-size:13px;font-weight:500}
+.card-intro::before {order:1;content:"";width:5px;height:5px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg)}
+/* 将简介的可点击区域延伸到卡面，成员链接与独立入口位于它上面。 */
+.card-intro::after {content:"";position:absolute;inset:0;z-index:1}
+.card-intro:hover,.card-intro:focus-visible {color:#f5ca95}
+.direction-card:has(.card-intro:focus-visible) {outline:2px solid #ffd19f;outline-offset:2px}
+#research {border-top:1px solid var(--line);background:linear-gradient(105deg,#0c0e1280,#0b0d12b8);padding:clamp(47px,5vw,82px) 0}
+.studies {display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #48433e}
+.studies article {padding:27px 7% 5px 0}
+.studies article+article {border-left:1px solid var(--line);padding-left:8%}
+.study-top {display:flex;align-items:center;gap:12px;margin-bottom:17px;font-size:13px}
+.citation {color:var(--amber)}.study-type {color:#aaa;border-left:1px solid var(--line);padding-left:12px}
+.study-metric {font:450 clamp(45px,4.5vw,70px)/1.1 "Avenir Next","Helvetica Neue",Arial,sans-serif;letter-spacing:-.07em;margin:.23em 0 0}
+.study-metric span {font-size:.4em;letter-spacing:0;color:#b9aa98;margin-left:5px}
+.studies article>a {display:inline-flex;align-items:center;gap:9px;margin-top:20px;font-size:14px;color:#efbc8a}
+.studies article>a:hover {text-decoration:underline}
+.studies .small-icon {width:14px;height:14px}
+footer {background:#090a0bc9;border-top:1px solid var(--line)}
+.footer-inner {min-height:76px;display:flex;align-items:center;gap:20px;color:#b2b1af;font-size:13px}
+.footer-brand {display:inline-flex;align-items:center;gap:9px;margin-right:auto;color:#ddd9d3;font-weight:550}
+.footer-brand .brand-emblem {display:block;flex:none;width:auto;height:28px;object-fit:contain}
+.back-top {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;white-space:nowrap}
+.back-top:hover {color:var(--amber)}
+.close-viewer {border:1px solid #494540;border-radius:4px;padding:6px;display:grid;place-items:center}
+.back-top .small-icon,.close-viewer .small-icon {width:17px;height:17px}
+dialog {padding:0;color:var(--text);border:1px solid #655548;border-radius:10px;background:#121315;width:min(830px,calc(100% - 32px));max-height:calc(100dvh - 32px);box-shadow:0 20px 95px #000e}
+dialog::backdrop {background:#050506dc;backdrop-filter:blur(8px)}
+body:has(dialog[open]) {overflow:hidden}
+.viewer-head {display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:22px 24px;border-bottom:1px solid var(--line)}
+.viewer-head h2 {font-size:25px;margin-top:6px}
+.close-viewer {width:34px;height:34px;color:#cfc9c0;background:#242320}
+.viewer-grid {display:grid;grid-template-columns:1.1fr 1fr}
+.viewer-visual {position:relative;min-height:380px;background:radial-gradient(ellipse at 50% 44%,#352e37,#171718 68%);display:flex;align-items:center;justify-content:center;isolation:isolate}
+.viewer-visual::before {content:"";position:absolute;inset:0;background-image:linear-gradient(#b6ada10b 1px,transparent 1px),linear-gradient(90deg,#b6ada10b 1px,transparent 1px);background-size:24px 24px;mask-image:radial-gradient(ellipse,#000,transparent 85%);z-index:-1}
+.viewer-visual>img,.viewer-visual>.viewer-stack {position:absolute;top:5%;height:78%;width:92%;object-fit:contain}
+.viewer-visual .viewer-crystal {width:84%;object-fit:contain}
+.viewer-visual[data-view=device] .viewer-crystal,.viewer-visual[data-view=crystal] .viewer-stack {display:none}
+.viewer-visual .view-switch {position:absolute;bottom:14px;left:50%;transform:translateX(-50%)}
+.viewer-info {padding:24px;border-left:1px solid var(--line)}
+.viewer-label {font-size:13px;letter-spacing:.06em;color:var(--amber);margin-bottom:14px}
+.layer-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.layer-button {border:1px solid #3e3a37;color:#c6c4c0;border-radius:4px;padding:9px 6px;display:flex;align-items:center;gap:6px;justify-content:flex-start;white-space:nowrap;font-size:14px}
+.layer-button[aria-pressed=true] {border-color:#a47f59;background:#322a23;color:#ffdebb}
+.layer-swatch,.legend i {width:9px;height:9px;display:inline-block;border-radius:50%;flex-shrink:0;background:var(--chip);box-shadow:inset 1px 1px 2px #fffa,inset -1px -1px 2px #0008}
+.sw-metal {--chip:#d4af77}.sw-etl {--chip:#777381}.sw-absorber,.site-x {--chip:#a185c9}.sw-htl {--chip:#95a2b2}.sw-ito {--chip:#91d8d2}.sw-glass {--chip:#c8dbe3}
+.layer-readout {border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+.layer-readout h3 {font-size:19px;margin-bottom:8px}
+.layer-readout p,.crystal-panel>p:not(.viewer-label) {font-size:15px;line-height:1.85;color:#b9b7b4}
+.formula {font:500 38px/1.2 "Helvetica Neue",sans-serif;margin-bottom:12px}.formula sub {font-size:.55em}
+.legend {list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px;color:#c6c4c1;font-size:14px}
+.legend li {display:flex;align-items:center;gap:9px}
+.site-a {--chip:#e5c392}.site-b {--chip:#a9acbc}
+.viewer-note {padding:12px 24px;border-top:1px solid var(--line);font-size:12px;color:#a4a19b}
+
+@media (max-width:1150px) {
+
+ .card-copy h3 {font-size:18px}
+}
+
+@media (max-width:850px) {
+
+ .card-grid {--card-inset:14px;gap:11px}.card-copy {padding:14px var(--card-inset)}
+ .partners {gap:9px;font-size:12px}.partners .rail-label {margin-right:1px}
+}
+
+@media (max-width:700px) {
+
+ .sun-position {--diameter:410px;top:calc(var(--header) - 261px);right:-206px}
+ .hero-rail {flex-wrap:wrap;min-height:55px;padding:9px 0;row-gap:7px}
+ .partners {font-size:11px;gap:7px}.partners .rail-label {display:none}
+ .view-switch button {font-size:12px;gap:4px;padding:5px 6px}
+ .view-switch .small-icon {width:12px;height:12px}
+ .matrix-section {padding-block:35px 42px}.section-head {margin-bottom:18px}.section-head h2 {font-size:30px}
+ .eyebrow {font-size:11px}
+ .card-grid {grid-template-columns:repeat(2,minmax(0,1fr))}.direction-card {min-height:324px}
+ .card-art {height:110px}.card-copy p {font-size:13px}
+ .studies article {padding:18px 18px 0 0}.studies article+article {padding-left:18px}
+ .studies h3 {font-size:18px}.viewer-grid {grid-template-columns:1fr 1fr}
+ .viewer-info {padding:15px}.layer-list {grid-template-columns:1fr}.viewer-head {padding:16px}.viewer-head h2 {font-size:21px}
+}
+
+@media (max-width:450px) {
+ .hero-rail {justify-content:center}.partners {display:none}
+
+ .card-grid {--card-inset:17px;grid-template-columns:1fr}.card-art {height:136px}
+ .card-copy {padding:15px var(--card-inset)}.studies {grid-template-columns:1fr}.studies article {padding:22px 0}
+ .studies article+article {border-left:0;border-top:1px solid var(--line);padding:22px 0 0}
+ .viewer-grid {display:block}.viewer-visual {min-height:238px}.viewer-visual>img,.viewer-visual>.viewer-stack {top:1%;height:83%}
+ .viewer-info {border-left:0;border-top:1px solid var(--line)}.layer-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .viewer-label {margin-bottom:7px}.layer-button {padding:6px}.layer-readout {padding-top:10px;margin-top:10px}.viewer-note {padding:10px 15px}.viewer-visual .view-switch {bottom:7px}
+ .footer-inner {gap:12px;font-size:12px}
+}
+
+@media (prefers-reduced-motion:reduce) {
+ *,*::before,*::after {animation:none!important;transition:none!important}
+}
+
+.viewer-stack>g {transition:opacity .25s}
+.viewer-stack>.muted-layer {opacity:.3}
+html:not(.page-ready) *,html:not(.page-ready) *::before,html:not(.page-ready) *::after {transition:none!important}
+
+/* 中央器件与两组矩阵星群 */
+.observatory {position:relative}
+.atlas-heading {position:absolute;z-index:3;top:clamp(25px,3.1vw,55px);left:0;pointer-events:none}
+.atlas-heading h1 {font-size:clamp(34px,3.2vw,57px);font-weight:620;letter-spacing:-.055em;line-height:1.15}
+.name-dot {color:var(--amber);padding-inline:.05em}
+.atlas-subtitle {color:#c8c6c2;font-size:clamp(16px,1.26vw,22px);line-height:1.55;letter-spacing:.09em;margin-top:7px}
+.scene {--ring-top:0%;--ring-height:100%;--planet-size:clamp(56px,4.8vw,82px);--device-width:30.4cqw;--orbit-center-y:52.42%;position:relative;container-type:inline-size;width:100%;height:clamp(650px,53vw,875px);isolation:isolate}
+.array-orbits,.node-field,.scene-glow {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.array-orbits {top:var(--ring-top);height:var(--ring-height)}
+.scene-glow {background:radial-gradient(ellipse 26% 38% at 51% 53%,#8d76941c,transparent 95%),radial-gradient(ellipse 38% 28% at 54% 31%,#d5a36c19,transparent 97%)}
+.device-field {position:absolute;left:50%;top:var(--orbit-center-y);width:var(--device-width);height:76%;transform:translate(-50%,-50%);pointer-events:none}
+/* 器件图为 480 × 514，基底距视觉中心 221 个图形单位。 */
+.scene-caption {position:absolute;left:50%;top:calc(var(--orbit-center-y) + min(var(--device-width) * 221 / 480,76% * 221 / 514) + clamp(18px,2vw,34px));transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;gap:5px;white-space:nowrap;text-align:center;color:#ccc5bb;font-size:13px;letter-spacing:.075em}
+.inspect-device {border:0;border-radius:4px;display:inline-flex;align-items:center;gap:6px;padding:5px 8px;color:#d2aa81;font-size:12px;line-height:1.2;letter-spacing:.04em;background:#0e0f10c9}
+.inspect-device .small-icon {width:13px;height:13px}
+.inspect-device:hover {background:#332a22;color:#ffcb96}
+.agent-node {
+  position:absolute;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;
+  gap:11px;pointer-events:auto;width:max-content;max-width:100%;border-radius:8px;color:#f7f3ee;text-align:left;
+}
+.planet {--light:242 180 101;--metal:#ffdaa6;--surface:#815a38;--rim:#dbac71;
+  padding:4px 8px 4px 4px;background:linear-gradient(90deg,transparent,#14120fd9 38%,#100f0e85 78%,transparent)}
+.planet::after {content:"";position:absolute;inset:-5px -6px;border-radius:inherit;z-index:-1}
+.agent-medallion {
+  --diameter:var(--planet-size);position:relative;display:grid;place-items:center;flex:none;
+  width:var(--diameter);height:var(--diameter);border-radius:50%;border:1px solid var(--rim);color:var(--metal);
+  background:radial-gradient(ellipse at 33% 15%,var(--surface),#23272c 53%,#10131a 86%);
+  box-shadow:inset 0 1px 2px #fff7,inset 0 -4px 8px #0008,0 0 0 3px #0a0e13de,
+    0 0 0 4px rgb(var(--light) / .61),0 0 11px 2px rgb(var(--light) / .48),0 0 29px 4px rgb(var(--light) / .23);
+  transition:box-shadow .16s,border-color .16s,color .16s;
+}
+.agent-medallion::before {content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid rgb(var(--light) / .36);border-right-color:transparent;border-bottom-color:transparent;transform:rotate(-25deg)}
+.agent-medallion .icon {width:68%;height:68%;filter:drop-shadow(0 1px 1px #000b) drop-shadow(0 0 3px rgb(var(--light) / .60))}
+.agent-label {position:relative;isolation:isolate;display:flex;flex-direction:column;gap:4px;line-height:1.3;text-shadow:0 1px 4px #08090b,0 0 8px #08090b}
+.agent-label::before {content:"";position:absolute;z-index:-1;inset:-4px -9px;pointer-events:none;background:radial-gradient(ellipse,#080b10ed 15%,#080b10aa 54%,transparent 78%);filter:blur(3px)}
+.agent-label strong {width:fit-content;font-size:clamp(14px,1.17vw,20px);font-weight:640;letter-spacing:.015em;white-space:nowrap}
+.agent-label small {color:#d5d2ce;font-size:clamp(12px,.88vw,14px);letter-spacing:.02em}
+/* 名称常亮。整行渐变直接绘制，悬停期间沿用同一组颜色及固定的字形。 */
+.planet,.moon-cluster {--name-core:.43;--name-edge:.22}
+.planet:is(:hover,:focus-visible),.moon-cluster:is(:hover,:focus-visible) {--name-core:.75;--name-edge:.43}
+.agent-label strong,.cluster-title > span {
+  position:relative;isolation:isolate;
+  text-shadow:0 1px 2px #08090b,0 0 4px rgb(var(--light) / .75),0 0 11px rgb(var(--light) / .49);
+}
+.agent-label strong::before,.cluster-title > span::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:-.36em -.85em;
+  background:radial-gradient(ellipse closest-side,rgb(var(--light) / var(--name-core)),rgb(var(--light) / var(--name-edge)) 53%,transparent);
+}
+.planet:is(:hover,:focus-visible) .agent-medallion,
+.moon-cluster:is(:hover,:focus-visible) .agent-medallion {
+  border-color:var(--metal);color:#fff9f1;
+  box-shadow:inset 0 1px 3px #fffa,inset 0 -3px 6px #0007,0 0 0 3px #111318,
+    0 0 0 4px var(--metal),0 0 15px 3px rgb(var(--light) / .82),0 0 38px 6px rgb(var(--light) / .39);
+}
+/* 坐标取自两条主椭圆，以徽章中心为锚点，文字沿轨道外侧排布。 */
+.role-literature,.role-design {
+  top:calc(var(--ring-top) + var(--ring-height) * var(--track-y));
+  transform:translate(calc(-4px - var(--planet-size) / 2),-50%);
+}
+.role-literature {left:27.4%;--track-y:.20273}
+.role-design {left:69.2%;--track-y:.19326}
+.role-generative {left:32.3%;top:84.6%}.role-lab {left:68.6%;top:84.6%}
+.moon-cluster {--ring-left:0%;--ring-width:100%;--ring-top:9%;--ring-height:87%;--moon-diameter:clamp(50px,4.15vw,74px);--half-caption:24px;--heading-gap:13px;position:absolute;z-index:1;isolation:isolate;display:block;pointer-events:auto;width:29.7%;cursor:pointer}
+.cluster-simulation {--first-moon:46%;left:.4%;top:27.6%;height:53%;--light:117 218 210;--metal:#c2fff4;--rim:#89c8c3;--surface:#355e63;--cluster-color:#c1eee8;--track:#92c9c4}
+.cluster-characterization {--sem-y:.21564;right:0;top:23.6%;height:61.5%;--light:200 163 245;--metal:#ecd8ff;--rim:#bf9edb;--surface:#574264;--cluster-color:#e0cef0;--track:#c5abd9}
+.moon-cluster::before {content:"";position:absolute;inset:8% 0 0;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at center,rgb(var(--light) / .23),rgb(var(--light) / .1) 38%,transparent 72%);opacity:.72;transition:opacity .18s}
+.moon-cluster:is(:hover,:focus-visible)::before {opacity:1}
+.member-links {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--track);stroke-width:1.25;stroke-dasharray:3 4;pointer-events:none;opacity:.77}
+.moon-cluster:is(:hover,:focus-visible) .member-links {opacity:1;stroke:var(--metal);filter:drop-shadow(0 0 3px rgb(var(--light) / .8))}
+.moon-cluster:is(:hover,:focus-visible) .cluster-orbit {opacity:1}
+.moon-cluster:focus-visible {outline:none}
+.moon-cluster:focus-visible .cluster-title {outline:2px solid var(--metal);outline-offset:3px}
+.cluster-orbit {position:absolute;left:var(--ring-left);top:var(--ring-top);width:var(--ring-width);height:var(--ring-height);color:var(--track);opacity:.78;pointer-events:none;transition:opacity .18s}
+/* 刻度随轨道面缓缓摆动，亮弧与星点沿椭圆运行。 */
+.orbit-precession {
+  --orbit-tilt:2.8deg;
+  transform-box:view-box;
+  transform-origin:50% 52.4%;
+  animation:orbital-precession 420s ease-in-out infinite;
+}
+.cluster-orbit .orbit-precession {--orbit-tilt:3.5deg;transform-origin:50% 53%;animation-duration:360s}
+.cluster-characterization .orbit-precession {--orbit-tilt:-3deg;animation-duration:390s}
+@keyframes orbital-precession {
+  0%,100% {transform:rotate(0)}
+  25% {transform:rotate(var(--orbit-tilt))}
+  75% {transform:rotate(calc(-1 * var(--orbit-tilt)))}
+}
+/* 每个光点与线尾共用轨道相位。两组间隔半圈，各轨道的起始位置错开。 */
+.orbit-drift {--orbit-period:360s;fill:none;stroke:#dfc6a6;stroke-linecap:round;animation:orbital-circuit var(--orbit-period) linear infinite}
+.main-prograde {animation-delay:-50.4s}
+.main-retrograde {--orbit-period:440s;animation-delay:-66s;stroke:#c7c2ba}
+.moon-prograde {--orbit-period:270s;animation-delay:-126.9s;stroke:currentColor}
+.moon-retrograde {--orbit-period:315s;animation-delay:-6.3s;stroke:currentColor}
+.traveling-arc {stroke-width:1.3;opacity:.66}
+.traveling-markers {stroke-width:3.7;opacity:.9}
+.cluster-orbit .traveling-markers {stroke-width:4.1}
+@keyframes orbital-circuit {from {stroke-dashoffset:0} to {stroke-dashoffset:1000}}
+/* 标题贴近最上方的成员，以节点中心减去半个图标和说明的高度定位。 */
+.cluster-title {position:absolute;z-index:3;display:flex;align-items:center;gap:8px;padding:5px 7px;white-space:nowrap;border-radius:4px;text-shadow:0 1px 5px #090a0c,0 0 12px #090a0c;left:50%;top:var(--first-moon);transform:translate(-50%,calc(-100% - var(--moon-diameter) / 2 - var(--half-caption) - var(--heading-gap)));width:max-content;max-width:100%;color:var(--cluster-color);font-size:clamp(16px,1.38vw,24px);line-height:1.35;font-weight:620;letter-spacing:.035em}
+.cluster-title .icon {width:20px;height:20px;opacity:.86}
+.moon-cluster:is(:hover,:focus-visible) .cluster-title .icon {color:var(--metal)}
+.cluster-title::after {content:"";position:absolute;left:50%;width:1px;height:7px;top:100%;background:linear-gradient(var(--track),transparent);opacity:.65}
+.cluster-members {position:absolute;inset:0;pointer-events:none}
+.moon {flex-direction:column;gap:8px;text-align:center}
+.moon .agent-label {align-items:center;gap:4px}
+.moon .agent-label strong {font-size:clamp(14px,1.05vw,18px)}
+.moon .agent-label small {font-size:clamp(12px,.84vw,14px)}
+.moon .agent-medallion {--diameter:var(--moon-diameter)}
+.role-atomic {left:23%;top:var(--first-moon)}
+.role-el {left:77%;top:42%}
+/* 以下坐标以各矩阵的 SVG 视口为基准。图标中心落在实线轨道上，说明在图标下方。 */
+.role-device,.role-sem,.role-giwaxs {
+  left:calc(var(--ring-left) + var(--ring-width) * var(--track-x));
+  top:calc(var(--ring-top) + var(--ring-height) * var(--track-y));
+  transform:translate(-50%,calc(0px - var(--moon-diameter) / 2));
+}
+.role-device {--track-x:.77;--track-y:.67539}
+.role-sem {--track-x:.17;--track-y:var(--sem-y)}
+.role-giwaxs {--track-x:.5;--track-y:.8934}
+.cluster-characterization .cluster-title {
+  top:calc(var(--ring-top) + var(--ring-height) * var(--sem-y) + var(--half-caption));
+}
+.directory-members {display:flex;flex-wrap:wrap;gap:8px 13px;padding:11px 0 6px;margin:0 var(--card-inset);border-top:1px solid var(--line)}
+.directory-member {display:inline-flex;align-items:center;gap:5px;color:#c4beb5;font-size:12px;line-height:1.5}
+.directory-members .icon {width:17px;height:17px;color:#c5ac90}
+.matrix-card[data-matrix=simulation] {--light:117 218 210;--member-accent:#a3ded8}
+.matrix-card[data-matrix=characterization] {--light:200 163 245;--member-accent:#d5bce9}
+.matrix-card:is(:hover,:focus-within) {border-color:var(--member-accent)}
+.matrix-card:is(:hover,:focus-within) :is(.directory-member,.directory-members .icon,.card-kind .icon) {color:var(--member-accent)}
+.footer-brand span {font-weight:400;color:#a6a5a2}
+@media (min-width:961px) and (max-width:1190px) {
+ .scene {--planet-size:49px}.agent-node.planet {gap:7px}.moon-cluster {--moon-diameter:45px;--half-caption:22px}
+ .moon .agent-label strong {font-size:13px}.moon .agent-label small {font-size:11px}
+ .role-literature {left:25%;--track-y:.20973}.role-generative {left:31%}.role-lab {left:70%}
+ .role-lab {top:89%}
+ .role-giwaxs {--track-x:.625;--track-y:.89994}
+ .cluster-simulation {left:0}.cluster-characterization {right:0}.cluster-title {font-size:16px}
+}
+@media (max-width:960px) {
+ .observatory {padding-top:22px}.atlas-heading {position:relative;top:auto;left:auto;display:flex;align-items:baseline;gap:14px}
+ .atlas-heading h1 {font-size:35px}.atlas-subtitle {margin:0;font-size:16px}
+ .scene {--upper-stage:clamp(420px,53vw,454px);--ring-top:2%;--ring-height:calc(var(--upper-stage) * .93);--planet-size:51px;height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:var(--upper-stage);padding-bottom:13px}
+ .scene-glow {height:var(--upper-stage)}
+ .node-field {display:contents}
+ .device-field {width:30%;height:calc(var(--upper-stage) * .8);top:calc(2% + var(--upper-stage) * .4875)}
+ .scene-caption {bottom:auto;top:clamp(calc(var(--upper-stage) * .82),calc(var(--upper-stage) * .5 + 15vw),calc(var(--upper-stage) * .88));gap:1px}
+ .planet {flex-direction:column;align-items:center;text-align:center;gap:6px;width:28%;padding:0;background:none}
+ .planet .agent-label {align-items:center}.agent-label strong,.moon .agent-label strong {font-size:14px}.agent-label small,.moon .agent-label small {font-size:12px}
+ .role-generative {left:19%}.role-lab {left:81%}
+ .role-literature {left:21.1%;--track-y:.23332}.role-design {left:79.8%;--track-y:.25080}
+ .role-literature,.role-design {transform:translate(-50%,calc(0px - var(--planet-size) / 2))}.role-generative,.role-lab {top:calc(var(--upper-stage) * .69)}
+ .moon-cluster {position:relative;top:auto;left:auto;right:auto;width:100%;height:258px;margin:0}
+ .cluster-title {font-size:16px}.moon-cluster {--moon-diameter:44px;--half-caption:21px;--heading-gap:10px}.cluster-title .icon {width:18px;height:18px}
+ .moon {gap:5px}.moon .agent-label {gap:2px}
+ .role-el {left:79%;top:40%}
+}
+@media (max-width:700px) {
+ .atlas-heading {display:block}.atlas-heading h1 {font-size:32px}.atlas-subtitle {font-size:15px;margin-top:4px}
+ .scene {--upper-stage:390px}.scene-caption {font-size:12px}
+ .agent-label strong {font-size:13px}.agent-label small {font-size:11px}
+}
+@media (max-width:650px) {
+ .scene {--upper-stage:clamp(364px,62vw,390px);--planet-size:44px;grid-template-columns:1fr;gap:8px}
+ .device-field {width:36%;height:calc(var(--upper-stage) * .68)}
+ .scene-caption {top:clamp(calc(var(--upper-stage) * .77),calc(var(--upper-stage) * .56 + 15.5vw),calc(var(--upper-stage) * .87));font-size:11px}
+ .planet {width:28.5%}.planet .agent-label {gap:2px}
+ .role-literature {left:21.8%;--track-y:.22750}.role-design {left:78.5%;--track-y:.23665}
+ .role-generative {left:14.3%}.role-lab {left:85.7%}
+ .role-generative,.role-lab {top:calc(var(--upper-stage) * .67)}
+ .moon-cluster {height:194px;border-top:1px solid #bfb5a123;padding-top:5px}
+ .moon-cluster {--half-caption:18px;--heading-gap:8px;--ring-left:4%;--ring-width:92%;--ring-top:24%;--ring-height:73%}
+ .cluster-simulation {--first-moon:56%;--device-y:.25459}
+ .cluster-simulation .cluster-title {top:calc(var(--ring-top) + var(--ring-height) * var(--device-y) + var(--half-caption))}
+ .cluster-characterization {--sem-y:.24048}.cluster-title::after {height:5px}
+ .role-atomic {left:26%;top:var(--first-moon)}.role-device {--track-x:.75;--track-y:var(--device-y)}
+ .role-sem {--track-x:.14}.role-el {left:50%;top:71%}.role-giwaxs {--track-x:.85;--track-y:.35036}
+ .moon .agent-label strong {font-size:12px}.moon .agent-label small {font-size:10.5px}
+ .footer-brand span {display:none}
+}
+@media (max-width:376px) {
+ .planet .agent-label strong {font-size:12px}.planet .agent-label small {font-size:10px}
+ .moon .agent-label strong {font-size:11px}.moon .agent-label small {font-size:10px}
+}

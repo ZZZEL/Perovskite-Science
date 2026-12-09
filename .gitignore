@@ -252,3 +252,9 @@
 /experiment-brand.html
 /xunshi-brand.html
 !/assets/experiment-workbench.css
+
+# Independent, deployable Landing V3 runtime.
+!/landing-v3/
+!/landing-v3/**/
+!/landing-v3/**
+!/scripts/check-landing-v3.cjs
