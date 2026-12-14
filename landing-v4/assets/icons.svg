@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="brand" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24.17 8.83a10.65 10.65 0 0 0-17.6 9.57m2.12 4.48a10.65 10.65 0 0 0 18.16-8.33" stroke-width="2.28"/>
+      <path d="M22.43 8.66c3.24-1.75 5.54-2.13 6.12-1.18 1.14 1.87-3.96 7.34-11.38 12.22S2.81 27.02 1.67 25.15c-.6-.98.62-3.08 3.11-5.6" stroke-width="2.13"/>
+    </g>
+    <path d="M17.88 7.3c-.25 5.2.33 6.63 4.77 8.55-4.85.62-6.07 1.59-8.02 6.11.4-4.91-.35-6.31-4.39-8.08 4.45-.56 5.94-2.03 7.64-6.58Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="literature" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 4.5h9.9l4.35 4.4v14.35H12a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 12 4.5Z"/>
+      <path d="M21.5 4.9v4.7h4.3M7.45 8.4v15.9a2 2 0 0 0 2 2h12.8"/>
+      <path d="M4.4 12.75v13.7a2.8 2.8 0 0 0 2.8 2.8h10.55M14 13.2h8.3M14 16.55h7.2M14 19.9h3.95" opacity=".57"/>
+    </g>
+  </symbol>
+  <symbol id="design" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m7.65 14.15-4.15 2.1L16 22.5l12.5-6.25-4.15-2.1M7.65 20.3l-4.15 2.1L16 28.65l12.5-6.25-4.15-2.1"/>
+      <path d="M19.6 5.74 16 3.95 3.5 10.15 16 16.4l12.5-6.25-2.5-1.24"/>
+      <path d="m10.25 13.52 4.35-2.18M16 16.4v2.28M16 22.5v2.28" opacity=".51" stroke-width="1.15"/>
+      <g stroke-width="1.65">
+        <path d="m17.55 12.4 1.05-3.25 6.8-6.8a1.55 1.55 0 0 1 2.2 2.2l-6.8 6.8Z"/>
+        <path d="m18.6 9.15 2.2 2.2" stroke-width="1.15"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="generation" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke-width="1.65">
+        <path d="m9.55 10.72 3.85 3.32m5.2-.24 4.84-4.55m-4.88 9.16 4.88 4.32m-10.38-4.08-4.68 4.74"/>
+        <circle cx="15.92" cy="16.1" r="3.52"/>
+        <circle cx="7.62" cy="9.05" r="2.56"/>
+        <circle cx="25.43" cy="7.34" r="2.84"/>
+        <circle cx="25.28" cy="24.45" r="2.46"/>
+        <circle cx="6.86" cy="25.03" r="2.12"/>
+      </g>
+      <path d="m9.65 5.18 3.21-1.1m13.46 10.08.18 3.36M12.05 26.26l3.28 1.48" opacity=".45" stroke-width="1.2"/>
+    </g>
+  </symbol>
+  <symbol id="simulation" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m16 3.6 11.45 6.33v12.69L16 28.95 4.55 22.62V9.93Z"/>
+      <path d="M4.9 10.14 16 16.27l11.1-6.13M16 16.27v12.28"/>
+      <g opacity=".57" stroke-width="1.1">
+        <path d="m10.28 6.77 11.45 6.34v12.67M21.73 6.77l-11.45 6.34v12.67M4.55 16.28 16 22.62l11.45-6.34"/>
+      </g>
+      <circle cx="16" cy="16.27" r="1.53" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="characterization" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m18.03 4.02 2.57-1.35 2.1 3.97-2.57 1.35m-4.55-.71 3.71-1.98 4.94 9.34-4.2 2.24-4.7-8.91a.51.51 0 0 1 .25-.69Z"/>
+      <path d="m20.48 17.28 1.13 2.15 2.36-1.25-1.13-2.15M14.33 8.78a8.28 8.28 0 0 0-5.7 7.91v.99a8.11 8.11 0 0 0 8.11 8.12h3.61M15.45 21.38h10.69M14.8 25.94l-.96 2.11m5.74-2.11 1.08 2.11M7.63 28.23h18.5"/>
+      <path d="M11.61 17.24a5.27 5.27 0 0 0 3.41 5.03" stroke-width="1.1" opacity=".55"/>
+    </g>
+  </symbol>
+  <symbol id="laboratory" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6.18 25.93 2.29-7.08 2.72 1.12-1.28 5.96m.77-12.2 4.81-6.04m-2.85 8.64 5.1-6.61m1.52-5.49 5.19 4.58m-6.26-1.09 4.99 4.25"/>
+      <circle cx="10.07" cy="16.94" r="3.16"/>
+      <circle cx="17.96" cy="6.7" r="2.88"/>
+      <circle cx="24.15" cy="10.99" r="2.08"/>
+      <path d="m24.74 13.08 1.11 2.3m-2.21.88-.93 2.68 2.25 1.5m3.29-6.14 1.42 2.31-1.18 2.32M4.22 26.03h9.6l1.24 2.76H2.98Z"/>
+      <circle cx="10.07" cy="16.94" r=".94" fill="currentColor" stroke="none" opacity=".55"/>
+    </g>
+  </symbol>
+  <symbol id="atomic" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m14.72 5.64-8.6 8.29m.26 2.61 8.46 9.9m2.27-.19 8.76-10.65m-.29-2.57-8.26-7.51"/>
+      <path d="m6.81 15.69 6.52 1.36m5.18-.63 6.65-2.21M16 6.32v8.67m0 5.54v4.69"/>
+      <path d="m7.05 14.13 7.44-3.7m3.33-.08 7.23 2.76m-8.96-1.76v2.61" opacity=".48" stroke-width="1.1"/>
+      <circle cx="16" cy="4.7" r="1.68"/><circle cx="5.22" cy="15.08" r="1.83"/>
+      <circle cx="26.76" cy="13.83" r="1.81"/><circle cx="16" cy="27.16" r="1.74"/>
+      <circle cx="16" cy="17.68" r="2.62" fill="currentColor" fill-opacity=".27"/>
+      <circle cx="16" cy="9.69" r="1.02" fill="currentColor" stroke="none" opacity=".63"/>
+    </g>
+  </symbol>
+  <symbol id="device-prediction" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.85 4.48v17.04h24.5"/>
+      <path d="M6.29 8.22c5.3-.02 8.68-.08 11.01.48 3.61.87 5.23 3.66 6.37 8.07.32 1.22.64 2.63.98 4.65"/>
+      <path d="m8.62 24.6 8.38 2.97 10.79-4.14m-15.92 5.08 5.15 1.78 10.77-4.13" opacity=".74"/>
+      <path d="M8.19 18.33h1.83m-1.83-3.17h3.34m4.82-3.1v6.6h6.62" stroke-width="1.06" stroke-dasharray="1.45 2.45" opacity=".52"/>
+      <circle cx="20.92" cy="11.52" r="1.79" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="sem" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11.41 3.25h9.18v4.3h-9.18zM9.9 7.57h12.2v4.52H9.9zM12.46 12.11l1.62 5.07h3.84l1.62-5.07M14.62 17.2v1.57h2.76V17.2"/>
+      <path d="M12 21.88 4.63 24.7l11.36 4.07 11.4-4.07-7.33-2.82"/>
+      <path d="m13.21 23.6 2.79-4.08 2.79 4.08m-5.62 1.07 2.78.96 3.63-1.26" opacity=".6" stroke-width="1.16"/>
+      <path d="M13.65 9.82h4.7m-2.37-5.95v1.02" opacity=".63" stroke-width="1.06"/>
+    </g>
+  </symbol>
+  <symbol id="el" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4.8" y="5.92" width="22.4" height="20.16" rx="2.25"/>
+      <path d="M7.83 12.94h16.35M7.83 19.04h16.35m-12.07-10v13.95m7.78-13.95v13.95" opacity=".68" stroke-width="1.08"/>
+      <path d="M7.68 8.68h3.27v3.17H7.68zM13.31 14.13h5.38v3.72h-5.38zm7.77 6.11h3.24v3.07h-3.24z" fill="currentColor" stroke="none" opacity=".34"/>
+      <path d="m20.86 8.95 1.19 1.01-1.02 1.36 1.93 1.48-1.07 1.53" stroke-width="1.55"/>
+      <path d="M9.15 2.7v1.01m13.7-1.01v1.01M9.15 28.29v1.01m13.7-1.01v1.01" opacity=".6" stroke-width="1.1"/>
+    </g>
+  </symbol>
+  <symbol id="giwaxs" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m3.05 19.01 10.2 4.69M6.93 24.17h16.84l-2.31 2.83H9.22z"/>
+      <path d="m14.05 23.3 3.85-3.85m1.94-1.94 4.25-4.26" stroke-width="1.19" opacity=".74"/>
+      <path d="M15.04 16.35a7.84 7.84 0 0 1 5.72 5.72M15.72 11.35a12.94 12.94 0 0 1 10.06 10.06M16.27 6.43a17.93 17.93 0 0 1 14.06 14.06"/>
+      <path d="m4.47 15.48 4.59 2.06m8.11-14.39 1.82.39" opacity=".52" stroke-width="1.05"/>
+      <circle cx="13.36" cy="23.85" r="1.55" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="emblem" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+      <circle cx="16" cy="16" r="8.85"/>
+      <path d="M11.43 22.73c5.2-1.4 11.1-5.41 14.67-9.52 2.63-3.01 3.27-5.05 2.32-5.92-.71-.66-2.29-.47-4.32.42M7.14 15.94c-2.79 2.93-4.41 5.87-3.55 7.12.73 1.04 2.76 1.06 5.48.45"/>
+    </g>
+    <circle cx="16" cy="16" r="1.9" fill="currentColor"/>
+  </symbol>
+</svg>

@@ -1,0 +1,26 @@
+.mast:has(> .design-demo) {
+  grid-template-columns: minmax(0, .81fr) minmax(0, 1.19fr);
+  gap: clamp(28px, 4.2vw, 62px);
+}
+
+.mast:has(> .design-demo) .description { margin-top: 22px; }
+
+.design-demo video { aspect-ratio: 139 / 90; }
+
+.mast .design-demo figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.runtime {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--sun);
+}
+
+@media (max-width: 900px) {
+  .mast:has(> .design-demo) { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .design-demo { width: min(100%, 680px); }
+}

@@ -1,0 +1,99 @@
+:root {
+  --frame-rim: #575650;
+  --frame-surface: linear-gradient(132deg, #454644 0%, #303233 28%, #25282a 70%, #383a39 100%);
+  --frame-radius: 11px;
+  --frame-pad: clamp(12px, 1.6vw, 23px);
+  --mat-pad: clamp(5px, .65vw, 9px);
+}
+
+.framed-figure,
+.framed-video {
+  min-width: 0;
+  border: 1px solid var(--frame-rim);
+  border-radius: var(--frame-radius);
+  background: #191c1e;
+  box-shadow: 0 10px 28px #02040655, 0 2px 5px #02040670;
+}
+
+.framed-figure > .figure-link,
+.framed-video > .video-mount {
+  padding: var(--frame-pad);
+  border-radius: calc(var(--frame-radius) - 1px) calc(var(--frame-radius) - 1px) 0 0;
+  background: var(--frame-surface);
+  box-shadow: inset 0 1px 0 #ffffff19, inset 0 0 0 3px #ffffff05;
+}
+
+.print-mat {
+  display: block;
+  min-width: 0;
+  padding: var(--mat-pad);
+  border-radius: 2px;
+  background: linear-gradient(130deg, #babbb6, #999c99 74%, #afafaa);
+  box-shadow: 0 0 0 1px #151819, 0 2px 5px #0005;
+}
+
+.print-mat > img {
+  background-color: #16191d;
+  box-shadow: 0 0 0 1px #686b68;
+}
+
+.framed-figure > .figure-link {
+  display: block;
+  width: auto;
+  margin: 0;
+  border-bottom: 0;
+}
+
+.framed-figure > .figure-link:only-child {
+  border-radius: calc(var(--frame-radius) - 1px);
+}
+
+.framed-figure .print-mat > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+.framed-figure figcaption,
+.framed-video figcaption {
+  width: auto;
+  margin: 0;
+  padding: 12px var(--frame-pad);
+  border-top: 1px solid #51514b;
+  color: #c4c5c4;
+}
+
+.framed-figure figcaption a { display: inline; margin: 0; }
+
+.framed-video > .video-mount { padding: clamp(7px, .72vw, 11px); }
+.framed-video video {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: #101112;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #101214;
+}
+
+.mast > .framed-figure {
+  justify-self: center;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.mast .framed-figure .print-mat > img {
+  width: auto;
+  max-width: 100%;
+  max-height: clamp(320px, 32vw, 420px);
+  margin-inline: auto;
+}
+
+.mast > .framed-figure figcaption { contain: inline-size; }
+.member-grid .framed-figure,
+.evidence-media-grid .framed-figure {
+  --frame-pad: clamp(10px, 1.1vw, 16px);
+  --mat-pad: clamp(4px, .45vw, 7px);
+}

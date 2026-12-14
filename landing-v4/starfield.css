@@ -1,0 +1,35 @@
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background: #020712;
+}
+
+.sky > .stars {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: brightness(1.35) contrast(1.05) saturate(.78);
+}
+
+/* 冷色天光与日冕分层。纹理、星点与光照都锁在视口内。 */
+.sky > .stars + .sun-radiance { z-index: 1; }
+.sky > .sun-position { z-index: 2; }
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 64% 70% at 47% 52%, transparent 38%, #00030a4a),
+    linear-gradient(146deg, #0618326b 0%, #0b294540 32%, #07345739 46%, #040d2166 67%, #0509193d 90%);
+  pointer-events: none;
+}
+
+body:has(> .sky) > :is(main, footer) { position: relative; z-index: 1; }

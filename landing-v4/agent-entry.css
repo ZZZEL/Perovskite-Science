@@ -1,0 +1,58 @@
+.agent-entry {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid #dfb57c;
+  border-radius: 5px;
+  background: linear-gradient(155deg, #e8c795, #cfa46d);
+  color: #271d12;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.agent-entry:hover { color: #271d12; }
+.agent-entry[href]:hover { background: #f0cf9f; }
+.agent-entry[aria-disabled] { cursor: not-allowed; }
+
+.header-inner > .agent-entry {
+  justify-self: end;
+  min-height: 44px;
+  padding-inline: 18px;
+  gap: 7px;
+  border-radius: var(--nav-radius);
+  pointer-events: auto;
+}
+
+.header-inner > .agent-entry::before {
+  content: "";
+  border-block: 4px solid transparent;
+  border-left: 6px solid currentColor;
+}
+
+/* 带入口的介绍页在窄屏将四个导航链接放到第二行。 */
+@media (max-width: 540px) {
+  :root:has(.header-inner > .agent-entry) { --header: 104px; }
+  .header-inner:has(> .agent-entry) {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 44px 44px;
+    gap: 4px;
+    align-content: center;
+  }
+  .header-inner > .agent-entry {
+    grid-area: 1 / 2;
+    padding-inline: 14px;
+    font-size: 12px;
+  }
+  .header-inner:has(> .agent-entry) .main-nav {
+    grid-area: 2 / 1 / 3 / -1;
+    width: 100%;
+    justify-content: space-between;
+    padding-inline: 12px;
+  }
+  .header-inner:has(> .agent-entry) .main-nav a { font-size: 13px; }
+}

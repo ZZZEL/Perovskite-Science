@@ -1,0 +1,131 @@
+/* English copy uses the same type family, scene geometry and assets. */
+.main-nav a { letter-spacing: .015em; }
+.atlas-heading h1 { font-size: clamp(26px, 2.45vw, 43px); letter-spacing: -.032em; }
+.atlas-subtitle { font-size: clamp(12px, 1.01vw, 17px); letter-spacing: .025em; margin-top: 7px; }
+.scene-caption, .inspect-device, .partners, .view-switch button { letter-spacing: .005em; }
+.agent-label strong, .moon .agent-label strong, .cluster-title { letter-spacing: -.012em; }
+.agent-label small, .moon .agent-label small { letter-spacing: 0; }
+.card-copy h3, .mast h1, .asset-heading h1 { letter-spacing: -.025em; text-wrap: balance; }
+.card-copy p, .studies article>p:not(.study-metric), .layer-readout p,
+.crystal-panel>p:not(.viewer-label) { line-height: 1.65; }
+.layer-button { white-space: normal; text-align: left; font-size: 13px; line-height: 1.3; }
+.layer-readout h3, .viewer-head h2 { text-wrap: balance; }
+.layer-readout h3 { line-height: 1.35; }
+.shell .summary, .io h2, .member-shortcuts a { letter-spacing: .015em; }
+.shell .description, .member-grid p, .member-grid dl { line-height: 1.68; }
+.shell .mast h1 { line-height: 1.13; font-size: clamp(32px,3.4vw,50px); }
+.mast:has(> .design-demo) h1 { font-size: clamp(31px, 3vw, 43px); }
+.shell h2, .shell h3, .member-copy > :is(h2,h3) { letter-spacing: -.012em; line-height: 1.32; text-wrap: balance; }
+.shell p, .member-grid dd, .shell figcaption { text-wrap: pretty; overflow-wrap: anywhere; }
+.asset-tile { display: flex; flex-direction: column; }
+.asset-meta { flex: 1; flex-direction: column; align-items: flex-start; gap: 6px; }
+.asset-meta h3 { text-wrap: pretty; }
+.footer-brand { flex-wrap: wrap; row-gap: 2px; }
+@media (min-width: 961px) {
+  .agent-label strong { font-size: clamp(13px,1.12vw,19px); }
+  .agent-label small { font-size: clamp(11px,.88vw,14px); }
+  .moon .agent-label strong { font-size: clamp(12px,1.02vw,17px); }
+  .moon .agent-label small { font-size: clamp(11px,.82vw,14px); }
+  .cluster-title { font-size: clamp(15px,1.29vw,22px); }
+  /* Allow for the two widest English labels beside the device caption. */
+  .scene-caption { font-size: clamp(12px,1vw,14px); }
+  .role-generative { left: min(32.3%, calc(50% - 123px - 8.6vw)); }
+  .role-lab, .role-generative { gap: 10px; }
+  :is(.role-lab,.role-generative) strong { font-size: clamp(13px,1.07vw,18px); }
+}
+@media (min-width: 961px) and (max-width: 1190px) {
+  .atlas-heading h1 { font-size: 2.32vw; }
+  .atlas-subtitle { font-size: 1.1vw; letter-spacing: 0; }
+  .agent-node.planet { gap: 8px; }
+  .role-generative { left: min(31%, calc(50% - 206px)); }
+}
+@media (max-width: 1060px) {
+  .partners { font-size: 12px; gap: 8px; }
+  .partners .rail-label { margin-right: 0; }
+}
+@media (max-width: 960px) {
+  .atlas-heading h1 { font-size: 32px; }
+  .atlas-subtitle { font-size: 14px; letter-spacing: .01em; margin-top: 0; }
+  .agent-label strong, .moon .agent-label strong { font-size: 13px; }
+  .moon .agent-label small { font-size: 11px; }
+  .card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .hero-rail { flex-wrap: wrap; justify-content: center; padding-block: 10px; gap: 12px 24px; }
+}
+@media (max-width: 760px) {
+  .main-nav { gap: 16px; }
+  .main-nav a { font-size: 13px; }
+  .partners .rail-label { display: none; }
+  .partners { flex-wrap: wrap; justify-content: center; gap: 4px 9px; }
+  .atlas-heading { display: block; }
+  .atlas-subtitle { margin-top: 5px; }
+  .agent-label small { font-size: 11px; }
+  .viewer-visual .view-switch button { font-size: 12px; padding-inline: 6px; }
+}
+@media (max-width: 670px) {
+  :root:has(.header-inner > .agent-entry) { --header: 104px; }
+  .header-inner:has(> .agent-entry) {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 44px 44px;
+    gap: 4px;
+    align-content: center;
+  }
+  .header-inner > .agent-entry { grid-area: 1 / 2; font-size: 12px; padding-inline: 14px; }
+  .header-inner:has(> .agent-entry) .main-nav {
+    grid-area: 2 / 1 / 3 / -1;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 650px) {
+  .agent-label strong, .moon .agent-label strong { font-size: 12px; }
+  .agent-label small, .moon .agent-label small { font-size: 10.5px; }
+  .planet .agent-label, .moon .agent-label { max-width: 100%; }
+  .agent-label strong, .planet .agent-label small, .moon .agent-label small { white-space: normal; text-wrap: balance; }
+  .moon { max-width: 44%; }
+  .role-sem, .role-giwaxs { max-width: 35%; }
+  .hero-rail .partners { font-size: 11px; }
+  .card-grid { grid-template-columns: minmax(0,1fr); grid-auto-rows: auto; }
+}
+@media (max-width: 495px) {
+  :root { --header: 102px; }
+  .header-inner:not(:has(> .agent-entry)) {
+    grid-template-columns: 1fr;
+    grid-template-rows: 44px 40px;
+    gap: 4px;
+    align-content: center;
+  }
+  .header-inner:not(:has(> .agent-entry)) .brand-tools { width: 100%; justify-content: space-between; }
+  .header-inner:not(:has(> .agent-entry)) .main-nav { width: 100%; justify-content: space-between; justify-self: center; }
+  .language-switch svg { display: block; }
+  .language-switch { padding-inline: 11px; }
+  .main-nav { padding-inline: 9px; gap: 8px; }
+  .header-inner .main-nav a { font-size: 12px; }
+  .atlas-heading h1 { font-size: clamp(26px,7.25vw,32px); }
+  .atlas-subtitle { font-size: 12px; }
+  .scene-caption { font-size: 10px; }
+  .inspect-device { font-size: 10.5px; }
+  .agent-label strong, .moon .agent-label strong { font-size: 11.5px; }
+  .agent-label small, .moon .agent-label small { font-size: 10px; }
+  .cluster-title { font-size: 15px; }
+  .shell .mast h1 { font-size: clamp(26px,7.6vw,32px); }
+  .shell .member-grid dl { grid-template-columns: 1fr; gap: 4px; }
+  .member-grid dd + dt { margin-top: 8px; }
+  .header-inner:has(> .agent-entry) .main-nav a { font-size: 12px; }
+  .study-top { font-size: 12px; }
+  .viewer-visual .view-switch button { font-size: 11px; }
+  .viewer-head h2 { font-size: 18px; }
+  .layer-button { font-size: 12px; }
+}
+
+@media (max-width: 374px) {
+  .scene { --upper-stage: 400px; }
+  .scene-caption { top: calc(var(--upper-stage) * .835); }
+  .moon-cluster { height: 215px; }
+  .role-el { max-width: 28%; }
+  .role-giwaxs, .role-sem { max-width: 32%; }
+}
+/* Keep the longer Development label clear of the logo and launch controls. */
+@media (min-width: 496px) and (max-width: 960px) {
+  .main-nav { padding-inline: 7px; gap: clamp(12px, 2vw, 19px); }
+  .main-nav::before, .main-nav::after { max-width: 26px; }
+}

@@ -1,0 +1,63 @@
+/* The logo and language link share the first column of the existing header. */
+.brand-tools {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: clamp(10px, 1vw, 16px);
+}
+.language-switch {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #b6d7f433;
+  border-radius: 22px;
+  background: #06101fc7;
+  color: #d0dcea;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: .04em;
+  font-weight: 550;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.language-switch svg { color: #eac998; }
+.language-switch:is(:hover,:focus-visible) {
+  color: #fff4e2;
+  border-color: #eac99896;
+  background: #162335;
+  box-shadow: 0 0 12px #edc78e1a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .language-switch { transition: box-shadow .2s; }
+}
+@media (max-width: 760px) {
+  .brand-tools { gap: 7px; }
+  .language-switch { font-size: 11px; min-height: 32px; padding-inline: 9px; }
+}
+@media (max-width: 620px) {
+  .language-switch svg { display: none; }
+  .language-switch { padding-inline: 7px; }
+}
+@media (max-width: 450px) {
+  .brand-tools { gap: 5px; }
+  .header-inner:not(:has(> .agent-entry)) { grid-template-columns: auto 1fr; }
+  .header-inner:not(:has(> .agent-entry)) .main-nav { justify-self: end; }
+}
+@media (max-width: 365px) {
+  .header-inner:not(:has(> .agent-entry)) { width: calc(100% - 16px); gap: 2px; }
+  .header-inner:not(:has(> .agent-entry)) .main-nav { gap: 6px; padding-inline: 2px; }
+  .brand-tools { gap: 3px; }
+  .language-switch { padding-inline: 6px; min-height: 30px; }
+}
+/* Make room for all three header items before the narrow two-row layout starts. */
+@media (min-width: 541px) and (max-width: 600px) {
+  html[lang="zh-CN"] .header-inner:has(> .agent-entry) .main-nav { gap: 11px; padding-inline: 6px; }
+  html[lang="zh-CN"] .header-inner > .agent-entry { padding-inline: 12px; }
+}
+@media (min-width: 366px) and (max-width: 400px) {
+  html[lang="zh-CN"] .header-inner:not(:has(> .agent-entry)) .main-nav { gap: 9px; padding-inline: 4px; }
+}

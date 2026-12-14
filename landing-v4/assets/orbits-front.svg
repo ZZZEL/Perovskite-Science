@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="720" viewBox="0 0 1440 720" fill="none">
+  <defs><linearGradient id="front" x1="205" y1="390" x2="1200" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="white" stop-opacity="0"/><stop offset=".18" stop-color="white" stop-opacity=".5"/><stop offset=".52" stop-color="white" stop-opacity=".95"/><stop offset=".8" stop-color="white" stop-opacity=".4"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient><filter id="halo" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
+  <path id="arc" d="M196 356 C339 544 939 603 1244 377" stroke="url(#front)" stroke-width="1.1"/>
+  <use href="#arc" stroke="url(#front)" stroke-width="3" filter="url(#halo)" opacity=".5"/>
+  <path d="M438 104 C478 310 733 523 1059 572" stroke="white" stroke-opacity=".18" stroke-width=".7"/>
+  <circle cx="663" cy="516" r="2.1" fill="white" opacity=".95"/>
+  <circle cx="663" cy="516" r="7" stroke="white" stroke-opacity=".3" stroke-width=".7"/>
+</svg>

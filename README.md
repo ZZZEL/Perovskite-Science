@@ -1,6 +1,6 @@
 # 曜灵 · 钙钛矿科学发现平台
 
-包含多智能体科研平台、实验平台，以及三个独立的产品 Landing Page。当前是可独立运行的静态交互演示；未接入生产 Agent 服务或真实实验设备。
+包含多智能体科研平台、实验平台，以及四个独立的产品 Landing Page。当前是可独立运行的静态交互演示；未接入生产 Agent 服务或真实实验设备。
 
 ## 页面入口
 
@@ -11,12 +11,16 @@
 | Landing Page V1 | `landing.html` |
 | Landing Page V2 | `landing-v2.html` |
 | Landing Page V3 | `landing-v3/index.html` |
+| Landing Page V4 | `landing-v4/index.html` |
+| 英文 Landing Page V4 | `landing-v4/en/index.html` |
 | V1 / V2 产品详情 | `products/` / `products-v2/` |
 | 完整 CAD 独立预览 | `step-preview.html` |
 
 科研平台保留研究对话、案例附件、智能体协作与结果工作台。实验平台包含实验 Agent、统一创建向导、样品工艺、设备预检、执行与历史回放、结果与数据中心。产品矩阵 V1、V2 各自保留首页和六个详情页。已移除的科研平台旧 V2 首页不属于产品矩阵 V2。
 
 V3 来自独立的 `yaoling-demo/dist`，保留首页、六个产品详情、旧成员地址、品牌素材和本地演示视频。科研平台与实验平台的账户菜单均提供「产品矩阵 V3」入口；V3 的整体设计与自动化实验入口分别返回科研平台和实验平台。后续更新时同步该目录，并保留 `landing-v3/agent-entry.js` 中的相对平台地址。
+
+V4 来自独立的 `yaoling-demov4/dist`，是「书生·曜灵｜钙钛矿智能发现阵列」双语站点，包含首页、智能体介绍页、研究成果、器件解析、开发信息与品牌素材。科研平台与实验平台的账户菜单均提供「产品矩阵 V4」入口；V4 的设计与实验智能体入口分别返回科研平台和实验平台。后续更新时同步该目录，并保留 `landing-v4/agent-entry.js` 中的相对平台地址。
 
 ## 本地运行
 

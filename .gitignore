@@ -258,3 +258,8 @@
 !/landing-v3/**/
 !/landing-v3/**
 !/scripts/check-landing-v3.cjs
+
+# Independent, deployable Landing V4 runtime.
+!/landing-v4/
+!/landing-v4/**/
+!/landing-v4/**
