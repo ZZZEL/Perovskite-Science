@@ -1,14 +1,16 @@
 # 曜灵 · 钙钛矿科学发现平台
 
-包含多智能体科研平台、实验平台，以及四个独立的产品 Landing Page。当前是可独立运行的静态交互演示；未接入生产 Agent 服务或真实实验设备。
+包含多智能体科研平台、两个独立版本的实验平台，以及四个产品 Landing Page。当前是可独立运行的静态交互演示；未接入生产 Agent 服务或真实实验设备。
+
+当前实验演示版本为 **实验平台2**（2026-12-17），入口是 `experiments-v2.html#workbench`。本次更新集中在方案设计、配置确认、模拟执行和逐样品工序回放。原实验平台及其数据继续保留。
 
 ## 页面入口
 
 | 页面 | 地址 |
 | --- | --- |
 | 多智能体科研平台 | `index.html#home` |
-| 实验平台 | `experiments.html#workbench` |
-| 实验平台2 | `experiments-v2.html#workbench` |
+| 实验平台2（当前演示版） | `experiments-v2.html#workbench` |
+| 原实验平台 | `experiments.html#workbench` |
 | Landing Page V1 | `landing.html` |
 | Landing Page V2 | `landing-v2.html` |
 | Landing Page V3 | `landing-v3/index.html` |
@@ -17,9 +19,25 @@
 | V1 / V2 产品详情 | `products/` / `products-v2/` |
 | 完整 CAD 独立预览 | `step-preview.html` |
 
-科研平台保留研究对话、案例附件、智能体协作与结果工作台。实验平台包含实验 Agent、统一创建向导、样品工艺、设备预检、执行与历史回放、结果与数据中心。产品矩阵 V1、V2 各自保留首页和六个详情页。已移除的科研平台旧 V2 首页不属于产品矩阵 V2。
+科研平台保留研究对话、案例附件、智能体协作与结果工作台。原实验平台包含实验 Agent、统一创建向导、样品工艺、设备预检、执行与历史回放、结果与数据中心。产品矩阵 V1、V2 各自保留首页和六个详情页。已移除的科研平台旧 V2 首页不属于产品矩阵 V2。
 
 实验平台2通过科研平台账户菜单进入，使用独立页面、业务脚本和浏览器存储，保留原实验平台。支持天工实验智能体生成方案、配置确认、模拟执行和已完成任务的逐样品工序回放；不提供实验测量结果或数据中心，湿实验为设备未接入的禁用选项。详见 [实验平台2说明](assets/experiment-v2/README.md)。
+
+## 实验平台2更新对比
+
+| 范围 | 原实验平台 | 实验平台2 |
+| --- | --- | --- |
+| 演示流程 | 包含实验执行、结果与数据中心 | 方案设计 → 配置确认 → 模拟执行 → 配置回看、复用与回放 |
+| 工作台 | 原工作台与任务入口 | 左侧突出天工实验智能体，右侧直接新建实验；保留设备模型、实时画面切换、步骤引导和最近任务 |
+| 对话与创建 | 原实验 Agent 与创建向导 | 新建对话使用居中输入布局，支持重命名；新建实验从空白第一步开始，Agent 方案和复用配置从第一步核对并保留参数 |
+| 运行界面 | 原执行指标与详情布局 | 合并总进度与完成样品数，独立展示耗时；样品列表随工序定位，有参数时在对应样品下展示 |
+| 历史回放 | 原历史回放入口 | 仅已完成任务可回放；支持进度条、选择样品和点击工序定位，参数与模型同步，保留播放或暂停状态 |
+| 结果与设备 | 保留结果、数据中心及设备预览逻辑 | 关闭测量结果、结果分析、数据中心和数据导出；湿实验不可选，未接摄像头时显示实时画面空态 |
+| 资源与数据 | `experiments.html`、原业务脚本和存储 | 新增 `experiments-v2.html`、`assets/experiment-v2/`，使用独立存储；共享模型和基础样式继续复用 |
+
+实验平台2的核心内容适配笔记本与大屏：工作台上下列对齐，运行页的样品列表独立滚动，长配置表支持横向滚动。实验室标题不再提供进行中任务跳转，运行页也不显示重复的完成提示或结果入口。
+
+本次功能提交新增实验平台2页面及目录内 24 个文件，原 `index.html` 仅增加一行“实验平台2”菜单入口；同时更新文件收录规则和说明文档。原 `experiments.html`、共享模型与原版业务代码未改动，不迁移或清理原版浏览器数据。产品矩阵 V2 与实验平台2是不同页面。
 
 V3 来自独立的 `yaoling-demo/dist`，保留首页、六个产品详情、旧成员地址、品牌素材和本地演示视频。科研平台与实验平台的账户菜单均提供「产品矩阵 V3」入口；V3 的整体设计与自动化实验入口分别返回科研平台和实验平台。后续更新时同步该目录，并保留 `landing-v3/agent-entry.js` 中的相对平台地址。
 
@@ -33,7 +51,7 @@ V4 来自独立的 `yaoling-demov4/dist`，是「书生·曜灵｜钙钛矿智�
 python -m http.server 8843
 ```
 
-访问 `http://localhost:8843/landing-v2.html`，或上表中的任意入口。请通过 HTTP 运行以正常读取模块和模型资源。用户数据保存在当前浏览器本地存储中。
+访问 `http://localhost:8843/experiments-v2.html#workbench` 查看当前实验演示版，或打开上表中的其他入口。请通过 HTTP 运行以正常读取模块和模型资源，直接使用 `file://` 打开可能导致模型加载失败。`8843` 是本地静态服务端口。任务和会话保存在当前浏览器的本地存储中，实验平台2的创建草稿保存在当前标签页的会话存储中；不同域名、端口或浏览器之间不共享这些数据。
 
 ## 维护与校验
 
@@ -45,9 +63,11 @@ npm test
 npm run test:browser
 ```
 
-`npm test` 检查生成产物、设计规范、实验创建与原子校验、Agent 四类意图、计时与回放、模型几何和渲染资源释放。浏览器检查使用 Windows 默认安装位置的 Microsoft Edge，覆盖 1280、1366、1440、1441、1920、2560px 及不同高度。检查报告和截图留在本地，不纳入仓库。
+`npm test` 检查生成产物、设计规范、原实验平台的创建与原子校验、Agent 四类意图、计时与回放、模型几何和渲染资源释放。浏览器检查使用 Windows 默认安装位置的 Microsoft Edge，覆盖 1280、1366、1440、1441、1920、2560px 及不同高度。现有命令主要覆盖原版与共享资源，不等同于实验平台2的完整验收。
 
-布局与字体共用 `assets/viewport-tokens.json`：1280–1440px（含）为小屏，任何大于 1440px 的宽度为大屏；默认不增加手机断点或最低高度。V2 从该规范派生 `assets/v2/tokens.json`。
+实验平台2本次已单独验证方案生成、从第一步确认配置、模拟完成且不产生测量结果、逐样品和逐工序回放、零时长工序定位、独立存储与笔记本/大屏布局。测试报告和截图留在本地，不纳入仓库。Windows 检出时，CRLF/LF 转换可能使生成文件比较与设计文件哈希校验报错；本次在更新前主分支也复现了该问题，其余 10 项原版业务与模型检查通过。
+
+布局与字体共用 `assets/viewport-tokens.json`：1280–1440px（含）为小屏，任何大于 1440px 的宽度为大屏；默认不增加手机断点或最低高度。产品矩阵 V2 从该规范派生 `assets/v2/tokens.json`；实验平台2的专属布局调整位于 `assets/experiment-v2/layout-refine.css` 和 `agent-refine.css`。
 
 ```sh
 npm run build:tokens
@@ -55,11 +75,11 @@ npm run build:products-v2
 npm run build:experiment-scene
 ```
 
-V2 内容及来源映射位于 `assets/v2/product-content.json`，原文快照为 `assets/v2/source-document.md`；生成器为 CSS/JS 自动附加内容哈希。首页手动更新资源后运行 `node scripts/version-page-assets.cjs landing-v2.html`。共享 REE 样式由 `assets/ree-design-manifest.json` 校验，不直接编辑。
+产品矩阵 V2 内容及来源映射位于 `assets/v2/product-content.json`，原文快照为 `assets/v2/source-document.md`；生成器为 CSS/JS 自动附加内容哈希。首页手动更新资源后运行 `node scripts/version-page-assets.cjs landing-v2.html`。共享 REE 样式由 `assets/ree-design-manifest.json` 校验，不直接编辑。
 
 ## 实验和模型边界
 
-详见 [设备契约](DEVICE-CONTRACT.md)、[服务接入边界](EXPERIMENT-INTEGRATION.md) 和 [实验 Agent 流程](EXPERIMENT-AGENT-FLOWS.md)。湿试验目前使用隔离的设备预览通道；模拟、设备演示及历史数据保持来源区分，不代表仪器实测。
+原实验平台详见 [设备契约](DEVICE-CONTRACT.md)、[服务接入边界](EXPERIMENT-INTEGRATION.md) 和 [实验 Agent 流程](EXPERIMENT-AGENT-FLOWS.md)。其湿试验使用隔离的设备预览通道；模拟、设备演示及历史数据保持来源区分，不代表仪器实测。实验平台2的能力边界以[专属说明](assets/experiment-v2/README.md)为准：默认使用本地规则式 Agent，保留方案服务接入接口，模拟只提供流程与参数，不产出材料性能或测量结果。
 
 实验平台仅加载专用内部模型：1,566 个部件、7,049,809 个三角面、33 个互斥装配节点和64个合并材质网格。已保留确认过的夹爪底板几何修正。`experiment-interior.glb.gz` 约73 MiB；完整 CAD 与直接打开预览所需分块另行保留。大模型是运行资源，不是转换缓存。原始 STEP、BREP 缓存、未压缩中间模型和诊断文件不上传。
 
