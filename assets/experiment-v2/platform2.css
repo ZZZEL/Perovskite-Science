@@ -1,0 +1,22 @@
+.xp-v2-heading { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:20px; }
+.xp-v2-heading h1 { margin:0; font:var(--font-title); font-size:24px; font-weight:600; }
+.xp-v2-heading p { margin:8px 0 0; color:var(--muted-fg); font:var(--font-body); }
+.xp-v2-heading > .lab-badge { flex:none; background:var(--card-bg); color:var(--muted-fg); }
+.xp-v2-guide ol { list-style:none; padding:4px 20px 20px; margin:0; display:grid; gap:20px; }
+.xp-v2-guide li { display:flex; align-items:flex-start; gap:14px; }
+.xp-v2-guide li > span { color:var(--primary); background:color-mix(in srgb,var(--primary) 8%,var(--card-bg)); width:32px; height:32px; display:grid; place-items:center; border-radius:8px; font-size:12px; }
+.xp-v2-guide strong { font-size:14px; font-weight:500; }
+.xp-v2-guide p { margin:5px 0 0; color:var(--muted-fg); font-size:12px; }
+.xp-v2-empty { padding:16px 8px 24px; }
+.xp-v2-empty p { margin:0 0 8px; font-size:14px; }
+.xp-v2-empty span,.xp-v2-local-note,.xp-v2-model-note { color:var(--muted-fg); font-size:12px; line-height:1.6; }
+.xp-v2-local-note { margin:0; padding:16px 20px; border-top:1px solid var(--card-border); }
+.xp-v2-model-note { margin:0; padding:12px 20px; border-top:1px solid var(--card-border); }
+.xp-v2-body .xp-task-queues .xp-v2-guide { flex:none; }
+.xp-v2-body .xp-task-queues .xp-v2-local-note { flex:none; }
+.xp-v2-body .xp-workbench-page { gap:24px; }
+.xp-v2-body .xp-v2-completion { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px 24px; padding:20px 24px; margin:0 0 20px; border:1px solid color-mix(in srgb,var(--primary) 22%,var(--card-border)); border-radius:var(--card-radius,12px); background:color-mix(in srgb,var(--primary) 5%,var(--card-bg)); }
+.xp-v2-completion h2 { margin:0 0 8px; font-size:18px; font-weight:600; }
+.xp-v2-completion p { margin:4px 0; color:var(--muted-fg); font-size:13px; line-height:1.7; }
+.xp-v2-completion .lab-actions { display:flex; flex-wrap:wrap; gap:8px; }
+@media (max-width:1440px) { .xp-v2-heading h1 { font-size:20px; } .xp-v2-body .xp-workbench-page { gap:18px; } .xp-v2-guide ol { gap:16px; } }

@@ -263,3 +263,10 @@
 !/landing-v4/
 !/landing-v4/**/
 !/landing-v4/**
+
+# Independent experiment platform 2 runtime.
+!/experiments-v2.html
+!/assets/experiment-v2/
+!/assets/experiment-v2/*.js
+!/assets/experiment-v2/*.css
+!/assets/experiment-v2/README.md

@@ -8,6 +8,7 @@
 | --- | --- |
 | 多智能体科研平台 | `index.html#home` |
 | 实验平台 | `experiments.html#workbench` |
+| 实验平台2 | `experiments-v2.html#workbench` |
 | Landing Page V1 | `landing.html` |
 | Landing Page V2 | `landing-v2.html` |
 | Landing Page V3 | `landing-v3/index.html` |
@@ -17,6 +18,8 @@
 | 完整 CAD 独立预览 | `step-preview.html` |
 
 科研平台保留研究对话、案例附件、智能体协作与结果工作台。实验平台包含实验 Agent、统一创建向导、样品工艺、设备预检、执行与历史回放、结果与数据中心。产品矩阵 V1、V2 各自保留首页和六个详情页。已移除的科研平台旧 V2 首页不属于产品矩阵 V2。
+
+实验平台2通过科研平台账户菜单进入，使用独立页面、业务脚本和浏览器存储，保留原实验平台。支持天工实验智能体生成方案、配置确认、模拟执行和已完成任务的逐样品工序回放；不提供实验测量结果或数据中心，湿实验为设备未接入的禁用选项。详见 [实验平台2说明](assets/experiment-v2/README.md)。
 
 V3 来自独立的 `yaoling-demo/dist`，保留首页、六个产品详情、旧成员地址、品牌素材和本地演示视频。科研平台与实验平台的账户菜单均提供「产品矩阵 V3」入口；V3 的整体设计与自动化实验入口分别返回科研平台和实验平台。后续更新时同步该目录，并保留 `landing-v3/agent-entry.js` 中的相对平台地址。
 
