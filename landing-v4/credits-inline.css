@@ -1,0 +1,385 @@
+/* 首页研究成果下方：研发人员（按机构分栏）。
+   标题沿用首页 .section-head 模块样式；作用域限定 [id^="credits-inline"]。 */
+[id^="credits-inline"] {
+  border-top: 1px solid var(--line);
+  background: linear-gradient(105deg, #061122bf, #030916b8);
+  padding: clamp(47px, 5vw, 82px) 0 clamp(54px, 6vw, 96px);
+  --en: "Avenir Next Condensed", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  --size: clamp(13px, min(1.2vw, 1.75svh), 17px);
+  --latin: clamp(10px, min(0.9vw, 1.35svh), 14px);
+}
+
+/* 机构两栏 */
+[id^="credits-inline"] .orgs {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 72px);
+}
+[id^="credits-inline"] .org { min-width: 0; }
+[id^="credits-inline"] .org-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  padding-bottom: 18px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+[id^="credits-inline"] .org-logo {
+  display: block;
+  width: min(100%, 350px);
+  height: auto;
+  object-fit: contain;
+}
+/* 交大机构标志：上一下二，排列与开发信息页一致 */
+[id^="credits-inline"] .university { width: min(100%, 350px); margin-inline: auto; }
+[id^="credits-inline"] .university .inst { display: block; height: auto; }
+[id^="credits-inline"] .university .sjtu {
+  width: 62%;
+  margin: 0 auto clamp(12px, 1.8vw, 20px);
+  aspect-ratio: 674 / 178;
+  object-fit: cover;
+  object-position: left;
+}
+[id^="credits-inline"] .university .schools {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  column-gap: 7%;
+}
+[id^="credits-inline"] .university .schools .inst { width: 100%; }
+[id^="credits-inline"] .university .sese {
+  aspect-ratio: 659 / 122;
+  object-fit: cover;
+  object-position: right;
+}
+
+/* 实验室名单：两列双语 */
+[id^="credits-inline"] .roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(10px, 1.4vw, 22px);
+  row-gap: clamp(14px, 1.6vw, 22px);
+}
+[id^="credits-inline"] .roster li,
+[id^="credits-inline"] .proj-people li {
+  font-size: var(--size);
+  line-height: 1.48;
+  color: var(--text);
+}
+[id^="credits-inline"] .roster li [lang="en"],
+[id^="credits-inline"] .proj-people li [lang="en"] {
+  display: block;
+  margin-top: .24em;
+  font: 500 var(--latin)/1.35 var(--en);
+  letter-spacing: .115em;
+  color: #d5dde9;
+  text-transform: uppercase;
+}
+
+/* 交大：按原分工项目逐行划分 */
+[id^="credits-inline"] .proj-rows { display: grid; row-gap: clamp(18px, 2vw, 30px); }
+[id^="credits-inline"] .proj-row {
+  display: grid;
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  align-items: start;
+  column-gap: clamp(12px, 1.6vw, 24px);
+}
+[id^="credits-inline"] .proj-name {
+  margin: 0;
+  font: inherit;
+  text-align: right;
+  color: #e3ded4;
+  letter-spacing: .07em;
+}
+[id^="credits-inline"] .proj-name [lang="en"] {
+  display: block;
+  margin-top: .24em;
+  font: 400 var(--latin)/1.35 var(--en);
+  letter-spacing: .055em;
+  color: #bcc4d1;
+}
+[id^="credits-inline"] .proj-people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(10px, 1.4vw, 22px);
+  row-gap: clamp(10px, 1.2vw, 18px);
+  align-items: start;
+}
+[id^="credits-inline"] .profile { color: inherit; }
+[id^="credits-inline"] .profile:hover, [id^="credits-inline"] .profile:focus-visible { color: #ffce8c; }
+[id^="credits-inline"] .profile:hover [lang="en"], [id^="credits-inline"] .profile:focus-visible [lang="en"] { color: #e5b180; }
+
+[id^="credits-inline"] #credits-title {
+  font-size: clamp(32px, min(2.42vw, 3.55svh), 55px);
+}
+@media (max-width: 760px) {
+  [id^="credits-inline"] .orgs { grid-template-columns: 1fr; gap: 44px; }
+  [id^="credits-inline"] .org-head { height: auto; min-height: 120px; }
+  [id^="credits-inline"] .proj-row { grid-template-columns: 1fr; row-gap: 8px; }
+  [id^="credits-inline"] .proj-name { text-align: left; }
+}
+@media (max-width: 480px) {
+  [id^="credits-inline"] .roster { grid-template-columns: 1fr; row-gap: 14px; }
+  [id^="credits-inline"] .org-logo { width: 170px; }
+  [id^="credits-inline"] .proj-people { grid-template-columns: 1fr; }
+}
+
+/* ===== 研究人员2：实验室在上、交大在下，交大项目左右并排 ===== */
+#credits-inline-v2 { padding-top: clamp(47px, 5vw, 82px); }
+#credits-inline-v2 .orgs-stacked {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(40px, 5vw, 72px);
+}
+/* 实验室在上：名单横向铺满，多列 */
+#credits-inline-v2 .roster { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* 交大在下：一行最多两个项目卡片，项目名与人名同行 */
+#credits-inline-v2 .v2-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 2.8vw, 44px) clamp(28px, 3.5vw, 56px);
+}
+#credits-inline-v2 .v2-rows .proj-row {
+  display: grid;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  align-items: start;
+  column-gap: clamp(12px, 1.6vw, 24px);
+}
+#credits-inline-v2 .v2-rows .proj-name {
+  text-align: right;
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+}
+#credits-inline-v2 .v2-rows .proj-name [lang="en"] { display: block; margin-top: .24em; margin-left: 0; }
+#credits-inline-v2 .v2-rows .proj-people {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(8px, 1vw, 16px);
+  row-gap: clamp(10px, 1.2vw, 18px);
+}
+@media (max-width: 1100px) {
+  #credits-inline-v2 .roster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  #credits-inline-v2 .roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #credits-inline-v2 .v2-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  #credits-inline-v2 .roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #credits-inline-v2 .v2-rows { grid-template-columns: 1fr; }
+}
+
+/* ===== 研究人员3：每个机构 logo 在左、内容在右（约 1:4） ===== */
+#credits-inline-v3 .orgs-stacked { gap: 0; }
+#credits-inline-v3 .org-v3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 4.6fr);
+  align-items: center;
+  column-gap: clamp(24px, 3vw, 56px);
+  padding-block: clamp(28px, 3.4vw, 48px);
+  border-top: 0;
+}
+/* 内部上下分隔：实验室（上）与交大（下）之间的分隔线，上下留白对称 */
+#credits-inline-v3 .org-v3:first-child { padding-top: 0; }
+#credits-inline-v3 .org-v3:last-child { padding-bottom: 0; }
+#credits-inline-v3 .org-v3 + .org-v3 {
+  border-top: 1px solid rgba(172, 207, 241, .32);
+}
+/* logo 列：垂直居中、去掉底部分隔线 */
+#credits-inline-v3 .org-v3 .org-head {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+  justify-content: flex-start;
+}
+#credits-inline-v3 .org-v3 .org-logo { width: min(100%, 300px); }
+#credits-inline-v3 .org-v3 .university { width: 100%; }
+/* 实验室名单：右侧铺满，4 列 */
+#credits-inline-v3 .org-v3 .roster {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(10px, 1.2vw, 20px);
+}
+/* 交大项目：右侧两列卡片 */
+#credits-inline-v3 .org-v3 .v2-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1100px) {
+  #credits-inline-v3 .org-v3 { grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); }
+  #credits-inline-v3 .org-v3 .roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  #credits-inline-v3 .org-v3 { grid-template-columns: 1fr; row-gap: 20px; }
+  #credits-inline-v3 .org-v3 .org-head { justify-content: center; }
+  #credits-inline-v3 .org-v3 .org-logo,
+  #credits-inline-v3 .org-v3 .university { margin-inline: auto; }
+  #credits-inline-v3 .org-v3 .roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #credits-inline-v3 .org-v3 .v2-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  #credits-inline-v3 .org-v3 .roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #credits-inline-v3 .org-v3 .v2-rows { grid-template-columns: 1fr; }
+}
+
+/* ===== 研究人员4：按项目逐行展示，成员 7 列网格纵向对齐，机构 logo 置底并排 ===== */
+#credits-inline-v4 .v4-rows {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+#credits-inline-v4 .v4-rows .proj-row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  column-gap: clamp(16px, 2vw, 36px);
+  padding-block: clamp(11px, 1.15vw, 17px);
+}
+/* 行间细分隔线（表格感），首行去掉上沿、末行去掉下沿 */
+#credits-inline-v4 .v4-rows .proj-row + .proj-row { border-top: 1px solid rgba(172, 207, 241, .13); }
+#credits-inline-v4 .v4-rows .proj-name {
+  text-align: right;
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+  line-height: 1.35;
+}
+#credits-inline-v4 .v4-rows .proj-name [lang="en"] { display: block; margin-top: .2em; margin-left: 0; }
+/* 成员区：固定 7 列等宽，各行同一序号的名字落在同一列线上 */
+#credits-inline-v4 .v4-rows .proj-people {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+  column-gap: clamp(6px, .7vw, 14px);
+  row-gap: 0;
+  margin: 0;
+  padding: 0;
+}
+#credits-inline-v4 .v4-rows .proj-people li { min-width: 0; }
+/* 纯英文名（Mehreen Ahmed）略收字号，避免列内折行 */
+#credits-inline-v4 .v4-rows .proj-people li[lang="en"] { font-size: clamp(12px, 1.05vw, 15px); }
+/* 英文名收窄字号与字距，保证 7 列内单行不折行 */
+#credits-inline-v4 .v4-rows .proj-people li [lang="en"] {
+  margin-top: .18em;
+  font-size: clamp(9px, .82vw, 12px);
+  letter-spacing: .07em;
+  line-height: 1.4;
+}
+/* 底部机构 logo：仅展示，左右并排居中 */
+#credits-inline-v4 .v4-logos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(40px, 5.5vw, 96px);
+  margin-top: clamp(28px, 3.2vw, 44px);
+  padding-top: clamp(28px, 3.4vw, 48px);
+  border-top: 1px solid rgba(172, 207, 241, .32);
+}
+#credits-inline-v4 .v4-logos .university { width: min(40%, 300px); margin: 0; }
+#credits-inline-v4 .v4-logos .org-logo { width: min(40%, 300px); height: auto; }
+@media (max-width: 980px) {
+  #credits-inline-v4 .v4-rows .proj-row { grid-template-columns: 1fr; row-gap: 8px; }
+  #credits-inline-v4 .v4-rows .proj-name { text-align: left; }
+}
+@media (max-width: 640px) {
+  #credits-inline-v4 .v4-rows .proj-people { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 10px; }
+}
+@media (max-width: 480px) {
+  #credits-inline-v4 .v4-logos { flex-direction: column; gap: 28px; }
+  #credits-inline-v4 .v4-logos .university,
+  #credits-inline-v4 .v4-logos .org-logo { width: min(70%, 260px); }
+}
+
+/* ===== 研究人员5：v4 基础上，多人项目（≥3 人）独占一行，少人项目（1–2 人）两个并排 ===== */
+#credits-inline-v5 .v5-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(28px, 3.6vw, 64px);
+  row-gap: 0;
+}
+#credits-inline-v5 .v5-rows .proj-row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  column-gap: clamp(12px, 1.3vw, 22px);
+  padding-block: clamp(11px, 1.15vw, 17px);
+}
+#credits-inline-v5 .v5-rows .proj-row + .proj-row { border-top: 1px solid rgba(172, 207, 241, .13); }
+#credits-inline-v5 .v5-rows .proj-name {
+  text-align: right;
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+  line-height: 1.35;
+}
+#credits-inline-v5 .v5-rows .proj-name [lang="en"] { display: block; margin-top: .2em; margin-left: 0; }
+/* 项目英文名略收字号，保证「项目管理与策划」等长英文名在 220px 列内单行 */
+#credits-inline-v5 .v5-rows .proj-name [lang="en"] { font-size: clamp(10px, .78vw, 11.5px); letter-spacing: .045em; }
+#credits-inline-v5 .v5-rows .proj-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: clamp(8px, .9vw, 18px);
+  row-gap: 0;
+  margin: 0;
+  padding: 0;
+}
+#credits-inline-v5 .v5-rows .proj-people li { min-width: 0; }
+#credits-inline-v5 .v5-rows .proj-people li[lang="en"] { font-size: clamp(12px, 1.05vw, 15px); }
+#credits-inline-v5 .v5-rows .proj-people li [lang="en"] {
+  margin-top: .18em;
+  font-size: clamp(9px, .82vw, 12px);
+  letter-spacing: .07em;
+  line-height: 1.4;
+}
+/* 3 人及以上：独占一行，成员 7 列（与 v4 一致） */
+#credits-inline-v5 .v5-rows .proj-row:has(> .proj-people > li:nth-child(3)) {
+  grid-column: 1 / -1;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+#credits-inline-v5 .v5-rows .proj-row:has(> .proj-people > li:nth-child(3)) .proj-people {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+/* 两列区落单的最后一个项目：横跨两列占整行，成员列线与单行区对齐 */
+#credits-inline-v5 .v5-rows .proj-row:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#credits-inline-v5 .v5-rows .proj-row:last-child:nth-child(odd) .proj-people { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+/* 底部机构 logo：仅展示，左右并排居中 */
+#credits-inline-v5 .v5-logos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(40px, 5.5vw, 96px);
+  margin-top: clamp(28px, 3.2vw, 44px);
+  padding-top: clamp(28px, 3.4vw, 48px);
+  border-top: 1px solid rgba(172, 207, 241, .32);
+}
+#credits-inline-v5 .v5-logos .university { width: min(40%, 300px); margin: 0; }
+#credits-inline-v5 .v5-logos .org-logo { width: min(40%, 300px); height: auto; }
+@media (max-width: 1100px) {
+  #credits-inline-v5 .v5-rows { grid-template-columns: 1fr; }
+  #credits-inline-v5 .v5-rows .proj-row,
+  #credits-inline-v5 .v5-rows .proj-row:has(> .proj-people > li:nth-child(3)) {
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: clamp(14px, 1.8vw, 28px);
+  }
+}
+@media (max-width: 760px) {
+  #credits-inline-v5 .v5-rows .proj-row,
+  #credits-inline-v5 .v5-rows .proj-row:has(> .proj-people > li:nth-child(3)) { grid-template-columns: 1fr; row-gap: 8px; }
+  #credits-inline-v5 .v5-rows .proj-name { text-align: left; }
+  #credits-inline-v5 .v5-rows .proj-people,
+  #credits-inline-v5 .v5-rows .proj-row:has(> .proj-people > li:nth-child(3)) .proj-people {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+}
+@media (max-width: 480px) {
+  #credits-inline-v5 .v5-logos { flex-direction: column; gap: 28px; }
+  #credits-inline-v5 .v5-logos .university,
+  #credits-inline-v5 .v5-logos .org-logo { width: min(70%, 260px); }
+}
